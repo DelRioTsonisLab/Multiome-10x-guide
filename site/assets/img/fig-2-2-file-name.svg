@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 236" width="720" height="236" role="img">
+<title>Parts of a FASTQ file name</title>
+<desc>The file name sample1_GEX_S1_L001_R1_001.fastq.gz split into parts: sample1_GEX is the sample name, which goes in the libraries CSV; S1 is the sample number; L001 is the lane; R1 is the read type, one of R1, R2, R3, I1 or I2; 001 is always 001; and .fastq.gz marks a compressed FASTQ file.</desc>
+<style>text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }</style>
+<rect width="720" height="236" fill="#ffffff"/>
+<rect x="125.0" y="42" width="153.2" height="30" rx="5" fill="#257de0" fill-opacity="0.14"/>
+<text class="mono" x="129.0" y="64" font-size="22" fill="#191919"><tspan font-weight="700">sample1_GEX</tspan>_S1_L001_R1_001.fastq.gz</text>
+<path d="M132.0 75 V80 H271.2 V75" stroke="#666666" stroke-width="1.2" fill="none"/>
+<path d="M201.6 80 V94" stroke="#c2c2c2" stroke-width="1"/>
+<text x="201.6" y="108.0" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="700">sample name</text>
+<text x="201.6" y="124.0" font-size="11.5" fill="#666666" text-anchor="middle">goes in the CSV</text>
+<path d="M277.2 75 V80 H310.8 V75" stroke="#666666" stroke-width="1.2" fill="none"/>
+<path d="M294.0 80 V144" stroke="#c2c2c2" stroke-width="1"/>
+<text x="294.0" y="158.0" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="600">sample number</text>
+<path d="M316.8 75 V80 H376.8 V75" stroke="#666666" stroke-width="1.2" fill="none"/>
+<path d="M346.8 80 V94" stroke="#c2c2c2" stroke-width="1"/>
+<text x="346.8" y="108.0" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="600">lane</text>
+<path d="M382.8 75 V80 H416.4 V75" stroke="#666666" stroke-width="1.2" fill="none"/>
+<path d="M399.6 80 V144" stroke="#c2c2c2" stroke-width="1"/>
+<text x="399.6" y="158.0" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="600">read type</text>
+<text x="399.6" y="174.0" font-size="11.5" fill="#666666" text-anchor="middle">R1, R2, R3, I1, I2</text>
+<path d="M422.4 75 V80 H469.2 V75" stroke="#666666" stroke-width="1.2" fill="none"/>
+<path d="M445.8 80 V94" stroke="#c2c2c2" stroke-width="1"/>
+<text x="445.8" y="108.0" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="600">always 001</text>
+<path d="M475.2 75 V80 H588.0 V75" stroke="#666666" stroke-width="1.2" fill="none"/>
+<path d="M531.6 80 V144" stroke="#c2c2c2" stroke-width="1"/>
+<text x="531.6" y="158.0" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="600">compressed FASTQ</text>
+<text x="360.0" y="214.0" font-size="12.5" fill="#191919" text-anchor="middle">Cell Ranger ARC finds a library's files by this name; the part before _S1 goes in the libraries CSV.</text>
+</svg>

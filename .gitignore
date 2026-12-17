@@ -1,0 +1,81 @@
+# AI assistant configuration: kept local so it never ships with the repo or the published site
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.mcp.json
+
+# Secrets
+.env
+.env.*
+
+# OS and editors
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
+
+# Local trial runs of the pipeline, and the site build output
+scratch/
+_site/
+
+# Sequencing data and analysis outputs: too large for git, and real data must never be published
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.bcl
+*.bcl.gz
+*.cbcl
+*.bam
+*.bai
+*.cram
+*.crai
+*.h5
+*.h5ad
+*.h5mu
+*.loom
+*.mtx
+*.mtx.gz
+*.tsv.gz
+*.tbi
+*.bed.gz
+*.bw
+*.bigwig
+*.bigWig
+*.feather
+*.parquet
+*.pkl
+*.pickle
+*.rds
+*.RDS
+*.rda
+*.RData
+*.zarr/
+*.cloupe
+**/outs/
+
+# Workflow managers, HPC job logs and containers
+.snakemake/
+slurm-*.out
+*.log
+*.sif
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# R
+.Rhistory
+.Rapp.history
+.Rproj.user/
+
+# Node
+node_modules/

@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prerequisites and installation · From FASTQ to SCENIC+</title>
+  <meta name="description" content="Install conda, Cell Ranger ARC, a reference genome from Ensembl, and the R and Python environments used for 10x Multiome analysis.">
+  <link rel="stylesheet" href="../assets/css/book.css">
+  <script src="../assets/js/book.js" defer></script>
+</head>
+<body data-chapter="1">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="book">
+    <nav class="sidebar" aria-label="Book contents">
+      <a class="book-title" href="../index.html">From FASTQ to SCENIC+</a>
+      <p class="book-subtitle">A beginner's guide to 10x Multiome analysis</p>
+      <div class="toc" id="toc">
+        <p class="toc-part"><span>Part I</span> Getting ready</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="0">
+            <div class="toc-row"><a href="../index.html"><span class="num">0</span><span>Introduction</span></a></div>
+            <ol class="subchapters" id="toc-ch-0">
+              <li><a href="../index.html#about-the-author">0.1 About the author</a></li>
+              <li><a href="../index.html#purpose">0.2 Why this guide exists</a></li>
+              <li><a href="../index.html#before-you-start">0.3 Before you start</a></li>
+              <li><a href="../index.html#how-chapters-connect">0.4 How the chapters connect</a></li>
+              <li><a href="../index.html#where-you-are-headed">0.5 Where you are headed</a></li>
+              <li><a href="../index.html#how-to-read">0.6 How to read this book</a></li>
+              <li><a href="../index.html#further-reading">0.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="1">
+            <div class="toc-row"><a href="../chapters/01-prerequisites-and-installation.html" aria-current="page"><span class="num">1</span><span>Prerequisites and installation</span></a></div>
+            <ol class="subchapters" id="toc-ch-1">
+              <li><a href="#what-you-need">1.1 What you need</a></li>
+              <li><a href="#project-folder">1.2 Set up a project folder</a></li>
+              <li><a href="#package-managers">1.3 Install uv and conda</a></li>
+              <li><a href="#cellranger-arc">1.4 Install Cell Ranger ARC</a></li>
+              <li><a href="#reference">1.5 Build a reference genome</a></li>
+              <li><a href="#r-environment">1.6 Create the R environment</a></li>
+              <li><a href="#python-environment">1.7 Create the SCENIC+ environment</a></li>
+              <li><a href="#cellbender">1.8 Create the CellBender environment</a></li>
+              <li><a href="#souporcell">1.9 Get the souporcell container</a></li>
+              <li><a href="#versions">1.10 Versions used in this guide</a></li>
+              <li><a href="#checkpoint">1.11 Checkpoint</a></li>
+              <li><a href="#further-reading">1.12 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="2">
+            <div class="toc-row"><a href="../chapters/02-the-assay-and-your-data.html"><span class="num">2</span><span>The assay and your data</span></a></div>
+            <ol class="subchapters" id="toc-ch-2">
+              <li><a href="../chapters/02-the-assay-and-your-data.html#what-it-measures">2.1 What the assay measures</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#fastq-in-place">2.2 Put your FASTQ files in place</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-names">2.3 Read the file names</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-contents">2.4 What each file holds</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#libraries-csv">2.5 Write the libraries CSV</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#checkpoint">2.6 Checkpoint</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#further-reading">2.7 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part II</span> From reads to clean cells</p>
+        <ol>
+          <li class="toc-planned" data-chapter="3"><span class="planned"><span class="num">3</span><span>Cell Ranger ARC</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="4"><span class="planned"><span class="num">4</span><span>Splitting pooled samples</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="5"><span class="planned"><span class="num">5</span><span>Removing ambient RNA</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part"><span>Part III</span> Cells and cell types</p>
+        <ol>
+          <li class="toc-planned" data-chapter="6"><span class="planned"><span class="num">6</span><span>Joint quality control</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="7"><span class="planned"><span class="num">7</span><span>Clustering and annotation</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="8"><span class="planned"><span class="num">8</span><span>Side analyses in R</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="9"><span class="planned"><span class="num">9</span><span>Handing off to Python</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part"><span>Part IV</span> Gene regulatory networks</p>
+        <ol>
+          <li class="toc-planned" data-chapter="10"><span class="planned"><span class="num">10</span><span>Chromatin topics</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="11"><span class="planned"><span class="num">11</span><span>Motif enrichment</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="12"><span class="planned"><span class="num">12</span><span>SCENIC+</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="13"><span class="planned"><span class="num">13</span><span>Interpreting the results</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part">Appendices</p>
+        <ol>
+          <li class="toc-planned"><span class="planned"><span class="num">A</span><span>Glossary</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned"><span class="planned"><span class="num">B</span><span>Troubleshooting</span><span class="tag">planned</span></span></li>
+        </ol>
+      </div>
+    </nav>
+
+    <main id="main" class="content">
+      <article class="chapter">
+        <header class="chapter-header">
+          <p class="eyebrow">Chapter 1 · Part I · Getting ready</p>
+          <h1><span class="chapter-number" aria-hidden="true">1</span>Prerequisites and installation</h1>
+          <p class="lede">Before we touch any data, let's get every tool in place. In this chapter you will install uv and conda, Cell Ranger ARC and a reference genome for your species, the R and Python environments, and the souporcell container. Most of it is waiting for downloads, so it is a good chapter to work through with a cup of coffee.</p>
+          <nav class="chapter-strip" aria-label="Where this chapter sits in the book">
+            <ol>
+              <li data-chapter="0"><a class="segment" href="../index.html" title="Chapter 0 · Introduction"><span class="visually-hidden">Chapter 0 · Introduction</span></a></li>
+              <li data-chapter="1"><a class="segment" href="../chapters/01-prerequisites-and-installation.html" aria-current="page" title="Chapter 1 · Prerequisites and installation"><span class="visually-hidden">Chapter 1 · Prerequisites and installation</span></a></li>
+              <li data-chapter="2"><a class="segment" href="../chapters/02-the-assay-and-your-data.html" title="Chapter 2 · The assay and your data"><span class="visually-hidden">Chapter 2 · The assay and your data</span></a></li>
+              <li data-chapter="3" class="is-planned"><span class="segment" title="Chapter 3 · Cell Ranger ARC (planned)"><span class="visually-hidden">Chapter 3 · Cell Ranger ARC (planned)</span></span></li>
+              <li data-chapter="4" class="is-planned"><span class="segment" title="Chapter 4 · Splitting pooled samples (planned)"><span class="visually-hidden">Chapter 4 · Splitting pooled samples (planned)</span></span></li>
+              <li data-chapter="5" class="is-planned"><span class="segment" title="Chapter 5 · Removing ambient RNA (planned)"><span class="visually-hidden">Chapter 5 · Removing ambient RNA (planned)</span></span></li>
+              <li data-chapter="6" class="is-planned"><span class="segment" title="Chapter 6 · Joint quality control (planned)"><span class="visually-hidden">Chapter 6 · Joint quality control (planned)</span></span></li>
+              <li data-chapter="7" class="is-planned"><span class="segment" title="Chapter 7 · Clustering and annotation (planned)"><span class="visually-hidden">Chapter 7 · Clustering and annotation (planned)</span></span></li>
+              <li data-chapter="8" class="is-planned"><span class="segment" title="Chapter 8 · Side analyses in R (planned)"><span class="visually-hidden">Chapter 8 · Side analyses in R (planned)</span></span></li>
+              <li data-chapter="9" class="is-planned"><span class="segment" title="Chapter 9 · Handing off to Python (planned)"><span class="visually-hidden">Chapter 9 · Handing off to Python (planned)</span></span></li>
+              <li data-chapter="10" class="is-planned"><span class="segment" title="Chapter 10 · Chromatin topics (planned)"><span class="visually-hidden">Chapter 10 · Chromatin topics (planned)</span></span></li>
+              <li data-chapter="11" class="is-planned"><span class="segment" title="Chapter 11 · Motif enrichment (planned)"><span class="visually-hidden">Chapter 11 · Motif enrichment (planned)</span></span></li>
+              <li data-chapter="12" class="is-planned"><span class="segment" title="Chapter 12 · SCENIC+ (planned)"><span class="visually-hidden">Chapter 12 · SCENIC+ (planned)</span></span></li>
+              <li data-chapter="13" class="is-planned"><span class="segment" title="Chapter 13 · Interpreting the results (planned)"><span class="visually-hidden">Chapter 13 · Interpreting the results (planned)</span></span></li>
+            </ol>
+          </nav>
+        </header>
+
+        <div class="io">
+          <div>
+            <p class="io-title">You will need</p>
+            <ul>
+              <li>A Linux server you can log in to</li>
+              <li>An internet connection on that server</li>
+            </ul>
+          </div>
+          <div>
+            <p class="io-title">You will have</p>
+            <ul>
+              <li>Cell Ranger ARC, installed and tested</li>
+              <li>A Cell Ranger ARC reference for your species</li>
+              <li>One R and two Python environments</li>
+              <li>The souporcell container</li>
+            </ul>
+          </div>
+        </div>
+
+        <aside class="callout callout-note" aria-label="Note">
+          <p class="callout-title">Note</p>
+          <p>Values printed in red with a dashed underline, like <span class="swap">Ensembl 110 chicken</span>, come from my own setup. Replace them with yours: your species, Ensembl release, file names and server size. Chapter 0 explains this convention.</p>
+        </aside>
+
+        <section aria-labelledby="what-you-need">
+          <h2 id="what-you-need"><span class="secnum">1.1</span>What you need</h2>
+          <p>Everything in this guide runs on one <strong>Linux server</strong> that you reach over SSH from your own computer. Here is what that server needs:</p>
+          <ul>
+            <li><strong>CPU and memory.</strong> Cell Ranger ARC is the hungriest step. To give you a sense of scale, I built the reference with <span class="swap">32</span> threads and <span class="swap">64</span> GB of memory, and counted each sample with <span class="swap">60</span> cores and <span class="swap">128</span> GB.</li>
+            <li><strong>Disk space.</strong> FASTQ files, the reference and Cell Ranger outputs are all large. Keep the whole project on a disk with plenty of free space.</li>
+            <li><strong>A few standard programs:</strong> <code>curl</code> or <code>wget</code> for downloads (install either one; every download in this guide is shown with both), <code>git</code> for SCENIC+, and a C compiler (<code>gcc</code>), because one of SCENIC+'s dependencies, MACS2, is built from source when it installs.</li>
+            <li><strong>Singularity or Apptainer</strong>, for souporcell (Chapter 4). Both run software that comes packaged as a container; <code>singularity --version</code> or <code>apptainer --version</code> shows which one you have.</li>
+            <li><strong>An NVIDIA GPU</strong>, for CellBender (Chapter 5). CellBender can run without one, but far more slowly; I ran it on a separate GPU server. <code>nvidia-smi</code> lists the GPUs a server has.</li>
+          </ul>
+          <p>Log in to your server and run these checks. Each line prints something about the machine, and none of them changes anything, so they are safe to try:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>uname -sm
+nproc
+free -g
+df -h "$HOME"
+command -v curl wget
+git --version
+gcc --version</code></pre>
+          </figure>
+          <p><code>uname -sm</code> should print <code>Linux</code> followed by the processor type, <code>nproc</code> the number of CPU cores, <code>free -g</code> the memory in gigabytes, and <code>df -h</code> the free space in your home folder. <code>command -v curl wget</code> prints the location of each download tool you have; one is enough. If <code>git</code> or <code>gcc</code> reports "command not found", install it before you go on.</p>
+
+          <h3>Keeping long jobs running</h3>
+          <p>A command started in an SSH session stops when you log out or your connection drops. Steps that take hours are therefore written as scripts and started with <code>nohup</code>, which keeps them running after you disconnect and writes their messages to a log file you can check later. You will use this pattern in <a href="#build">1.5</a>.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If your server has no NVIDIA GPU</summary>
+            <p>Everything except CellBender (Chapter 5) runs without one. Even CellBender runs on CPUs, only far more slowly. I kept my main analysis on one server and ran CellBender on a separate GPU server, copying each sample's input over and the results back. Section <a href="#cellbender">1.8</a> shows you how to set up either way.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="project-folder">
+          <h2 id="project-folder"><span class="secnum">1.2</span>Set up a project folder</h2>
+          <p>Keeping tools, the reference, the raw data and the results in one place makes every later command easier to follow. The block below names those folders once and creates them.</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>PROJECT_DIR=$HOME/multiome
+TOOLS_DIR=$PROJECT_DIR/tools
+ENVS_DIR=$PROJECT_DIR/envs
+REF_DIR=$PROJECT_DIR/reference
+mkdir -p "$TOOLS_DIR" "$ENVS_DIR" "$REF_DIR" "$PROJECT_DIR/fastq" "$PROJECT_DIR/results"</code></pre>
+          </figure>
+          <p>The result is this layout:</p>
+          <figure class="code output" data-lang="text">
+            <figcaption><span class="code-lang">Output</span><span>folder layout</span></figcaption>
+            <pre><code>multiome/
+├── tools/       Cell Ranger ARC, souporcell image, SCENIC+ source
+├── envs/        Python environments made with uv
+├── reference/   genome files from Ensembl and the built reference
+├── fastq/       your FASTQ files (Chapter 2)
+└── results/     everything the analysis produces</code></pre>
+          </figure>
+          <aside class="callout callout-warning" aria-label="Warning">
+            <p class="callout-title">Warning</p>
+            <p>Shell variables such as <code>PROJECT_DIR</code> last only until you close the terminal. When you come back in a new session, run the first block of the chapter you are working on again before continuing.</p>
+          </aside>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If your home folder is short of space</summary>
+            <p>Put the project on a larger disk by setting <code>PROJECT_DIR</code> to a folder there instead of <code>$HOME/multiome</code>; every later command builds its paths from it. The exception is <code>build_reference.sh</code> in <a href="#build">1.5</a>, which spells its paths out in full: change the <code>$HOME/multiome</code> part of its first two paths to match.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="package-managers">
+          <h2 id="package-managers"><span class="secnum">1.3</span>Install uv and conda</h2>
+          <p>Most tools in this guide live in <strong>environments</strong>: self-contained folders of software, so that tools needing different versions of the same library never interfere with each other. The guide uses two programs to make them, each for what it does best:</p>
+          <ul>
+            <li><strong>uv</strong> makes the Python environments, for SCENIC+ and CellBender. It is fast, and it downloads the exact Python version an environment asks for, so you never have to install Python yourself.</li>
+            <li><strong>conda</strong> makes the R environment. uv handles only Python, and conda is the simplest way to get R together with ready-built R packages.</li>
+          </ul>
+
+          <h3>uv</h3>
+          <p>Install uv with its official installer. From here on, every download is shown twice, once with <code>curl</code> and once with <code>wget</code>, the way uv's and Miniforge's own instructions do. Pick the tab for the one you installed; the page remembers your choice.</p>
+          <div class="code-tabs" data-label="Download tool">
+            <figure class="code" data-lang="bash" data-tab="curl">
+              <figcaption><span class="code-lang">Bash</span><span>terminal · with curl</span></figcaption>
+              <pre><code>curl -LsSf https://astral.sh/uv/install.sh | sh</code></pre>
+            </figure>
+            <figure class="code" data-lang="bash" data-tab="wget">
+              <figcaption><span class="code-lang">Bash</span><span>terminal · with wget</span></figcaption>
+              <pre><code>wget -qO- https://astral.sh/uv/install.sh | sh</code></pre>
+            </figure>
+          </div>
+          <p>The installer puts uv in your home folder and says whether you need to open a new terminal before using it. Then check that it works:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>uv --version</code></pre>
+          </figure>
+
+          <h3>conda, through Miniforge</h3>
+          <p><strong>Miniforge</strong> is a small installer that gives you conda and <strong>mamba</strong>, a faster drop-in replacement for <code>conda create</code> and <code>conda install</code>, set up to use the community-maintained conda-forge channel. Download and run it, as described in the Miniforge README:</p>
+          <div class="code-tabs" data-label="Download tool">
+            <figure class="code" data-lang="bash" data-tab="curl">
+              <figcaption><span class="code-lang">Bash</span><span>terminal · with curl</span></figcaption>
+              <pre><code>cd "$TOOLS_DIR"
+curl -L -O "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
+bash Miniforge3-$(uname)-$(uname -m).sh</code></pre>
+            </figure>
+            <figure class="code" data-lang="bash" data-tab="wget">
+              <figcaption><span class="code-lang">Bash</span><span>terminal · with wget</span></figcaption>
+              <pre><code>cd "$TOOLS_DIR"
+wget "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
+bash Miniforge3-$(uname)-$(uname -m).sh</code></pre>
+            </figure>
+          </div>
+          <p>The installer asks you to accept its licence and choose an install location (the default in your home folder is fine). When it asks whether to initialise conda for your shell, answer <strong>yes</strong>. Then close the terminal, log in again, and check that both commands work:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal, new session</span></figcaption>
+            <pre><code>conda --version
+mamba --version</code></pre>
+          </figure>
+        </section>
+
+        <section aria-labelledby="cellranger-arc">
+          <h2 id="cellranger-arc"><span class="secnum">1.4</span>Install Cell Ranger ARC</h2>
+          <p><strong>Cell Ranger ARC</strong> is 10x Genomics' program for Multiome data. In Chapter 3 it will read your FASTQ files, match each read to a cell barcode and a place in the genome, and count reads per cell. It comes as a single archive that you unpack; it does not go into a conda environment.</p>
+          <ol class="steps">
+            <li>On your own computer, open the <a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/latest">Cell Ranger ARC documentation</a> and go to its Downloads page. 10x asks for your name and email and for you to accept its licence. The page then shows download commands; copy the one for the tool you installed.</li>
+            <li>I used version <span class="swap">2.1.0</span>, which you can still get from the <a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/downloads/previous-versions">previous versions</a> page; the newest release when I wrote this chapter was 2.2.0. Whichever you choose, stick with the same version for every sample in your project, so that all of them are processed the same way.</li>
+            <li>Copy that command, then on the server run <code>cd "$TOOLS_DIR"</code> and paste it there. The download link expires after a while, so download soon after you copy it.</li>
+          </ol>
+          <p>Unpack the archive and put the program on your <code>PATH</code>, the list of folders the shell searches for commands:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>cd "$TOOLS_DIR"
+tar -xzvf cellranger-arc-<span class="swap">2.1.0</span>.tar.gz
+export PATH="$TOOLS_DIR/cellranger-arc-<span class="swap">2.1.0</span>:$PATH"
+which cellranger-arc</code></pre>
+          </figure>
+          <p><code>which</code> should print the full path to <code>cellranger-arc</code> inside your tools folder.</p>
+          <p>The <code>export</code> line lasts for this session only. To make it permanent, add it to your shell's start-up file:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>echo "export PATH=\"$TOOLS_DIR/cellranger-arc-<span class="swap">2.1.0</span>:\$PATH\"" &gt;&gt; ~/.bashrc</code></pre>
+          </figure>
+          <p>Finally, check the installation. <code>testrun</code> runs the pipeline on a tiny built-in dataset, and <code>sitecheck</code> records details of your server that 10x support will ask for if something goes wrong:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>cd "$PROJECT_DIR"
+cellranger-arc testrun --id=check_install
+cellranger-arc sitecheck &gt; sitecheck.txt</code></pre>
+          </figure>
+          <p>The test run should finish without errors. It leaves a <code>check_install</code> folder that you can delete afterwards.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If your download ends in <code>.tar.xz</code></summary>
+            <p>Unpack it with <code>tar -xJvf</code> in place of <code>tar -xzvf</code>; everything else stays the same.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="reference">
+          <h2 id="reference"><span class="secnum">1.5</span>Build a reference genome</h2>
+          <p>Cell Ranger ARC needs a <strong>reference</strong>: your species' genome sequence plus its gene annotation, indexed so that reads can be placed quickly. You build it once and reuse it for every sample, from two files:</p>
+          <ul>
+            <li>a <strong>FASTA</strong> file holding the genome sequence;</li>
+            <li>a <strong>GTF</strong> file describing where each gene and its exons sit on that sequence.</li>
+          </ul>
+          <p>Both must come from the same source and the same release, or their chromosome names and coordinates will not match. This guide takes them from <strong>Ensembl</strong>, which publishes genomes for many species in numbered releases.</p>
+
+          <h3>Find your species' files on Ensembl</h3>
+          <p>Ensembl's download site keeps every release in its own folder, and every release is laid out the same way (Figure 1.1):</p>
+          <ol class="steps">
+            <li><strong>Pick a release.</strong> I used release <span class="swap">110</span>; the newest when I wrote this chapter was 116. Open <a href="https://ftp.ensembl.org/pub/">ftp.ensembl.org/pub</a> and choose the <code>release-</code> folder you want. Use that one release for everything in a project.</li>
+            <li><strong>Genome sequence:</strong> go into <code>fasta/</code>, then your species' folder, then <code>dna/</code>. Species folders use the lower-case scientific name with an underscore, such as <span class="swap">gallus_gallus</span> for chicken, <code>mus_musculus</code> for mouse or <code>danio_rerio</code> for zebrafish.</li>
+            <li><strong>Choose the unmasked file.</strong> If the <code>dna/</code> folder has a single file ending in <code>.dna.primary_assembly.fa.gz</code>, use it: according to Ensembl's README, it leaves out alternative haplotype and patch sequences that would confuse alignment. Otherwise use the file ending in <code>.dna.toplevel.fa.gz</code>, as I did for chicken. Skip the <code>dna_rm</code> and <code>dna_sm</code> versions, which mask repeats.</li>
+            <li><strong>Gene annotation:</strong> go back to the release folder, then <code>gtf/</code> and your species' folder, and take the file ending in <code>.<span class="swap">110</span>.gtf.gz</code> with no other word before <code>.gtf</code>. Skip the <code>abinitio</code> file, which holds computer-predicted genes.</li>
+          </ol>
+          <figure class="fig" id="fig-1-1">
+            <img src="../assets/img/fig-1-1-ensembl-folders.svg" width="720" height="410" alt="Folder tree of the Ensembl download site. Under ftp.ensembl.org/pub is release-110, which contains fasta and gtf folders. fasta/gallus_gallus/dna holds Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.dna.toplevel.fa.gz, marked use this file, and dna_rm and dna_sm versions marked skip. gtf/gallus_gallus holds Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.110.gtf.gz, marked use this file, and an abinitio file marked skip. The release number, species folder and species part of each file name are in red.">
+            <figcaption><span class="fig-num">Figure 1.1</span>Where the two reference files sit on the Ensembl download site, using my chicken release 110 as the example. Everything in red changes with your species and release; the folder names in black stay the same.</figcaption>
+          </figure>
+          <p>To browse species by common name, with pictures, use the Ensembl website for the same release. Release 110 is archived at <a href="https://jul2023.archive.ensembl.org">jul2023.archive.ensembl.org</a>; its <em>All genomes</em> menu lists every species. The archive list on <a href="https://www.ensembl.org/info/website/archives/index.html">Ensembl's archive page</a> gives the address for other releases.</p>
+
+          <h3>Download the files</h3>
+          <p>Set the four values for your species, then download and unpack both files into the reference folder. The two file names are exactly the names you found on the Ensembl site, without the final <code>.gz</code>.</p>
+          <div class="code-tabs" data-label="Download tool">
+            <figure class="code" data-lang="bash" data-tab="curl">
+              <figcaption><span class="code-lang">Bash</span><span>terminal · with curl</span></figcaption>
+              <pre><code>RELEASE=<span class="swap">110</span>
+SPECIES=<span class="swap">gallus_gallus</span>
+FASTA=<span class="swap">Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.dna.toplevel.fa</span>
+GTF=<span class="swap">Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.110.gtf</span>
+
+cd "$REF_DIR"
+curl -L -O "https://ftp.ensembl.org/pub/release-$RELEASE/fasta/$SPECIES/dna/$FASTA.gz"
+curl -L -O "https://ftp.ensembl.org/pub/release-$RELEASE/gtf/$SPECIES/$GTF.gz"
+gunzip "$FASTA.gz" "$GTF.gz"
+ls -lh "$FASTA" "$GTF"</code></pre>
+            </figure>
+            <figure class="code" data-lang="bash" data-tab="wget">
+              <figcaption><span class="code-lang">Bash</span><span>terminal · with wget</span></figcaption>
+              <pre><code>RELEASE=<span class="swap">110</span>
+SPECIES=<span class="swap">gallus_gallus</span>
+FASTA=<span class="swap">Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.dna.toplevel.fa</span>
+GTF=<span class="swap">Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.110.gtf</span>
+
+cd "$REF_DIR"
+wget "https://ftp.ensembl.org/pub/release-$RELEASE/fasta/$SPECIES/dna/$FASTA.gz"
+wget "https://ftp.ensembl.org/pub/release-$RELEASE/gtf/$SPECIES/$GTF.gz"
+gunzip "$FASTA.gz" "$GTF.gz"
+ls -lh "$FASTA" "$GTF"</code></pre>
+            </figure>
+          </div>
+
+          <h3>Describe the reference</h3>
+          <p>Cell Ranger ARC builds a reference from a small configuration file. The block below writes the one I used, filling in the paths from your variables. <code>organism</code> is a free-text label; <code>genome</code> becomes the name of the reference folder, so a short assembly name such as <span class="swap">GRCg7b</span> works well.</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>cd "$REF_DIR"
+cat &gt; reference.config &lt;&lt;EOF
+{
+    organism: "<span class="swap">chicken</span>"
+    genome: ["<span class="swap">GRCg7b</span>"]
+    input_fasta: ["$REF_DIR/$FASTA"]
+    input_gtf: ["$REF_DIR/$GTF"]
+}
+EOF
+cat reference.config</code></pre>
+          </figure>
+          <aside class="callout callout-verify" aria-label="Verify">
+            <p class="callout-title">Verify</p>
+            <p>The <a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/inputs/mkref">Cell Ranger ARC reference documentation</a> describes two optional settings I did not use: <code>non_nuclear_contigs</code>, which names the mitochondrial sequence (<code>"MT"</code> in Ensembl genomes), and <code>input_motifs</code>, a file of transcription-factor motifs in JASPAR format. It also recommends filtering the GTF with <code>cellranger-arc mkgtf</code> first, and requires that sequence names in the FASTA and GTF match and contain no underscores. Read that page for your version before deciding whether to add them.</p>
+          </aside>
+
+          <h3 id="build">Build it</h3>
+          <p>Building the reference takes a long time, so it runs as a script started with <code>nohup</code>. Save the script below as <code>build_reference.sh</code> in your reference folder, either by downloading it or by running <code>nano "$REF_DIR/build_reference.sh"</code>, pasting it in, saving with <kbd>Ctrl</kbd>+<kbd>O</kbd> and leaving with <kbd>Ctrl</kbd>+<kbd>X</kbd>. Edit the red values first. The paths at the top assume the folder layout from <a href="#project-folder">1.2</a>.</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>file: build_reference.sh</span><a class="code-download" href="../pipeline/01-prerequisites-and-installation/build_reference.sh" download>Download</a></figcaption>
+            <pre><code>#!/usr/bin/env bash
+set -euo pipefail
+
+CELLRANGER_ARC=$HOME/multiome/tools/cellranger-arc-<span class="swap">2.1.0</span>/cellranger-arc
+REF_DIR=$HOME/multiome/reference
+CONFIG=$REF_DIR/reference.config
+THREADS=<span class="swap">32</span>
+MEM_GB=<span class="swap">64</span>
+
+ulimit -n 32768
+cd "$REF_DIR"
+"$CELLRANGER_ARC" mkref --config="$CONFIG" --nthreads="$THREADS" --memgb="$MEM_GB"</code></pre>
+          </figure>
+          <p><code>THREADS</code> and <code>MEM_GB</code> should not exceed what <code>nproc</code> and <code>free -g</code> reported in <a href="#what-you-need">1.1</a>. The <code>ulimit</code> line raises how many files the program may hold open at once, which Cell Ranger needs.</p>
+          <p>Start it, then follow its progress:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>cd "$REF_DIR"
+nohup bash build_reference.sh &gt; build_reference.log 2&gt;&amp;1 &amp;
+tail -f build_reference.log</code></pre>
+          </figure>
+          <p><kbd>Ctrl</kbd>+<kbd>C</kbd> stops <code>tail</code> but not the build; you can log out and check the log later. When the build finishes, the reference folder contains a new folder named after the <code>genome</code> value, <code>$REF_DIR/<span class="swap">GRCg7b</span></code>. That folder is the reference you will give Cell Ranger ARC in Chapter 3.</p>
+          <aside class="callout callout-warning" aria-label="Warning">
+            <p class="callout-title">Warning</p>
+            <p>Use this one reference for every sample and every later Cell Ranger ARC run in the project. Results made with different references, even from neighbouring Ensembl releases, cannot be combined safely.</p>
+          </aside>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you work on human or mouse</summary>
+            <p>10x Genomics publishes ready-made Cell Ranger ARC references for human and mouse on its download pages. If one matches your genome, download and unpack it into <code>$REF_DIR</code>, use that folder wherever this guide uses <code>$REF_DIR/<span class="swap">GRCg7b</span></code>, and skip the rest of this section.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If your species is not on Ensembl</summary>
+            <p>Any genome FASTA and gene GTF will do, as long as both come from the same source and the same assembly version, for example from NCBI or a genome consortium. Check the sequence names against the naming rules in the Verify box above before building: NCBI-style names such as <code>NC_…</code> contain an underscore.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you want a different Ensembl release from mine</summary>
+            <p>Change <code>RELEASE</code>, then copy both file names from that release's folders rather than editing the numbers in my file names: the assembly part of a name can change between releases too. Keep to one release for the whole project.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If one library contains cells from two species</summary>
+            <p>According to its reference documentation, Cell Ranger ARC builds references for a single species only, so mixed-species Multiome libraries are outside the scope of this guide.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If the <code>ulimit</code> line fails with "Operation not permitted"</summary>
+            <p>Your server caps the open-file limit lower. Run <code>ulimit -Hn</code> to see the highest value it allows, put that number in place of <code>32768</code> in <code>build_reference.sh</code>, and start the build again.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="r-environment">
+          <h2 id="r-environment"><span class="secnum">1.6</span>Create the R environment</h2>
+          <p>Chapters 6 to 9 use <strong>Seurat</strong>, for single-cell RNA analysis, and <strong>Signac</strong>, its companion for chromatin accessibility. Both are R packages. Seurat's and Signac's own pages install them from inside R, which on Linux compiles many packages from source and can fail when system libraries are missing. This guide instead installs ready-built copies from conda-forge and bioconda (a conda channel for bioinformatics software) into one environment named <code>multiome-r</code>:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>mamba create -n multiome-r -c conda-forge -c bioconda r-base=4.5 r-seurat r-signac r-hdf5r
+conda activate multiome-r
+Rscript -e 'library(Seurat); library(Signac); packageVersion("Seurat"); packageVersion("Signac")'</code></pre>
+          </figure>
+          <p><code>r-hdf5r</code> lets Seurat read the <code>.h5</code> files that Cell Ranger ARC writes. Pinning <code>r-base=4.5</code> keeps R at a version both Seurat and Signac are built for. The last line loads both packages and prints their versions; any error there means the environment is not usable yet.</p>
+          <aside class="callout callout-note" aria-label="Note">
+            <p class="callout-title">Note</p>
+            <p>The conda-forge copy of Seurat can trail the newest release on CRAN, R's main package archive. That is deliberate: it keeps Seurat and Signac as a matching, ready-built pair. Later chapters add more R packages to this environment as they need them.</p>
+          </aside>
+          <p>Whenever a chapter shows R code, first run <code>conda activate multiome-r</code>, then start R by typing <code>R</code>, or run a script with <code>Rscript</code>.</p>
+        </section>
+
+        <section aria-labelledby="python-environment">
+          <h2 id="python-environment"><span class="secnum">1.7</span>Create the SCENIC+ environment</h2>
+          <p>Chapters 9 to 13 use <strong>SCENIC+</strong> and the tools it is built on: <strong>pycisTopic</strong> for chromatin topics, <strong>pycistarget</strong> for motif enrichment, and <strong>MACS2</strong> for peak calling. Installing SCENIC+ brings all of them in. The steps follow the SCENIC+ installation page, with uv in place of conda and one change to the Python version:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>cd "$TOOLS_DIR"
+git clone https://github.com/aertslab/scenicplus
+cd scenicplus
+git checkout development
+uv venv --python 3.11.8 "$ENVS_DIR/scenicplus"
+source "$ENVS_DIR/scenicplus/bin/activate"
+uv pip install .</code></pre>
+          </figure>
+          <aside class="callout callout-warning" aria-label="Warning">
+            <p class="callout-title">Warning</p>
+            <p>The SCENIC+ documentation says Python 3.11, but the package itself only accepts Python up to 3.11.8. Asking for a plain 3.11 can give a newer 3.11 release, and the install then refuses SCENIC+. Pinning 3.11.8 avoids that; uv downloads that exact version if your server does not have it.</p>
+          </aside>
+          <p>The install downloads and builds many packages, so it takes a while. When it finishes, check that the main pieces load:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal, <code>scenicplus</code> environment</span></figcaption>
+            <pre><code>python -c "import scenicplus, pycisTopic; print(scenicplus.__version__, pycisTopic.__version__)"
+macs2 --version</code></pre>
+          </figure>
+          <p>Both commands should print version numbers. Whenever a chapter shows Python code for SCENIC+, first run <code>source "$ENVS_DIR/scenicplus/bin/activate"</code>; <code>deactivate</code> leaves the environment again. Use one environment at a time: run <code>deactivate</code> or <code>conda deactivate</code> before switching between R and Python work.</p>
+        </section>
+
+        <section aria-labelledby="cellbender">
+          <h2 id="cellbender"><span class="secnum">1.8</span>Create the CellBender environment</h2>
+          <p><strong>CellBender</strong> (Chapter 5) removes ambient RNA, the background of free-floating RNA captured alongside every nucleus. It runs on <strong>PyTorch</strong>, a machine-learning library that does its work on the GPU, and needs a different Python and PyTorch from SCENIC+, so it gets its own environment. I used CellBender <span class="swap">0.3.2</span> with Python <span class="swap">3.10</span> and the PyTorch build for CUDA 12.1 (<span class="swap">cu121</span>):</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal, on the GPU server</span></figcaption>
+            <pre><code>uv venv --python <span class="swap">3.10</span> "$ENVS_DIR/cellbender"
+source "$ENVS_DIR/cellbender/bin/activate"
+uv pip install torch --torch-backend=<span class="swap">cu121</span>
+uv pip install cellbender==<span class="swap">0.3.2</span></code></pre>
+          </figure>
+          <p>Check that CellBender runs and that PyTorch can see the GPU:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal, <code>cellbender</code> environment</span></figcaption>
+            <pre><code>cellbender --version
+python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.device_count())"</code></pre>
+          </figure>
+          <p>The second line should print <code>True</code> and the number of GPUs. <code>False</code> means PyTorch cannot see a GPU: check that <code>nvidia-smi</code> works, and that the CUDA build you chose suits the server's NVIDIA driver.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If the GPU is on a different server</summary>
+            <p>Create this environment on the GPU server rather than on your main one. In Chapter 5 you copy each sample's raw count matrix from Cell Ranger ARC to the GPU server, run CellBender there, and copy the results back. This is how I worked.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If your NVIDIA driver does not suit CUDA 12.1</summary>
+            <p>Use <code>--torch-backend=auto</code> instead: uv checks the installed driver and picks a matching PyTorch build. It may install a newer PyTorch than the one I tested with CellBender <span class="swap">0.3.2</span>. CellBender 0.4.0 was the newest release when this chapter was written.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you have no GPU at all</summary>
+            <p>Use <code>--torch-backend=cpu</code> to install the CPU-only PyTorch build. CellBender still runs, much more slowly, and the PyTorch check above prints <code>False</code>.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="souporcell">
+          <h2 id="souporcell"><span class="secnum">1.9</span>Get the souporcell container</h2>
+          <p><strong>souporcell</strong> (Chapter 4) sorts the cells of a pooled library back to the individual each came from. It is distributed as a <strong>container image</strong>: a single file that bundles the program with everything it needs, run through Singularity or Apptainer. Download the image into your tools folder, as the souporcell README describes:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>cd "$TOOLS_DIR"
+singularity pull --arch amd64 library://wheaton5/souporcell/souporcell:release
+singularity exec souporcell_release.sif souporcell_pipeline.py -h</code></pre>
+          </figure>
+          <p>The image is large (the README gives about 1.3 GB) and is saved as <code>souporcell_release.sif</code>. The second command prints souporcell's help text, which shows that it runs.</p>
+          <p>Two things in later chapters depend on this step:</p>
+          <ul>
+            <li>souporcell reads the BAM file of RNA reads that Cell Ranger ARC writes, so Chapter 3 runs Cell Ranger ARC with <code>--create-bam=true</code>.</li>
+            <li>Chapter 4 tells souporcell how many individuals were pooled in a library through its <code>k</code> setting: <span class="swap">3</span> in our experiment, because we sequenced <span class="swap">3</span> embryos together (<a href="../index.html#fig-0-2">Figure 0.2</a>). Set it from your own experiment, not from this guide.</li>
+          </ul>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If your server has Apptainer instead of Singularity</summary>
+            <p>Write <code>apptainer</code> in place of <code>singularity</code> in both commands; the souporcell README lists the versions it supports.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If each of your libraries holds a single individual</summary>
+            <p>souporcell has nothing to sort, so skip this section and Chapter 4.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="versions">
+          <h2 id="versions"><span class="secnum">1.10</span>Versions used in this guide</h2>
+          <p>Tools change between releases, and commands that work in one version can fail in the next. This table is the one place the guide records versions. It was checked on 16 December 2026.</p>
+          <div class="table-wrap">
+            <table class="versions">
+              <thead>
+                <tr><th scope="col">Tool</th><th scope="col">Version</th><th scope="col">Notes</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Cell Ranger ARC</td><td><span class="swap">2.1.0</span></td><td>What I used; 2.2.0 was the newest release.</td></tr>
+                <tr><td>Ensembl</td><td>Release <span class="swap">110</span>, <span class="swap">chicken GRCg7b</span></td><td>What I used; 116 was the newest release.</td></tr>
+                <tr><td>uv</td><td>Newest</td><td>From the official installer.</td></tr>
+                <tr><td>R</td><td>4.5</td><td>Pinned in the <code>multiome-r</code> environment.</td></tr>
+                <tr><td>Seurat</td><td>5.5.1</td><td>Newest on conda-forge; CRAN had 6.0.1.</td></tr>
+                <tr><td>Signac</td><td>1.17.1</td><td>Newest on bioconda.</td></tr>
+                <tr><td>hdf5r</td><td>1.3.16</td><td>Newest on conda-forge.</td></tr>
+                <tr><td>Python, for SCENIC+</td><td>3.11.8</td><td>The highest version SCENIC+ accepts.</td></tr>
+                <tr><td>SCENIC+</td><td><code>development</code> branch</td><td>As its installation page directs; pycisTopic and pycistarget come from GitHub with it.</td></tr>
+                <tr><td>MACS2</td><td>2.2.9.1</td><td>Pinned by SCENIC+.</td></tr>
+                <tr><td>Python, for CellBender</td><td><span class="swap">3.10</span></td><td>What I used.</td></tr>
+                <tr><td>PyTorch</td><td><span class="swap">CUDA 12.1 build</span></td><td>What I used, to match my GPU server.</td></tr>
+                <tr><td>CellBender</td><td><span class="swap">0.3.2</span></td><td>What I used; 0.4.0 was the newest release.</td></tr>
+                <tr><td>souporcell</td><td><span class="swap">release image, v2.1</span></td><td>The version label on my image.</td></tr>
+                <tr><td>Singularity</td><td><span class="swap">SingularityCE 3.11.0</span></td><td>On my server; souporcell needs Singularity 3.0 or newer, or Apptainer 1.0 or newer.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>uv and conda pick the newest matching versions on the day you install, so yours may be newer where the table does not pin them. The version checks at the end of <a href="#r-environment">1.6</a>, <a href="#python-environment">1.7</a> and <a href="#cellbender">1.8</a> tell you what you actually have; note them down alongside your results.</p>
+        </section>
+
+        <section aria-labelledby="checkpoint">
+          <h2 id="checkpoint"><span class="secnum">1.11</span>Checkpoint</h2>
+          <p>Before moving on, make sure each of these is true:</p>
+          <ul>
+            <li><code>which cellranger-arc</code> prints a path, and <code>cellranger-arc testrun</code> finished without errors.</li>
+            <li><code>$REF_DIR/<span class="swap">GRCg7b</span></code> exists, and <code>build_reference.log</code> ends without an error message.</li>
+            <li>In the <code>multiome-r</code> environment, Seurat and Signac load and print their versions.</li>
+            <li>In the <code>scenicplus</code> environment, SCENIC+, pycisTopic and MACS2 print their versions.</li>
+            <li>In the <code>cellbender</code> environment, <code>cellbender --version</code> works and PyTorch reports a GPU.</li>
+            <li><code>souporcell_release.sif</code> is in your tools folder and prints souporcell's help.</li>
+          </ul>
+          <p>If an install fails, read the last lines of its output: the cause is almost always stated there, typically a missing system program (such as <code>gcc</code>), too little disk space, or a dropped download that needs restarting.</p>
+          <div class="io">
+            <div>
+              <p class="io-title">You now have</p>
+              <ul>
+                <li>Cell Ranger ARC on your <code>PATH</code> (used in Chapter 3)</li>
+                <li>A reference at <code>$REF_DIR/<span class="swap">GRCg7b</span></code> (used in Chapters 3 and 4)</li>
+                <li>The souporcell image (used in Chapter 4)</li>
+                <li>The <code>cellbender</code> environment (used in Chapter 5)</li>
+                <li>The <code>multiome-r</code> environment (used in Chapters 6 to 9)</li>
+                <li>The <code>scenicplus</code> environment (used in Chapters 9 to 13)</li>
+              </ul>
+            </div>
+            <div>
+              <p class="io-title">Next</p>
+              <ul>
+                <li>Chapter 2 looks at what the assay measures and at your FASTQ files, and prepares the list of libraries Cell Ranger ARC needs.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="further-reading">
+          <h2 id="further-reading"><span class="secnum">1.12</span>Further reading</h2>
+          <ul class="reading">
+            <li><a href="https://docs.astral.sh/uv/">uv documentation</a>, including its <a href="https://docs.astral.sh/uv/guides/integration/pytorch/">guide to installing PyTorch</a></li>
+            <li><a href="https://github.com/conda-forge/miniforge">Miniforge</a> installers and README</li>
+            <li><a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/latest">Cell Ranger ARC documentation</a>, including its <a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/running-pipelines/command-line-arguments">command-line arguments</a> and <a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/inputs/mkref">reference building</a></li>
+            <li><a href="https://ftp.ensembl.org/pub/release-110/fasta/gallus_gallus/dna/README">Ensembl's README for FASTA downloads</a>, which explains toplevel, primary assembly and masked files</li>
+            <li><a href="https://satijalab.org/seurat/articles/install.html">Installing Seurat</a> and <a href="https://stuartlab.org/signac/articles/install.html">installing Signac</a></li>
+            <li><a href="https://bioconda.github.io/">Bioconda</a></li>
+            <li><a href="https://scenicplus.readthedocs.io/en/latest/install.html">Installing SCENIC+</a> and <a href="https://pycistopic.readthedocs.io/en/latest/installation.html">installing pycisTopic</a></li>
+            <li><a href="https://cellbender.readthedocs.io/en/latest/installation/index.html">Installing CellBender</a></li>
+            <li><a href="https://github.com/wheaton5/souporcell">souporcell README</a></li>
+          </ul>
+        </section>
+
+        <nav class="pager" aria-label="Chapters">
+          <a class="prev" href="../index.html" data-chapter="0">
+            <span class="label">Previous</span>
+            <span class="title">Chapter 0 · Introduction</span>
+          </a>
+          <a class="next" href="../chapters/02-the-assay-and-your-data.html" data-chapter="2">
+            <span class="label">Next</span>
+            <span class="title">Chapter 2 · The assay and your data</span>
+          </a>
+        </nav>
+      </article>
+
+      <footer class="site-footer">
+        <p>Stacy Kelly Bendezu Sayas · KDRT's lab</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
