@@ -367,6 +367,6 @@
 <path d="M624 206.0 H628" stroke="#666666"/>
 <text x="632.0" y="210.0" font-size="11.5" fill="#666666">0</text>
 <path d="M624 246.0 H628" stroke="#666666"/>
-<text x="632.0" y="250.0" font-size="11.5" fill="#666666">−2</text>
-<text x="708.0" y="300.0" font-size="11" fill="#666666" text-anchor="end" font-style="italic">Illustrative — simulated data</text>
+<text x="632.0" y="250.0" font-size="11.5" fill="#666666">-2</text>
+<text x="708.0" y="300.0" font-size="11" fill="#666666" text-anchor="end" font-style="italic">Illustrative - simulated data</text>
 </svg>

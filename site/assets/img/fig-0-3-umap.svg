@@ -459,5 +459,5 @@
 <path d="M40 420 V356" stroke="#666666" stroke-width="1.5" marker-end="url(#axis)"/>
 <text x="112.0" y="424.0" font-size="11.5" fill="#666666">UMAP 1</text>
 <text x="33.0" y="414.0" font-size="11.5" fill="#666666" transform="rotate(-90 33 414)">UMAP 2</text>
-<text x="708.0" y="430.0" font-size="11" fill="#666666" text-anchor="end" font-style="italic">Illustrative — simulated data</text>
+<text x="708.0" y="430.0" font-size="11" fill="#666666" text-anchor="end" font-style="italic">Illustrative - simulated data</text>
 </svg>

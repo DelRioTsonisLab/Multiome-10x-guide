@@ -20,7 +20,7 @@ NEUTRAL_FILL = "#f2f2f2"
 SERIES = ("#257de0", "#f47230", "#00b894")
 TF_COLOR = "#6a4ce2"
 CELL_TYPES = ("Cell type A", "Cell type B", "Cell type C")
-SIMULATED = "Illustrative — simulated data"
+SIMULATED = "Illustrative - simulated data"
 SWAP = "#c42b2b"
 MONO = "ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
 Z_MAX = 2.5
@@ -388,7 +388,7 @@ def experiment() -> str:
                           [("Set k to the number of individuals pooled in that "
                             "library: here ", False), ("3", True), (".", False)],
                           size=12.5, anchor="middle"))
-    body.append(text(width - 12, height - 10, "Schematic — dot counts are illustrative",
+    body.append(text(width - 12, height - 10, "Schematic - dot counts are illustrative",
                      size=11, anchor="end", fill=INK_2, italic=True))
 
     return svg(
@@ -562,7 +562,7 @@ def heatmap() -> str:
         f'<rect x="{lx}" y="{bar_top}" width="12" height="{bar_h}" '
         'fill="url(#zscale)"/>'
     )
-    for z, label in ((2, "2"), (0, "0"), (-2, "−2")):
+    for z, label in ((2, "2"), (0, "0"), (-2, "-2")):
         ty = bar_top + (Z_MAX - z) / (2 * Z_MAX) * bar_h
         body.append(f'<path d="M{lx + 12} {ty:.1f} H{lx + 16}" stroke="{INK_2}"/>')
         body.append(text(lx + 20, ty + 4, label, size=11.5, fill=INK_2))
@@ -658,7 +658,7 @@ def eregulon() -> str:
     body.append(f'<rect x="44" y="306" width="7" height="18" rx="2" fill="{TF_COLOR}"/>')
     body.append(text(58, 320, "TF1 binding motif inside a region", size=12,
                      fill=INK_2))
-    body.append(simulated_label(width, height, "Illustrative — placeholder names"))
+    body.append(simulated_label(width, height, "Illustrative - placeholder names"))
 
     return svg(
         width, height,
