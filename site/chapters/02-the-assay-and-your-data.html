@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The assay and your data · From FASTQ to SCENIC+</title>
+  <meta name="description" content="What a 10x Multiome experiment measures, what is inside its FASTQ files, and how to write the libraries CSV that Cell Ranger ARC needs.">
+  <link rel="stylesheet" href="../assets/css/book.css">
+  <script src="../assets/js/book.js" defer></script>
+</head>
+<body data-chapter="2">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="book">
+    <nav class="sidebar" aria-label="Book contents">
+      <a class="book-title" href="../index.html">From FASTQ to SCENIC+</a>
+      <p class="book-subtitle">A beginner's guide to 10x Multiome analysis</p>
+      <div class="toc" id="toc">
+        <p class="toc-part"><span>Part I</span> Getting ready</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="0">
+            <div class="toc-row"><a href="../index.html"><span class="num">0</span><span>Introduction</span></a></div>
+            <ol class="subchapters" id="toc-ch-0">
+              <li><a href="../index.html#about-the-author">0.1 About the author</a></li>
+              <li><a href="../index.html#purpose">0.2 Why this guide exists</a></li>
+              <li><a href="../index.html#before-you-start">0.3 Before you start</a></li>
+              <li><a href="../index.html#how-chapters-connect">0.4 How the chapters connect</a></li>
+              <li><a href="../index.html#where-you-are-headed">0.5 Where you are headed</a></li>
+              <li><a href="../index.html#how-to-read">0.6 How to read this book</a></li>
+              <li><a href="../index.html#further-reading">0.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="1">
+            <div class="toc-row"><a href="../chapters/01-prerequisites-and-installation.html"><span class="num">1</span><span>Prerequisites and installation</span></a></div>
+            <ol class="subchapters" id="toc-ch-1">
+              <li><a href="../chapters/01-prerequisites-and-installation.html#what-you-need">1.1 What you need</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#project-folder">1.2 Set up a project folder</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#package-managers">1.3 Install uv and conda</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellranger-arc">1.4 Install Cell Ranger ARC</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#reference">1.5 Build a reference genome</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#r-environment">1.6 Create the R environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#python-environment">1.7 Create the SCENIC+ environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellbender">1.8 Create the CellBender environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#souporcell">1.9 Get the souporcell container</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#versions">1.10 Versions used in this guide</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#checkpoint">1.11 Checkpoint</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#further-reading">1.12 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="2">
+            <div class="toc-row"><a href="../chapters/02-the-assay-and-your-data.html" aria-current="page"><span class="num">2</span><span>The assay and your data</span></a></div>
+            <ol class="subchapters" id="toc-ch-2">
+              <li><a href="#what-it-measures">2.1 What the assay measures</a></li>
+              <li><a href="#fastq-in-place">2.2 Put your FASTQ files in place</a></li>
+              <li><a href="#file-names">2.3 Read the file names</a></li>
+              <li><a href="#file-contents">2.4 What each file holds</a></li>
+              <li><a href="#libraries-csv">2.5 Write the libraries CSV</a></li>
+              <li><a href="#checkpoint">2.6 Checkpoint</a></li>
+              <li><a href="#further-reading">2.7 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part II</span> From reads to clean cells</p>
+        <ol>
+          <li class="toc-planned" data-chapter="3"><span class="planned"><span class="num">3</span><span>Cell Ranger ARC</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="4"><span class="planned"><span class="num">4</span><span>Splitting pooled samples</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="5"><span class="planned"><span class="num">5</span><span>Removing ambient RNA</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part"><span>Part III</span> Cells and cell types</p>
+        <ol>
+          <li class="toc-planned" data-chapter="6"><span class="planned"><span class="num">6</span><span>Joint quality control</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="7"><span class="planned"><span class="num">7</span><span>Clustering and annotation</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="8"><span class="planned"><span class="num">8</span><span>Side analyses in R</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="9"><span class="planned"><span class="num">9</span><span>Handing off to Python</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part"><span>Part IV</span> Gene regulatory networks</p>
+        <ol>
+          <li class="toc-planned" data-chapter="10"><span class="planned"><span class="num">10</span><span>Chromatin topics</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="11"><span class="planned"><span class="num">11</span><span>Motif enrichment</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="12"><span class="planned"><span class="num">12</span><span>SCENIC+</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="13"><span class="planned"><span class="num">13</span><span>Interpreting the results</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part">Appendices</p>
+        <ol>
+          <li class="toc-planned"><span class="planned"><span class="num">A</span><span>Glossary</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned"><span class="planned"><span class="num">B</span><span>Troubleshooting</span><span class="tag">planned</span></span></li>
+        </ol>
+      </div>
+    </nav>
+
+    <main id="main" class="content">
+      <article class="chapter">
+        <header class="chapter-header">
+          <p class="eyebrow">Chapter 2 · Part I · Getting ready</p>
+          <h1><span class="chapter-number" aria-hidden="true">2</span>The assay and your data</h1>
+          <p class="lede">Before running anything, it pays to understand what you are working with. In this chapter you will see what a Multiome experiment measures, what is inside the FASTQ files you received, and how to describe them to Cell Ranger ARC in one small file.</p>
+          <nav class="chapter-strip" aria-label="Where this chapter sits in the book">
+            <ol>
+              <li data-chapter="0"><a class="segment" href="../index.html" title="Chapter 0 · Introduction"><span class="visually-hidden">Chapter 0 · Introduction</span></a></li>
+              <li data-chapter="1"><a class="segment" href="../chapters/01-prerequisites-and-installation.html" title="Chapter 1 · Prerequisites and installation"><span class="visually-hidden">Chapter 1 · Prerequisites and installation</span></a></li>
+              <li data-chapter="2"><a class="segment" href="../chapters/02-the-assay-and-your-data.html" aria-current="page" title="Chapter 2 · The assay and your data"><span class="visually-hidden">Chapter 2 · The assay and your data</span></a></li>
+              <li data-chapter="3" class="is-planned"><span class="segment" title="Chapter 3 · Cell Ranger ARC (planned)"><span class="visually-hidden">Chapter 3 · Cell Ranger ARC (planned)</span></span></li>
+              <li data-chapter="4" class="is-planned"><span class="segment" title="Chapter 4 · Splitting pooled samples (planned)"><span class="visually-hidden">Chapter 4 · Splitting pooled samples (planned)</span></span></li>
+              <li data-chapter="5" class="is-planned"><span class="segment" title="Chapter 5 · Removing ambient RNA (planned)"><span class="visually-hidden">Chapter 5 · Removing ambient RNA (planned)</span></span></li>
+              <li data-chapter="6" class="is-planned"><span class="segment" title="Chapter 6 · Joint quality control (planned)"><span class="visually-hidden">Chapter 6 · Joint quality control (planned)</span></span></li>
+              <li data-chapter="7" class="is-planned"><span class="segment" title="Chapter 7 · Clustering and annotation (planned)"><span class="visually-hidden">Chapter 7 · Clustering and annotation (planned)</span></span></li>
+              <li data-chapter="8" class="is-planned"><span class="segment" title="Chapter 8 · Side analyses in R (planned)"><span class="visually-hidden">Chapter 8 · Side analyses in R (planned)</span></span></li>
+              <li data-chapter="9" class="is-planned"><span class="segment" title="Chapter 9 · Handing off to Python (planned)"><span class="visually-hidden">Chapter 9 · Handing off to Python (planned)</span></span></li>
+              <li data-chapter="10" class="is-planned"><span class="segment" title="Chapter 10 · Chromatin topics (planned)"><span class="visually-hidden">Chapter 10 · Chromatin topics (planned)</span></span></li>
+              <li data-chapter="11" class="is-planned"><span class="segment" title="Chapter 11 · Motif enrichment (planned)"><span class="visually-hidden">Chapter 11 · Motif enrichment (planned)</span></span></li>
+              <li data-chapter="12" class="is-planned"><span class="segment" title="Chapter 12 · SCENIC+ (planned)"><span class="visually-hidden">Chapter 12 · SCENIC+ (planned)</span></span></li>
+              <li data-chapter="13" class="is-planned"><span class="segment" title="Chapter 13 · Interpreting the results (planned)"><span class="visually-hidden">Chapter 13 · Interpreting the results (planned)</span></span></li>
+            </ol>
+          </nav>
+        </header>
+
+        <div class="io">
+          <div>
+            <p class="io-title">You will need</p>
+            <ul>
+              <li>Your FASTQ files for both libraries, as your sequencing provider delivered them</li>
+              <li>The project folder from Chapter 1</li>
+            </ul>
+          </div>
+          <div>
+            <p class="io-title">You will have</p>
+            <ul>
+              <li>Your FASTQ files in place and checked</li>
+              <li>A libraries CSV for each sample</li>
+            </ul>
+          </div>
+        </div>
+
+        <section aria-labelledby="what-it-measures">
+          <h2 id="what-it-measures"><span class="secnum">2.1</span>What the assay measures</h2>
+          <p>A 10x Multiome experiment starts from <strong>nuclei</strong>, not whole cells. Each nucleus is captured in a tiny oil droplet together with one gel bead (Figure 2.1). The bead carries short DNA <strong>barcodes</strong>, and everything that comes out of that nucleus is tagged with them. Two libraries are made from the same droplets:</p>
+          <ul>
+            <li>The <strong>Gene Expression</strong> library (GEX) holds copies of the RNA molecules in the nucleus, which show which genes are being transcribed. Each copy is tagged with the nucleus's barcode and a <strong>UMI</strong> (unique molecular identifier), a short random sequence that differs for every captured molecule, so that Cell Ranger can count molecules rather than reads.</li>
+            <li>The <strong>Chromatin Accessibility</strong> library (ATAC) holds pieces of DNA. Before the nuclei go into droplets, an enzyme called <strong>Tn5</strong> cuts their DNA wherever it is open rather than wrapped around nucleosomes, and attaches sequencing adapters to the cut ends. Open DNA tends to mark active promoters and enhancers, the places where transcription factors bind.</li>
+          </ul>
+          <figure class="fig" id="fig-2-1">
+            <img src="../assets/img/fig-2-1-assay.svg" width="720" height="372" alt="Schematic. Left: a droplet holding one nucleus and one gel bead that carries the barcodes. Middle: two libraries come from it. The Gene Expression library copies RNA being made in the nucleus, and every copy gets the barcode. The Chromatin Accessibility library uses the Tn5 enzyme to cut DNA where it is open between nucleosomes, and every fragment gets the barcode. Right: each library becomes its own FASTQ files. For Gene Expression, R1 holds the barcode and UMI, R2 the RNA, and I1 and I2 the sample index. For ATAC, R1 and R3 hold the DNA from both ends of each fragment, R2 the barcode and I1 the sample index. Text below: Cell Ranger ARC uses the shared barcodes to pair the two libraries.">
+            <figcaption><span class="fig-num">Figure 2.1</span>One nucleus, two libraries. Both carry the same nucleus's barcodes, which is what lets Cell Ranger ARC put each nucleus's gene expression and open chromatin side by side.</figcaption>
+          </figure>
+          <p>That pairing is what makes Multiome data more than two separate experiments, and it is what SCENIC+ relies on at the end of the book. The two libraries are usually sequenced on different runs or flow cells, so they often arrive in separate folders, as mine did.</p>
+          <p>In our experiment, one sample is one pool of nuclei from <span class="swap">3</span> embryos (<a href="../index.html#fig-0-2">Figure 0.2</a>). Each pool went through one Multiome reaction and gave us one Gene Expression and one ATAC library; in Chapter 4 you will see how to separate the embryos again.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you sequenced only one of the two libraries</summary>
+            <p>Cell Ranger ARC needs both libraries of a sample and cannot process Gene Expression or ATAC data alone. For a single library, 10x Genomics' Cell Ranger (gene expression) or Cell Ranger ATAC are the tools to use; they are outside the scope of this guide.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="fastq-in-place">
+          <h2 id="fastq-in-place"><span class="secnum">2.2</span>Put your FASTQ files in place</h2>
+          <p>A <strong>FASTQ</strong> file is a compressed text file of sequencing reads: for each read, its sequence and a quality score for every base. Your sequencing provider delivers them, usually one folder per library, often surrounded by reports and other files. Give each library its own folder under <code>fastq/</code> in your project:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>PROJECT_DIR=$HOME/multiome
+FASTQ_DIR=$PROJECT_DIR/fastq
+SAMPLE=sample1
+GEX_DIR=$FASTQ_DIR/${SAMPLE}_GEX
+ATAC_DIR=$FASTQ_DIR/${SAMPLE}_ATAC
+mkdir -p "$GEX_DIR" "$ATAC_DIR"</code></pre>
+          </figure>
+          <p>Then copy each library's <code>.fastq.gz</code> files across. Replace the two source paths with the folders your provider delivered:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>GEX_SOURCE=/path/to/delivered/gene_expression_folder
+ATAC_SOURCE=/path/to/delivered/atac_folder
+cp "$GEX_SOURCE"/*.fastq.gz "$GEX_DIR"/
+cp "$ATAC_SOURCE"/*.fastq.gz "$ATAC_DIR"/
+ls -lh "$GEX_DIR" "$ATAC_DIR"</code></pre>
+          </figure>
+          <aside class="callout callout-warning" aria-label="Warning">
+            <p class="callout-title">Warning</p>
+            <p>Do not unzip or rename the files. Cell Ranger ARC reads them compressed and finds them by their names (<a href="#file-names">2.3</a>).</p>
+          </aside>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If your provider sent checksum files</summary>
+            <p>Providers often include a file of MD5 checksums so that you can confirm nothing was damaged in transfer. In the folder where it was delivered, run <code>md5sum -c</code> on it; the file's name varies, <code>MD5.txt</code> is common. Every line should end in <code>OK</code>.</p>
+            <figure class="code" data-lang="bash">
+              <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+              <pre><code>cd "$GEX_SOURCE"
+md5sum -c MD5.txt</code></pre>
+            </figure>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If the files are already on the server and space is tight</summary>
+            <p>Skip the copy and set <code>GEX_DIR</code> and <code>ATAC_DIR</code> to the delivered folders instead. Cell Ranger ARC reads the files from wherever the libraries CSV points. It also searches subfolders, so make sure no file appears twice under the folder you give it.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you received BCL files instead of FASTQ files</summary>
+            <p>BCL files are the sequencer's raw output and need demultiplexing into FASTQ files first. 10x Genomics now recommends Illumina's BCL Convert for this, as its <code>cellranger-arc mkfastq</code> command is being retired; see 10x's page on <a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/inputs/direct-demultiplexing-with-illumina-software">demultiplexing with Illumina software</a>.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="file-names">
+          <h2 id="file-names"><span class="secnum">2.3</span>Read the file names</h2>
+          <p>Cell Ranger ARC finds and sorts the files by their names, which must follow the pattern of Illumina's demultiplexing software (Figure 2.2):</p>
+          <figure class="code" data-lang="text">
+            <figcaption><span class="code-lang">Pattern</span><span>FASTQ file name</span></figcaption>
+            <pre><code>[Sample Name]_S1_L00[Lane Number]_[Read Type]_001.fastq.gz</code></pre>
+          </figure>
+          <figure class="fig" id="fig-2-2">
+            <img src="../assets/img/fig-2-2-file-name.svg" width="720" height="236" alt="The file name sample1_GEX_S1_L001_R1_001.fastq.gz split into parts: sample1_GEX is the sample name, which goes in the libraries CSV; S1 is the sample number; L001 is the lane; R1 is the read type, one of R1, R2, R3, I1 or I2; 001 is always 001; and .fastq.gz marks a compressed FASTQ file.">
+            <figcaption><span class="fig-num">Figure 2.2</span>The parts of a FASTQ file name. The highlighted sample name is the one part you copy into the libraries CSV in <a href="#libraries-csv">2.5</a>.</figcaption>
+          </figure>
+          <p>The <strong>sample name</strong> is whatever was set when the run was demultiplexed, so it often looks less tidy than <code>sample1_GEX</code>: it can include the sample index or the flow-cell name, as mine did. A library sequenced on several lanes has one set of files per lane (<code>L001</code>, <code>L002</code>, …), and Cell Ranger ARC uses them all.</p>
+          <p>This command prints the sample names found in your two folders. Expect one per library:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>ls "$GEX_DIR" "$ATAC_DIR" | sed -n 's/_S[0-9]*_.*//p' | sort -u</code></pre>
+          </figure>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If your files are named some other way</summary>
+            <p>Some providers deliver names such as <code>sample1_1.fq.gz</code>, which Cell Ranger ARC does not recognise. Work out which file is which read from its read length (<a href="#file-contents">2.4</a>) and your provider's notes, then create links that carry the expected names. The originals stay untouched. Replace the paths on the left with your files:</p>
+            <figure class="code" data-lang="bash">
+              <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+              <pre><code>cd "$GEX_DIR"
+ln -s /path/to/provider_file_with_barcodes.fq.gz sample1_GEX_S1_L001_R1_001.fastq.gz
+ln -s /path/to/provider_file_with_rna.fq.gz sample1_GEX_S1_L001_R2_001.fastq.gz</code></pre>
+            </figure>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If your file names have no lane part</summary>
+            <p>Names of the form <code>[Sample Name]_S1_[Read Type]_001.fastq.gz</code>, without <code>_L001</code>, are also accepted. Nothing needs changing.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="file-contents">
+          <h2 id="file-contents"><span class="secnum">2.4</span>What each file holds</h2>
+          <p>Each library arrives as several files, one per read. Two kinds of tag are easy to confuse. The <strong>cell barcode</strong> says which nucleus a read came from, inside one library. The <strong>sample index</strong> says which library a read belongs to, so that many libraries can share one sequencing run; the sequencer uses it to sort reads into files, and Cell Ranger ARC barely needs it afterwards.</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th scope="col">Library</th><th scope="col">File</th><th scope="col">Holds</th><th scope="col">Length</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Gene Expression</td><td><code>R1</code></td><td>Cell barcode and UMI</td><td>28</td></tr>
+                <tr><td>Gene Expression</td><td><code>R2</code></td><td>The RNA</td><td>90</td></tr>
+                <tr><td>Gene Expression</td><td><code>I1</code>, <code>I2</code></td><td>Sample index</td><td>10 each</td></tr>
+                <tr><td>ATAC</td><td><code>R1</code></td><td>DNA, from one end of the fragment</td><td>50</td></tr>
+                <tr><td>ATAC</td><td><code>R2</code></td><td>Cell barcode</td><td>24</td></tr>
+                <tr><td>ATAC</td><td><code>R3</code></td><td>DNA, from the other end</td><td>49</td></tr>
+                <tr><td>ATAC</td><td><code>I1</code></td><td>Sample index</td><td>8</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The lengths, in bases, are 10x Genomics' recommended sequencing settings. Providers sometimes sequence longer reads, so treat them as a guide. To see the read length in each of your files, this loop prints the length of the first read in every file:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>for f in "$GEX_DIR"/*.fastq.gz "$ATAC_DIR"/*.fastq.gz; do
+  printf '%s\t%s\n' "$(basename "$f")" "$(zcat "$f" | awk 'NR == 2 { print length; exit }')"
+done</code></pre>
+          </figure>
+          <figure class="code output" data-lang="text">
+            <figcaption><span class="code-lang">Output</span><span>example, with the recommended lengths</span></figcaption>
+            <pre><code>sample1_GEX_S1_L001_I1_001.fastq.gz	10
+sample1_GEX_S1_L001_I2_001.fastq.gz	10
+sample1_GEX_S1_L001_R1_001.fastq.gz	28
+sample1_GEX_S1_L001_R2_001.fastq.gz	90
+sample1_ATAC_S1_L001_I1_001.fastq.gz	8
+sample1_ATAC_S1_L001_R1_001.fastq.gz	50
+sample1_ATAC_S1_L001_R2_001.fastq.gz	24
+sample1_ATAC_S1_L001_R3_001.fastq.gz	49</code></pre>
+          </figure>
+          <aside class="callout callout-note" aria-label="Note">
+            <p class="callout-title">Note</p>
+            <p>10x Genomics recommends sequencing at least 20,000 read pairs per cell for Gene Expression and 25,000 read pairs per nucleus for ATAC. Chapter 3's web summary shows how close your data came.</p>
+          </aside>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If your ATAC files have <code>I2</code> and no <code>R3</code></summary>
+            <p>Some demultiplexing settings name the ATAC reads differently: the 24-base barcode read is called <code>I2</code>, and the second DNA read is <code>R2</code>. The read lengths tell you which is which. Cell Ranger ARC's <a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/inputs/specifying-input-fastq-count">FASTQ documentation</a> describes this layout too; check it for your version before running Chapter 3.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If there are no <code>I1</code> or <code>I2</code> files</summary>
+            <p>The sample-index files are optional for Cell Ranger ARC, and some providers leave them out. The other reads, including the ATAC barcode read, are required.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="libraries-csv">
+          <h2 id="libraries-csv"><span class="secnum">2.5</span>Write the libraries CSV</h2>
+          <p>Cell Ranger ARC learns where each library's files are from a small table, the <strong>libraries CSV</strong>, with three columns:</p>
+          <ul>
+            <li><code>fastqs</code>: the full path of the folder that holds the library's files;</li>
+            <li><code>sample</code>: the sample name from the file names (<a href="#file-names">2.3</a>);</li>
+            <li><code>library_type</code>: <code>Gene Expression</code> or <code>Chromatin Accessibility</code>, written exactly like that.</li>
+          </ul>
+          <p>Set the two sample names to the ones the command in <a href="#file-names">2.3</a> printed, then write the file. I kept one such file per sample, so that Chapter 3 can run one sample at a time.</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>GEX_SAMPLE=sample1_GEX
+ATAC_SAMPLE=sample1_ATAC
+LIBRARIES=$PROJECT_DIR/libraries/$SAMPLE.csv
+mkdir -p "$PROJECT_DIR/libraries"
+cat &gt; "$LIBRARIES" &lt;&lt;EOF
+fastqs,sample,library_type
+$GEX_DIR,$GEX_SAMPLE,Gene Expression
+$ATAC_DIR,$ATAC_SAMPLE,Chromatin Accessibility
+EOF
+cat "$LIBRARIES"</code></pre>
+          </figure>
+          <figure class="code output" data-lang="text">
+            <figcaption><span class="code-lang">Output</span><span>example</span></figcaption>
+            <pre><code>fastqs,sample,library_type
+/home/you/multiome/fastq/sample1_GEX,sample1_GEX,Gene Expression
+/home/you/multiome/fastq/sample1_ATAC,sample1_ATAC,Chromatin Accessibility</code></pre>
+          </figure>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If a library was sequenced in several runs or on several flow cells</summary>
+            <p>Add one row per folder of FASTQ files, repeating the same sample name and library type on each row. Put each run's files in a folder of their own, because files from different runs can have identical names. For example, an ATAC library topped up with a second run:</p>
+            <figure class="code" data-lang="text">
+              <figcaption><span class="code-lang">CSV</span><span>example</span></figcaption>
+              <pre><code>fastqs,sample,library_type
+/home/you/multiome/fastq/sample1_GEX,sample1_GEX,Gene Expression
+/home/you/multiome/fastq/sample1_ATAC_run1,sample1_ATAC,Chromatin Accessibility
+/home/you/multiome/fastq/sample1_ATAC_run2,sample1_ATAC,Chromatin Accessibility</code></pre>
+            </figure>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If both libraries' files are in one folder</summary>
+            <p>Use the same folder on both rows. The <code>sample</code> column tells Cell Ranger ARC which files belong to which library.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you have several samples</summary>
+            <p>Write one libraries CSV per sample, each with that sample's Gene Expression and ATAC rows; run this section once per sample with <code>SAMPLE</code> and the folder and sample names changed. Cell Ranger ARC processes one sample at a time, so in Chapter 3 you run it once per sample and combine the samples afterwards, as I did.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="checkpoint">
+          <h2 id="checkpoint"><span class="secnum">2.6</span>Checkpoint</h2>
+          <p>This loop reads your libraries CSV back and counts the files it points to, exactly as Cell Ranger ARC will look for them:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>tail -n +2 "$LIBRARIES" | while IFS=, read -r dir prefix type; do
+  printf '%s: %s files\n' "$type" "$(ls "$dir"/"$prefix"_S*_*.fastq.gz 2&gt;/dev/null | wc -l)"
+done</code></pre>
+          </figure>
+          <p>Both counts should be above zero. With every file delivered there are four files per lane for each library; without the sample-index files, two for Gene Expression and three for ATAC. A zero means the folder or the sample name in that row does not match the files.</p>
+          <ul>
+            <li>Each library's FASTQ files are in its own folder and still end in <code>.fastq.gz</code>.</li>
+            <li>The read lengths roughly match the table in <a href="#file-contents">2.4</a>.</li>
+            <li>The libraries CSV has a header line and one row per library.</li>
+          </ul>
+          <div class="io">
+            <div>
+              <p class="io-title">You now have</p>
+              <ul>
+                <li>FASTQ files under <code>fastq/</code>, one folder per library (used in Chapter 3)</li>
+                <li>A libraries CSV at <code>libraries/sample1.csv</code> (used in Chapter 3)</li>
+              </ul>
+            </div>
+            <div>
+              <p class="io-title">Next</p>
+              <ul>
+                <li>Chapter 3 runs Cell Ranger ARC with this CSV and the reference from Chapter 1.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="further-reading">
+          <h2 id="further-reading"><span class="secnum">2.7</span>Further reading</h2>
+          <ul class="reading">
+            <li>10x Genomics: <a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/inputs/specifying-input-fastq-count">specifying input FASTQ files for <code>cellranger-arc count</code></a></li>
+            <li>10x Genomics: <a href="https://www.10xgenomics.com/support/single-cell-multiome-atac-plus-gene-expression/documentation/steps/sequencing/sequencing-requirements-for-single-cell-multiome-atac-plus-gene-expression">sequencing requirements for Multiome ATAC + Gene Expression</a></li>
+            <li>Buenrostro, J. D., Giresi, P. G., Zaba, L. C. <em>et al.</em> Transposition of native chromatin for fast and sensitive epigenomic profiling of open chromatin, DNA-binding proteins and nucleosome position. <em>Nature Methods</em> (2013). <a href="https://doi.org/10.1038/nmeth.2688">doi:10.1038/nmeth.2688</a></li>
+          </ul>
+        </section>
+
+        <nav class="pager" aria-label="Chapters">
+          <a class="prev" href="../chapters/01-prerequisites-and-installation.html" data-chapter="1">
+            <span class="label">Previous</span>
+            <span class="title">Chapter 1 · Prerequisites and installation</span>
+          </a>
+          <span class="next planned" data-chapter="3">
+            <span class="label">Next · planned</span>
+            <span class="title">Chapter 3 · Cell Ranger ARC</span>
+          </span>
+        </nav>
+      </article>
+
+      <footer class="site-footer">
+        <p>Stacy Kelly Bendezu Sayas · KDRT's lab</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

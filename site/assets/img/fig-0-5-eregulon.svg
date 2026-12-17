@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="720" height="360" role="img">
+<title>Sketch of one eRegulon</title>
+<desc>Transcription factor TF1 on the left has arrows to three enhancer regions (region1 to region3), each marked as containing a TF1 binding motif. The regions have arrows to four target genes: region1 to geneA and geneB, region2 to geneB and geneC, region3 to geneD. A dashed outline around all of them is labelled one eRegulon.</desc>
+<style>text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }</style>
+<rect width="720" height="360" fill="#ffffff"/>
+<defs>
+<marker id="bind" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6a4ce2"/></marker>
+<marker id="link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"/></marker>
+</defs>
+<text x="105.0" y="34.0" font-size="12.5" fill="#666666" text-anchor="middle" font-weight="600">Transcription factor</text>
+<text x="360.0" y="34.0" font-size="12.5" fill="#666666" text-anchor="middle" font-weight="600">Enhancer regions</text>
+<text x="610.0" y="34.0" font-size="12.5" fill="#666666" text-anchor="middle" font-weight="600">Target genes</text>
+<rect x="24" y="52" width="672" height="286" rx="14" fill="none" stroke="#c2c2c2" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="40.0" y="57.0" font-size="12" fill="#191919" font-weight="600" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">One eRegulon</text>
+<rect x="55" y="170" width="100" height="44" rx="22" fill="#6a4ce2"/>
+<text x="105.0" y="198.0" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">TF1</text>
+<path d="M155 192.0 C220 192.0 240 113 300 113" stroke="#6a4ce2" stroke-width="2" fill="none" marker-end="url(#bind)"/>
+<path d="M155 192.0 C220 192.0 240 195 300 195" stroke="#6a4ce2" stroke-width="2" fill="none" marker-end="url(#bind)"/>
+<path d="M155 192.0 C220 192.0 240 277 300 277" stroke="#6a4ce2" stroke-width="2" fill="none" marker-end="url(#bind)"/>
+<path d="M420 113 C490 113 500 97 560 97" stroke="#8a8a8a" stroke-width="1.5" fill="none" marker-end="url(#link)"/>
+<path d="M420 113 C490 113 500 167 560 167" stroke="#8a8a8a" stroke-width="1.5" fill="none" marker-end="url(#link)"/>
+<path d="M420 195 C490 195 500 167 560 167" stroke="#8a8a8a" stroke-width="1.5" fill="none" marker-end="url(#link)"/>
+<path d="M420 195 C490 195 500 237 560 237" stroke="#8a8a8a" stroke-width="1.5" fill="none" marker-end="url(#link)"/>
+<path d="M420 277 C490 277 500 307 560 307" stroke="#8a8a8a" stroke-width="1.5" fill="none" marker-end="url(#link)"/>
+<rect x="300" y="95.0" width="120" height="36" rx="6" fill="#f2f2f2" stroke="#c2c2c2"/>
+<text x="348.0" y="117.5" font-size="13" fill="#191919" text-anchor="middle">region1</text>
+<rect x="396" y="103.0" width="7" height="20" rx="2" fill="#6a4ce2"/>
+<rect x="300" y="177.0" width="120" height="36" rx="6" fill="#f2f2f2" stroke="#c2c2c2"/>
+<text x="348.0" y="199.5" font-size="13" fill="#191919" text-anchor="middle">region2</text>
+<rect x="396" y="185.0" width="7" height="20" rx="2" fill="#6a4ce2"/>
+<rect x="300" y="259.0" width="120" height="36" rx="6" fill="#f2f2f2" stroke="#c2c2c2"/>
+<text x="348.0" y="281.5" font-size="13" fill="#191919" text-anchor="middle">region3</text>
+<rect x="396" y="267.0" width="7" height="20" rx="2" fill="#6a4ce2"/>
+<rect x="560" y="80.0" width="100" height="34" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.2"/>
+<text x="610.0" y="101.5" font-size="13" fill="#191919" text-anchor="middle" font-style="italic">geneA</text>
+<rect x="560" y="150.0" width="100" height="34" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.2"/>
+<text x="610.0" y="171.5" font-size="13" fill="#191919" text-anchor="middle" font-style="italic">geneB</text>
+<rect x="560" y="220.0" width="100" height="34" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.2"/>
+<text x="610.0" y="241.5" font-size="13" fill="#191919" text-anchor="middle" font-style="italic">geneC</text>
+<rect x="560" y="290.0" width="100" height="34" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.2"/>
+<text x="610.0" y="311.5" font-size="13" fill="#191919" text-anchor="middle" font-style="italic">geneD</text>
+<text x="214.0" y="160.0" font-size="11.5" fill="#666666" text-anchor="end" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">binds its motif</text>
+<text x="490.0" y="84.0" font-size="11.5" fill="#666666" text-anchor="middle" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">linked to</text>
+<rect x="44" y="306" width="7" height="18" rx="2" fill="#6a4ce2"/>
+<text x="58.0" y="320.0" font-size="12" fill="#666666">TF1 binding motif inside a region</text>
+<text x="708.0" y="350.0" font-size="11" fill="#666666" text-anchor="end" font-style="italic">Illustrative — placeholder names</text>
+</svg>

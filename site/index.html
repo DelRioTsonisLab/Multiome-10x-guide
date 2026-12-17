@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Introduction · From FASTQ to SCENIC+</title>
+  <meta name="description" content="A beginner's guide to 10x Genomics Multiome analysis, from FASTQ files to gene regulatory networks with SCENIC+.">
+  <link rel="stylesheet" href="assets/css/book.css">
+  <script src="assets/js/book.js" defer></script>
+</head>
+<body data-chapter="0">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="book">
+    <nav class="sidebar" aria-label="Book contents">
+      <a class="book-title" href="index.html">From FASTQ to SCENIC+</a>
+      <p class="book-subtitle">A beginner's guide to 10x Multiome analysis</p>
+      <div class="toc" id="toc">
+        <p class="toc-part"><span>Part I</span> Getting ready</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="0">
+            <div class="toc-row"><a href="index.html" aria-current="page"><span class="num">0</span><span>Introduction</span></a></div>
+            <ol class="subchapters" id="toc-ch-0">
+              <li><a href="#about-the-author">0.1 About the author</a></li>
+              <li><a href="#purpose">0.2 Why this guide exists</a></li>
+              <li><a href="#before-you-start">0.3 Before you start</a></li>
+              <li><a href="#how-chapters-connect">0.4 How the chapters connect</a></li>
+              <li><a href="#where-you-are-headed">0.5 Where you are headed</a></li>
+              <li><a href="#how-to-read">0.6 How to read this book</a></li>
+              <li><a href="#further-reading">0.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="1">
+            <div class="toc-row"><a href="chapters/01-prerequisites-and-installation.html"><span class="num">1</span><span>Prerequisites and installation</span></a></div>
+            <ol class="subchapters" id="toc-ch-1">
+              <li><a href="chapters/01-prerequisites-and-installation.html#what-you-need">1.1 What you need</a></li>
+              <li><a href="chapters/01-prerequisites-and-installation.html#project-folder">1.2 Set up a project folder</a></li>
+              <li><a href="chapters/01-prerequisites-and-installation.html#package-managers">1.3 Install uv and conda</a></li>
+              <li><a href="chapters/01-prerequisites-and-installation.html#cellranger-arc">1.4 Install Cell Ranger ARC</a></li>
+              <li><a href="chapters/01-prerequisites-and-installation.html#reference">1.5 Build a reference genome</a></li>
+              <li><a href="chapters/01-prerequisites-and-installation.html#r-environment">1.6 Create the R environment</a></li>
+              <li><a href="chapters/01-prerequisites-and-installation.html#python-environment">1.7 Create the SCENIC+ environment</a></li>
+              <li><a href="chapters/01-prerequisites-and-installation.html#cellbender">1.8 Create the CellBender environment</a></li>
+              <li><a href="chapters/01-prerequisites-and-installation.html#souporcell">1.9 Get the souporcell container</a></li>
+              <li><a href="chapters/01-prerequisites-and-installation.html#versions">1.10 Versions used in this guide</a></li>
+              <li><a href="chapters/01-prerequisites-and-installation.html#checkpoint">1.11 Checkpoint</a></li>
+              <li><a href="chapters/01-prerequisites-and-installation.html#further-reading">1.12 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="2">
+            <div class="toc-row"><a href="chapters/02-the-assay-and-your-data.html"><span class="num">2</span><span>The assay and your data</span></a></div>
+            <ol class="subchapters" id="toc-ch-2">
+              <li><a href="chapters/02-the-assay-and-your-data.html#what-it-measures">2.1 What the assay measures</a></li>
+              <li><a href="chapters/02-the-assay-and-your-data.html#fastq-in-place">2.2 Put your FASTQ files in place</a></li>
+              <li><a href="chapters/02-the-assay-and-your-data.html#file-names">2.3 Read the file names</a></li>
+              <li><a href="chapters/02-the-assay-and-your-data.html#file-contents">2.4 What each file holds</a></li>
+              <li><a href="chapters/02-the-assay-and-your-data.html#libraries-csv">2.5 Write the libraries CSV</a></li>
+              <li><a href="chapters/02-the-assay-and-your-data.html#checkpoint">2.6 Checkpoint</a></li>
+              <li><a href="chapters/02-the-assay-and-your-data.html#further-reading">2.7 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part II</span> From reads to clean cells</p>
+        <ol>
+          <li class="toc-planned" data-chapter="3"><span class="planned"><span class="num">3</span><span>Cell Ranger ARC</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="4"><span class="planned"><span class="num">4</span><span>Splitting pooled samples</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="5"><span class="planned"><span class="num">5</span><span>Removing ambient RNA</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part"><span>Part III</span> Cells and cell types</p>
+        <ol>
+          <li class="toc-planned" data-chapter="6"><span class="planned"><span class="num">6</span><span>Joint quality control</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="7"><span class="planned"><span class="num">7</span><span>Clustering and annotation</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="8"><span class="planned"><span class="num">8</span><span>Side analyses in R</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="9"><span class="planned"><span class="num">9</span><span>Handing off to Python</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part"><span>Part IV</span> Gene regulatory networks</p>
+        <ol>
+          <li class="toc-planned" data-chapter="10"><span class="planned"><span class="num">10</span><span>Chromatin topics</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="11"><span class="planned"><span class="num">11</span><span>Motif enrichment</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="12"><span class="planned"><span class="num">12</span><span>SCENIC+</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="13"><span class="planned"><span class="num">13</span><span>Interpreting the results</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part">Appendices</p>
+        <ol>
+          <li class="toc-planned"><span class="planned"><span class="num">A</span><span>Glossary</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned"><span class="planned"><span class="num">B</span><span>Troubleshooting</span><span class="tag">planned</span></span></li>
+        </ol>
+      </div>
+    </nav>
+
+    <main id="main" class="content">
+      <article class="chapter">
+        <section class="cover" aria-label="About this book">
+          <p class="cover-kicker">A beginner's guide to 10x Multiome analysis</p>
+          <p class="cover-title">From FASTQ to <span>SCENIC+</span></p>
+          <p class="cover-author">Stacy Kelly Bendezu Sayas · KDRT's lab</p>
+          <div class="cover-spectrum" aria-hidden="true"></div>
+        </section>
+
+        <header class="chapter-header">
+          <p class="eyebrow">Chapter 0 · Part I · Getting ready</p>
+          <h1><span class="chapter-number" aria-hidden="true">0</span>Introduction</h1>
+          <p class="lede">Welcome! In this chapter I introduce myself, explain what this guide is for, and show you how its chapters take you from raw FASTQ files all the way to gene regulatory networks.</p>
+          <nav class="chapter-strip" aria-label="Where this chapter sits in the book">
+            <ol>
+              <li data-chapter="0"><a class="segment" href="index.html" aria-current="page" title="Chapter 0 · Introduction"><span class="visually-hidden">Chapter 0 · Introduction</span></a></li>
+              <li data-chapter="1"><a class="segment" href="chapters/01-prerequisites-and-installation.html" title="Chapter 1 · Prerequisites and installation"><span class="visually-hidden">Chapter 1 · Prerequisites and installation</span></a></li>
+              <li data-chapter="2"><a class="segment" href="chapters/02-the-assay-and-your-data.html" title="Chapter 2 · The assay and your data"><span class="visually-hidden">Chapter 2 · The assay and your data</span></a></li>
+              <li data-chapter="3" class="is-planned"><span class="segment" title="Chapter 3 · Cell Ranger ARC (planned)"><span class="visually-hidden">Chapter 3 · Cell Ranger ARC (planned)</span></span></li>
+              <li data-chapter="4" class="is-planned"><span class="segment" title="Chapter 4 · Splitting pooled samples (planned)"><span class="visually-hidden">Chapter 4 · Splitting pooled samples (planned)</span></span></li>
+              <li data-chapter="5" class="is-planned"><span class="segment" title="Chapter 5 · Removing ambient RNA (planned)"><span class="visually-hidden">Chapter 5 · Removing ambient RNA (planned)</span></span></li>
+              <li data-chapter="6" class="is-planned"><span class="segment" title="Chapter 6 · Joint quality control (planned)"><span class="visually-hidden">Chapter 6 · Joint quality control (planned)</span></span></li>
+              <li data-chapter="7" class="is-planned"><span class="segment" title="Chapter 7 · Clustering and annotation (planned)"><span class="visually-hidden">Chapter 7 · Clustering and annotation (planned)</span></span></li>
+              <li data-chapter="8" class="is-planned"><span class="segment" title="Chapter 8 · Side analyses in R (planned)"><span class="visually-hidden">Chapter 8 · Side analyses in R (planned)</span></span></li>
+              <li data-chapter="9" class="is-planned"><span class="segment" title="Chapter 9 · Handing off to Python (planned)"><span class="visually-hidden">Chapter 9 · Handing off to Python (planned)</span></span></li>
+              <li data-chapter="10" class="is-planned"><span class="segment" title="Chapter 10 · Chromatin topics (planned)"><span class="visually-hidden">Chapter 10 · Chromatin topics (planned)</span></span></li>
+              <li data-chapter="11" class="is-planned"><span class="segment" title="Chapter 11 · Motif enrichment (planned)"><span class="visually-hidden">Chapter 11 · Motif enrichment (planned)</span></span></li>
+              <li data-chapter="12" class="is-planned"><span class="segment" title="Chapter 12 · SCENIC+ (planned)"><span class="visually-hidden">Chapter 12 · SCENIC+ (planned)</span></span></li>
+              <li data-chapter="13" class="is-planned"><span class="segment" title="Chapter 13 · Interpreting the results (planned)"><span class="visually-hidden">Chapter 13 · Interpreting the results (planned)</span></span></li>
+            </ol>
+          </nav>
+        </header>
+
+        <section aria-labelledby="about-the-author">
+          <h2 id="about-the-author"><span class="secnum">0.1</span>About the author</h2>
+          <div class="author">
+            <img src="assets/img/author.jpg" width="160" height="160" alt="Stacy Kelly Bendezu Sayas sitting at a small wooden table outdoors.">
+            <div>
+              <p class="author-name">Stacy Kelly Bendezu Sayas</p>
+              <p class="author-lab">KDRT's lab</p>
+              <p>I'm Stacy Kelly Bendezu Sayas, a member of KDRT's lab. I put this guide together for anyone, at our university or anywhere else in the world, who wants to get started with multiome analysis.</p>
+            </div>
+          </div>
+          <aside class="callout callout-draft" aria-label="Draft">
+            <p class="callout-title">Draft</p>
+            <p>Add a few sentences about your background, your research in KDRT's lab and, if you like, how readers can reach you. Remove this box before publishing.</p>
+          </aside>
+        </section>
+
+        <section aria-labelledby="purpose">
+          <h2 id="purpose"><span class="secnum">0.2</span>Why this guide exists</h2>
+          <p>A 10x Genomics Single Cell Multiome ATAC + Gene Expression experiment measures two things in every nucleus it captures: which genes are being transcribed (the <strong>Gene Expression</strong>, or RNA, library) and which stretches of DNA are open and accessible (the <strong>Chromatin Accessibility</strong>, or ATAC, library). Because both readouts come from the same nucleus, you can ask how a cell's open chromatin relates to the genes it expresses.</p>
+          <p>Getting from the sequencer's FASTQ files to that answer takes a chain of tools written in three languages, each with its own installation steps, file formats and quality checks. Each tool documents itself, but the path between them (which file goes where, and what to check before moving on) is the part newcomers have to piece together.</p>
+          <p>This guide is that path. It starts from FASTQ files and ends with <strong>SCENIC+</strong>, a tool that infers enhancer-driven gene regulatory networks: a transcription factor, the enhancer regions it binds, and the genes those regions regulate. By the end you will be able to:</p>
+          <ul>
+            <li>run Cell Ranger ARC on your FASTQ files;</li>
+            <li>split a library that pools several individuals back into those individuals, and remove background RNA;</li>
+            <li>remove low-quality cells and doublets using both the RNA and the ATAC measurements;</li>
+            <li>cluster the cells and decide which cell type each cluster is;</li>
+            <li>model chromatin accessibility and find the transcription-factor motifs enriched in it;</li>
+            <li>build gene regulatory networks with SCENIC+ and judge which results are worth following up.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="before-you-start">
+          <h2 id="before-you-start"><span class="secnum">0.3</span>Before you start</h2>
+          <p>This guide assumes you have:</p>
+          <ul>
+            <li><strong>FASTQ files for both libraries</strong> from a 10x Multiome run, already demultiplexed. If you received BCL files instead, convert them to FASTQ first; Chapter 2 points you to how. This guide starts one step later.</li>
+            <li><strong>Access to a Linux server</strong> with plenty of memory and disk space. Cell Ranger ARC runs only on Linux and needs far more memory than a laptop has; for scale, I ran it with 60 CPU cores and 128 GB of memory.</li>
+            <li><strong>Some comfort typing commands into a terminal.</strong> No experience with single-cell analysis, ATAC-seq, R or Python is assumed; each chapter introduces what it uses.</li>
+          </ul>
+          <p>Experimental design, nuclei isolation, library preparation and sequencing are outside the scope of this guide.</p>
+        </section>
+
+        <section aria-labelledby="how-chapters-connect">
+          <h2 id="how-chapters-connect"><span class="secnum">0.4</span>How the chapters connect</h2>
+          <p>Each chapter picks up where the previous one stopped. A chapter opens with what you need and closes with what you now have, and the files it produces are the files the next chapter reads. Figure 0.1 shows the whole route.</p>
+          <figure class="fig" id="fig-0-1">
+            <img src="assets/img/fig-0-1-roadmap.svg" width="720" height="868" alt="Flow chart. Your FASTQ files go to Chapter 3, Cell Ranger ARC, in Bash. Its output feeds two chapters grouped together: Chapter 4, splitting pooled samples with souporcell in Bash, labelled 3 pooled embryos so k equals 3, and Chapter 5, removing ambient RNA with CellBender in Python. Both feed Chapter 6, joint quality control, and Chapter 7, clustering and annotation, both in R, with an optional side trip to Chapter 8, side analyses in R. Chapter 9 hands off from R to Python. Then Chapters 10 to 13 in Python: chromatin topics, motif enrichment, SCENIC+ and interpreting the results. An arrow carries the ATAC fragments file from Chapter 3 straight to Chapter 10, and another carries the annotated cells from Chapter 9 to Chapter 12. Chapters 1 and 2 sit apart as installs and background.">
+            <figcaption><span class="fig-num">Figure 0.1</span>The route through the book. Each box wears its chapter's colour, the same one you will see in the sidebar and at the top of that chapter, and its label tells you the language it uses. Follow the arrows to see which chapter's output feeds which.</figcaption>
+          </figure>
+          <p>Chapters 1 and 2 come before any analysis: installing the tools and building a reference genome, then what the assay measures and how its files are named. The analysis itself uses three languages, each where its tools are strongest:</p>
+          <ul>
+            <li><strong>Bash</strong> runs Cell Ranger ARC (Chapter 3), a command-line program that turns FASTQ files into per-cell counts, and souporcell (Chapter 4), which runs from a ready-made container.</li>
+            <li><strong>R</strong>, with the Seurat and Signac packages, checks quality using RNA and ATAC together, then clusters and annotates the cells (Chapters 6 and 7).</li>
+            <li><strong>Python</strong> runs CellBender (Chapter 5), then pycisTopic, motif enrichment and SCENIC+ (Chapters 10 to 13). SCENIC+ exists only in Python.</li>
+          </ul>
+          <p>Chapters 4 and 5 both start from Cell Ranger ARC's output and can run in either order. You need Chapter 4 only when one library holds cells from several individuals, as in our experiment below. Chapter 5 removes ambient RNA: free-floating RNA from broken cells that is captured alongside every nucleus and blurs the differences between cell types.</p>
+          <p>Chapter 9 is the one place where data crosses from R to Python. It passes plain files (the list of cells that passed quality control and a table of their cell types) rather than converting an R object into a Python one, because those conversions break between package versions in ways that are hard to debug.</p>
+          <p>Two arrows skip ahead. The ATAC fragments file that Cell Ranger ARC writes goes straight to pycisTopic in Chapter 10, and the annotated cells from Chapter 9 are used again by SCENIC+ in Chapter 12. Chapter 8 is an optional side trip: its analyses are useful on their own, but nothing later depends on them.</p>
+
+          <h3>The example experiment</h3>
+          <p>Some numbers in this guide come straight from how we ran our experiment in KDRT's lab, and they only make sense once you know its design (Figure 0.2). We pooled nuclei from <span class="swap">3</span> chicken embryos into one 10x library and sequenced them together. Cell Ranger ARC finds the cells in that library, but nothing in a cell's barcode tells you which embryo it came from.</p>
+          <figure class="fig" id="fig-0-2">
+            <img src="assets/img/fig-0-2-experiment.svg" width="720" height="350" alt="Four panels from left to right. Embryos: nuclei come from 3 chicken embryos, embryo 1, 2 and 3, each in its own colour. One library: the nuclei are mixed in one 10x library and sequenced. Cell Ranger ARC: Chapter 3 finds the cells, shown grey because their embryo is unknown. souporcell: Chapter 4 with k equal to 3 sorts the cells back into embryos 1, 2 and 3 and flags doublets that mix two embryos. Text below: souporcell tells the embryos apart by small DNA differences in each cell's reads; set k to the number of individuals pooled in the library, here 3.">
+            <figcaption><span class="fig-num">Figure 0.2</span>Schematic of our experiment. Three embryos went into one library, so I ran souporcell with k = 3. The value of k comes from the experiment, not from the software.</figcaption>
+          </figure>
+          <p>Here is the trick that makes this work: every embryo carries slightly different DNA, so souporcell (Chapter 4) can sort the cells back to their embryo by the small differences, called SNPs, in each cell's reads. Its setting <code>k</code> is the number of genetically different individuals pooled in that library: <span class="swap">3</span> for us, because we sequenced <span class="swap">3</span> embryos together. So please don't copy my number. If your library pooled 4 animals, <code>k</code> is 4; if it holds cells from a single individual, you do not need souporcell at all.</p>
+        </section>
+
+        <section aria-labelledby="where-you-are-headed">
+          <h2 id="where-you-are-headed"><span class="secnum">0.5</span>Where you are headed</h2>
+          <p>It helps to know what the destination looks like. Figures 0.3 to 0.5 are mock versions of three results you will make. They are drawn from simulated data with placeholder names (cell type A, geneA, TF1), so they show what to look for, not what any real tissue looks like.</p>
+
+          <h3>Cells, grouped by similarity</h3>
+          <p>A UMAP plot places each cell as a dot so that cells with similar profiles sit close together. Groups of dots are candidate cell types (Figure 0.3). The axes have no units: what matters is which dots sit near each other, not how far a group is along an axis. You will make this plot in Chapter 7.</p>
+          <figure class="fig" id="fig-0-3">
+            <img src="assets/img/fig-0-3-umap.svg" width="720" height="440" alt="Scatter plot of simulated cells forming three separate groups, labelled cell type A at upper left, cell type B as an arc along the bottom, and cell type C at upper right. Axes are labelled UMAP 1 and UMAP 2 with no numbers.">
+            <figcaption><span class="fig-num">Figure 0.3</span>A mock UMAP of simulated cells, coloured by cell type. Look for well-separated groups. A group that is split, or smeared into another, is a hint to revisit quality control or clustering.</figcaption>
+          </figure>
+
+          <h3>Genes that set each cell type apart</h3>
+          <p>A heatmap of marker genes, like the ones R's pheatmap package draws, shows which genes distinguish each cell type (Figure 0.4). Each row is a gene and each column is a cell. Colour shows how a gene's expression in that cell compares with its average across all cells, as a z-score: red is above average, blue below and grey about average. The tree on the left groups genes with similar patterns.</p>
+          <figure class="fig" id="fig-0-4">
+            <img src="assets/img/fig-0-4-heatmap.svg" width="720" height="310" alt="Heatmap with nine simulated genes, geneA to geneI, as rows and 36 simulated cells as columns, grouped into cell types A, B and C. Each cell type has a red block of three genes that are blue in the other types. geneC is also pale red in cell type B. A tree on the left groups the genes into the same three blocks.">
+            <figcaption><span class="fig-num">Figure 0.4</span>A mock marker-gene heatmap. A clean result shows one red block per cell type. A gene that is red in several cell types, like geneC here, is a weaker marker.</figcaption>
+          </figure>
+
+          <h3>The regulatory network itself</h3>
+          <p>SCENIC+ reports its results as <strong>eRegulons</strong>. An eRegulon groups a transcription factor with the enhancer regions that contain its binding motif and the genes those regions are linked to (Figure 0.5). Chapter 12 builds them; Chapter 13 shows how to judge which ones are worth following up.</p>
+          <figure class="fig" id="fig-0-5">
+            <img src="assets/img/fig-0-5-eregulon.svg" width="720" height="360" alt="Diagram of one eRegulon. Transcription factor TF1 has arrows to three enhancer regions, region1 to region3, each containing a TF1 binding motif. The regions have arrows to target genes: region1 to geneA and geneB, region2 to geneB and geneC, region3 to geneD.">
+            <figcaption><span class="fig-num">Figure 0.5</span>A sketch of one eRegulon: TF1, three enhancer regions that contain its motif, and the four genes those regions are linked to. One region can be linked to more than one gene, and one gene to more than one region.</figcaption>
+          </figure>
+        </section>
+
+        <section aria-labelledby="how-to-read">
+          <h2 id="how-to-read"><span class="secnum">0.6</span>How to read this book</h2>
+
+          <h3>Chapter openings and endings</h3>
+          <p>Every chapter after this one starts with a <em>You will need</em> box and ends with a <em>You now have</em> box, followed by a checkpoint that describes a healthy result and what to do if yours looks different. Here is how that will look in Chapter 3:</p>
+          <div class="io">
+            <div>
+              <p class="io-title">You will need</p>
+              <ul>
+                <li>Your FASTQ files (described in Chapter 2)</li>
+                <li>Cell Ranger ARC and its reference (set up in Chapter 1)</li>
+              </ul>
+            </div>
+            <div>
+              <p class="io-title">You now have</p>
+              <ul>
+                <li>A BAM file of RNA reads (used in Chapter 4)</li>
+                <li>A raw and a filtered matrix of counts per cell (used in Chapters 5, 6 and 9)</li>
+                <li>An ATAC fragments file (used in Chapters 6 and 10)</li>
+              </ul>
+            </div>
+          </div>
+
+          <h3>Code</h3>
+          <p>Commands you type are shown in blocks like the one below. The label says which language the block is in and where to run it: in a terminal on your server, or in an R or Python session.</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>SAMPLE=sample1
+FASTQ_DIR=/path/to/your/fastqs
+ls "$FASTQ_DIR"</code></pre>
+          </figure>
+          <p>Values you must change, like <code>SAMPLE</code> and <code>FASTQ_DIR</code> here, are set once at the top of a chapter and reused after that. The running example is a single sample called <code>sample1</code>. Where several samples change a step, the chapter covers it in an edge case, described below.</p>
+
+          <h3>Values to replace</h3>
+          <p>My own data comes from chicken (<em>Gallus gallus</em>), which I mapped to the genome in Ensembl release 110 (assembly GRCg7b) with Cell Ranger ARC 2.1.0. Any value in the guide that comes from that setup, such as a species name, an Ensembl release, a file name, a number of CPU cores or the number of embryos pooled in a library, is printed in red with a dashed underline, like <span class="swap">Ensembl 110 chicken</span>. When you see one, put in your own species, release, file or server size. Everything in black can be used as shown.</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>RELEASE=<span class="swap">110</span>
+SPECIES=<span class="swap">gallus_gallus</span></code></pre>
+          </figure>
+          <p>Here a mouse user would write <code>SPECIES=mus_musculus</code>, and anyone using a newer Ensembl release would change <code>RELEASE</code>.</p>
+
+          <h3>Boxes</h3>
+          <p>Three kinds of box appear throughout:</p>
+          <aside class="callout callout-note" aria-label="Note">
+            <p class="callout-title">Note</p>
+            <p>Background that helps, but that you can skip on a first read.</p>
+          </aside>
+          <aside class="callout callout-warning" aria-label="Warning">
+            <p class="callout-title">Warning</p>
+            <p>A step where a mistake costs hours of computing time or quietly spoils later results.</p>
+          </aside>
+          <aside class="callout callout-verify" aria-label="Verify">
+            <p class="callout-title">Verify</p>
+            <p>Something that changes between tool versions. Check it against the tool's own documentation before relying on it.</p>
+          </aside>
+
+          <h3>Colours and where you are</h3>
+          <p>Every chapter has its own colour, running from violet at the start of the book to rose at the end, so the colour alone tells you roughly how far along the pipeline you are. You will see it on the chapter's number in the sidebar, at the top of its page, on its section numbers and in Figure 0.1. The chapters are grouped into four parts: getting ready, going from reads to clean cells, finding cells and cell types, and building gene regulatory networks.</p>
+          <p>Under each chapter's title sits a strip with one bar per chapter. The darker, taller bar is where you are; faint bars are chapters still to come. While you read, the sidebar highlights the section you are in.</p>
+
+          <h3>Edge cases</h3>
+          <p>Each chapter follows one main path that works for most readers. When your situation is different, for example several samples to combine, a species without a ready-made reference, or a server without a GPU, look for a box like the one below at the end of the section concerned. Its title starts with "If", so you can tell at a glance whether it applies to you; click it to open it. When none applies, carry on with the main path.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you have several samples to analyse together</summary>
+            <p>This one is an example. Later chapters that work differently with several samples, such as combining them after Cell Ranger ARC, explain what to change in a box like this.</p>
+          </details>
+
+          <h3>Figures and terms</h3>
+          <p>Figures marked <em>Illustrative — simulated data</em> are mock-ups with placeholder names, like the ones in this chapter. Technical terms are explained where they first appear and collected in the glossary (Appendix A).</p>
+        </section>
+
+        <section aria-labelledby="further-reading">
+          <h2 id="further-reading"><span class="secnum">0.7</span>Further reading</h2>
+          <ul class="reading">
+            <li>Bravo González-Blas, C., De Winter, S., Hulselmans, G. <em>et al.</em> SCENIC+: single-cell multiomic inference of enhancers and gene regulatory networks. <em>Nature Methods</em> (2023). <a href="https://doi.org/10.1038/s41592-023-01938-4">doi:10.1038/s41592-023-01938-4</a></li>
+            <li><a href="https://scenicplus.readthedocs.io/">SCENIC+ documentation</a></li>
+            <li><a href="https://pycistopic.readthedocs.io/">pycisTopic documentation</a></li>
+            <li><a href="https://satijalab.org/seurat/">Seurat</a> and <a href="https://stuartlab.org/signac/">Signac</a> documentation</li>
+          </ul>
+        </section>
+
+        <nav class="pager" aria-label="Chapters">
+          <a class="next" href="chapters/01-prerequisites-and-installation.html" data-chapter="1">
+            <span class="label">Next</span>
+            <span class="title">Chapter 1 · Prerequisites and installation</span>
+          </a>
+        </nav>
+      </article>
+
+      <footer class="site-footer">
+        <p>Stacy Kelly Bendezu Sayas · KDRT's lab</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

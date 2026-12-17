@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 868" width="720" height="868" role="img">
+<title>How the chapters connect</title>
+<desc>Flow from FASTQ files through Cell Ranger ARC in Bash (chapter 3). Chapters 4 and 5 both start from its output: splitting pooled samples with souporcell (3 pooled embryos, so k = 3) and removing ambient RNA with CellBender. Then quality control and clustering in R (chapters 6 and 7), with an optional R side trip (chapter 8), a hand-off to Python (chapter 9), and pycisTopic, motif enrichment, SCENIC+ and interpretation in Python (chapters 10 to 13). The ATAC fragments file goes from chapter 3 straight to chapter 10, and the annotated cells from chapter 9 are used again in chapter 12.</desc>
+<style>text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }</style>
+<rect width="720" height="868" fill="#ffffff"/>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"/></marker>
+</defs>
+<rect x="20" y="23" width="7" height="12" rx="2" fill="#9379d7"/>
+<rect x="29" y="23" width="7" height="12" rx="2" fill="#7483e0"/>
+<rect x="38" y="23" width="7" height="12" rx="2" fill="#4c8edf"/>
+<rect x="47" y="23" width="7" height="12" rx="2" fill="#0097d2"/>
+<rect x="56" y="23" width="7" height="12" rx="2" fill="#079db6"/>
+<rect x="65" y="23" width="7" height="12" rx="2" fill="#09a0a0"/>
+<rect x="74" y="23" width="7" height="12" rx="2" fill="#10a481"/>
+<rect x="83" y="23" width="7" height="12" rx="2" fill="#46a359"/>
+<rect x="92" y="23" width="7" height="12" rx="2" fill="#739b33"/>
+<rect x="101" y="23" width="7" height="12" rx="2" fill="#ba7f0d"/>
+<rect x="110" y="23" width="7" height="12" rx="2" fill="#cb7229"/>
+<rect x="119" y="23" width="7" height="12" rx="2" fill="#d3694f"/>
+<rect x="128" y="23" width="7" height="12" rx="2" fill="#d3646b"/>
+<rect x="137" y="23" width="7" height="12" rx="2" fill="#cc6490"/>
+<text x="154.0" y="33.5" font-size="12.5" fill="#191919">Each chapter's colour, as in the sidebar</text>
+<rect x="416" y="22" width="22" height="14" rx="3" fill="none" stroke="#666666" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="444.0" y="33.5" font-size="12.5" fill="#191919">Optional side trip</text>
+<rect x="140" y="72" width="290" height="50" rx="25.0" fill="#f2f2f2" stroke="#c2c2c2"/>
+<text x="285.0" y="93.0" font-size="13.5" fill="#191919" text-anchor="middle" font-weight="600">Your FASTQ files</text>
+<text x="285.0" y="110.0" font-size="12" fill="#666666" text-anchor="middle">Gene Expression + Chromatin Accessibility</text>
+<rect x="140" y="144" width="290" height="50" rx="9" fill="#ecf6fd" stroke="#c2e4f8" stroke-width="1"/>
+<rect x="147" y="153" width="4" height="32" rx="2" fill="#0097d2"/>
+<text x="160" y="165" font-size="13.5" font-weight="600" fill="#191919"><tspan fill="#02628a" font-weight="750">Ch 3</tspan> · Cell Ranger ARC</text>
+<text x="160.0" y="182.0" font-size="12" fill="#666666">Bash · align and count reads per cell</text>
+<rect x="130" y="216" width="310" height="154" rx="12" fill="#f7f7f7" stroke="#c2c2c2" stroke-width="1"/>
+<text x="140.0" y="235.0" font-size="11.5" fill="#666666" font-style="italic">Both start from Chapter 3's output</text>
+<rect x="140" y="246" width="290" height="50" rx="9" fill="#e8f8fc" stroke="#bde6f1" stroke-width="1"/>
+<rect x="147" y="255" width="4" height="32" rx="2" fill="#079db6"/>
+<text x="160" y="267" font-size="13.5" font-weight="600" fill="#191919"><tspan fill="#006678" font-weight="750">Ch 4</tspan> · Splitting pooled samples</text>
+<text x="160.0" y="284.0" font-size="12" fill="#666666">Bash · <tspan fill="#c42b2b" font-weight="700" text-decoration="underline">3</tspan> pooled embryos, so k = <tspan fill="#c42b2b" font-weight="700" text-decoration="underline">3</tspan></text>
+<rect x="140" y="308" width="290" height="50" rx="9" fill="#e7f9f8" stroke="#bce8e7" stroke-width="1"/>
+<rect x="147" y="317" width="4" height="32" rx="2" fill="#09a0a0"/>
+<text x="160" y="329" font-size="13.5" font-weight="600" fill="#191919"><tspan fill="#056868" font-weight="750">Ch 5</tspan> · Removing ambient RNA</text>
+<text x="160.0" y="346.0" font-size="12" fill="#666666">Python · CellBender, on a GPU</text>
+<rect x="140" y="392" width="290" height="50" rx="9" fill="#e9f9f2" stroke="#c2e8d9" stroke-width="1"/>
+<rect x="147" y="401" width="4" height="32" rx="2" fill="#10a481"/>
+<text x="160" y="413" font-size="13.5" font-weight="600" fill="#191919"><tspan fill="#076b53" font-weight="750">Ch 6</tspan> · Joint quality control</text>
+<text x="160.0" y="430.0" font-size="12" fill="#666666">R · Seurat + Signac</text>
+<rect x="140" y="460" width="290" height="50" rx="9" fill="#edf8ee" stroke="#cbe7ce" stroke-width="1"/>
+<rect x="147" y="469" width="4" height="32" rx="2" fill="#46a359"/>
+<text x="160" y="481" font-size="13.5" font-weight="600" fill="#191919"><tspan fill="#026e2a" font-weight="750">Ch 7</tspan> · Clustering and annotation</text>
+<text x="160.0" y="498.0" font-size="12" fill="#666666">R · Seurat + Signac</text>
+<rect x="140" y="528" width="290" height="50" rx="9" fill="#fcf3e7" stroke="#f0dabe" stroke-width="1"/>
+<rect x="147" y="537" width="4" height="32" rx="2" fill="#ba7f0d"/>
+<text x="160" y="549" font-size="13.5" font-weight="600" fill="#191919"><tspan fill="#7b5100" font-weight="750">Ch 9</tspan> · Handing off to Python</text>
+<text x="160.0" y="566.0" font-size="12" fill="#666666">R → Python · plain files</text>
+<rect x="140" y="596" width="290" height="50" rx="9" fill="#fff2e9" stroke="#f7d7c2" stroke-width="1"/>
+<rect x="147" y="605" width="4" height="32" rx="2" fill="#cb7229"/>
+<text x="160" y="617" font-size="13.5" font-weight="600" fill="#191919"><tspan fill="#8a4603" font-weight="750">Ch 10</tspan> · Chromatin topics</text>
+<text x="160.0" y="634.0" font-size="12" fill="#666666">Python · pycisTopic</text>
+<rect x="140" y="664" width="290" height="50" rx="9" fill="#fef1ee" stroke="#fad4ca" stroke-width="1"/>
+<rect x="147" y="673" width="4" height="32" rx="2" fill="#d3694f"/>
+<text x="160" y="685" font-size="13.5" font-weight="600" fill="#191919"><tspan fill="#97371f" font-weight="750">Ch 11</tspan> · Motif enrichment</text>
+<text x="160.0" y="702.0" font-size="12" fill="#666666">Python · cisTarget databases</text>
+<rect x="140" y="732" width="290" height="50" rx="9" fill="#fef1f1" stroke="#fbd3d3" stroke-width="1"/>
+<rect x="147" y="741" width="4" height="32" rx="2" fill="#d3646b"/>
+<text x="160" y="753" font-size="13.5" font-weight="600" fill="#191919"><tspan fill="#98333d" font-weight="750">Ch 12</tspan> · SCENIC+</text>
+<text x="160.0" y="770.0" font-size="12" fill="#666666">Python · eRegulons</text>
+<rect x="140" y="800" width="290" height="50" rx="9" fill="#fdf1f5" stroke="#f8d2df" stroke-width="1"/>
+<rect x="147" y="809" width="4" height="32" rx="2" fill="#cc6490"/>
+<text x="160" y="821" font-size="13.5" font-weight="600" fill="#191919"><tspan fill="#92335f" font-weight="750">Ch 13</tspan> · Interpreting the results</text>
+<text x="160.0" y="838.0" font-size="12" fill="#666666">Python · plots</text>
+<path d="M285.0 122 V144" stroke="#8a8a8a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M285.0 194 V216" stroke="#8a8a8a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M285.0 370 V392" stroke="#8a8a8a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M285.0 442 V460" stroke="#8a8a8a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M285.0 510 V528" stroke="#8a8a8a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M285.0 578 V596" stroke="#8a8a8a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M285.0 646 V664" stroke="#8a8a8a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M285.0 714 V732" stroke="#8a8a8a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M285.0 782 V800" stroke="#8a8a8a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="460" y="460" width="245" height="50" rx="9" fill="#f1f7ea" stroke="#666666" stroke-width="1.2" stroke-dasharray="6 4"/>
+<rect x="467" y="469" width="4" height="32" rx="2" fill="#739b33"/>
+<text x="480" y="481" font-size="13.5" font-weight="600" fill="#191919"><tspan fill="#466700" font-weight="750">Ch 8</tspan> · Side analyses in R</text>
+<text x="480.0" y="498.0" font-size="12" fill="#666666">R · optional; nothing later needs it</text>
+<path d="M430 485.0 H460" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#arrow)"/>
+<path d="M140 169.0 H116 V621.0 H140" stroke="#8a8a8a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<text x="108.0" y="481.0" font-size="12" fill="#666666" text-anchor="end">ATAC</text>
+<text x="108.0" y="497.0" font-size="12" fill="#666666" text-anchor="end">fragments</text>
+<path d="M430 553.0 H448 V757.0 H430" stroke="#8a8a8a" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<text x="458.0" y="651.0" font-size="12" fill="#666666">AnnData +</text>
+<text x="458.0" y="667.0" font-size="12" fill="#666666">cell types</text>
+<rect x="460" y="72" width="245" height="122" rx="8" fill="#f2f2f2"/>
+<text x="476.0" y="96.0" font-size="13.5" fill="#191919" font-weight="600">Before you start</text>
+<circle cx="486" cy="114" r="10" fill="#4750a5"/>
+<text x="486.0" y="118.0" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="700">1</text>
+<text x="504.0" y="118.0" font-size="12.5" fill="#191919">Prerequisites and</text>
+<text x="504.0" y="134.0" font-size="12.5" fill="#191919">installation</text>
+<circle cx="486" cy="152" r="10" fill="#1a5aa4"/>
+<text x="486.0" y="156.0" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="700">2</text>
+<text x="504.0" y="156.0" font-size="12.5" fill="#191919">The assay and your data</text>
+<text x="476.0" y="182.0" font-size="12" fill="#666666">Installs and background; no data yet</text>
+</svg>
