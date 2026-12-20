@@ -39,11 +39,12 @@
               <li><a href="#reference">1.5 Build a reference genome</a></li>
               <li><a href="#r-environment">1.6 Create the R environment</a></li>
               <li><a href="#python-environment">1.7 Create the SCENIC+ environment</a></li>
-              <li><a href="#cellbender">1.8 Create the CellBender environment</a></li>
+              <li><a href="#cellbender">1.8 Create the CellBender environment (optional)</a></li>
               <li><a href="#souporcell">1.9 Get the souporcell container</a></li>
-              <li><a href="#versions">1.10 Versions used in this guide</a></li>
-              <li><a href="#checkpoint">1.11 Checkpoint</a></li>
-              <li><a href="#further-reading">1.12 Further reading</a></li>
+              <li><a href="#network-files">1.10 Download the files for the network chapters</a></li>
+              <li><a href="#versions">1.11 Versions used in this guide</a></li>
+              <li><a href="#checkpoint">1.12 Checkpoint</a></li>
+              <li><a href="#further-reading">1.13 Further reading</a></li>
             </ol>
           </li>
           <li class="toc-chapter" data-chapter="2">
@@ -63,13 +64,13 @@
         <ol>
           <li class="toc-planned" data-chapter="3"><span class="planned"><span class="num">3</span><span>Cell Ranger ARC</span><span class="tag">planned</span></span></li>
           <li class="toc-planned" data-chapter="4"><span class="planned"><span class="num">4</span><span>Splitting pooled samples</span><span class="tag">planned</span></span></li>
-          <li class="toc-planned" data-chapter="5"><span class="planned"><span class="num">5</span><span>Removing ambient RNA</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="5"><span class="planned"><span class="num">5</span><span>Removing ambient RNA</span><span class="tag">optional · planned</span></span></li>
         </ol>
         <p class="toc-part"><span>Part III</span> Cells and cell types</p>
         <ol>
           <li class="toc-planned" data-chapter="6"><span class="planned"><span class="num">6</span><span>Joint quality control</span><span class="tag">planned</span></span></li>
           <li class="toc-planned" data-chapter="7"><span class="planned"><span class="num">7</span><span>Clustering and annotation</span><span class="tag">planned</span></span></li>
-          <li class="toc-planned" data-chapter="8"><span class="planned"><span class="num">8</span><span>Side analyses in R</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="8"><span class="planned"><span class="num">8</span><span>Side analyses in R</span><span class="tag">optional · planned</span></span></li>
           <li class="toc-planned" data-chapter="9"><span class="planned"><span class="num">9</span><span>Handing off to Python</span><span class="tag">planned</span></span></li>
         </ol>
         <p class="toc-part"><span>Part IV</span> Gene regulatory networks</p>
@@ -92,7 +93,7 @@
         <header class="chapter-header">
           <p class="eyebrow">Chapter 1 · Part I · Getting ready</p>
           <h1><span class="chapter-number" aria-hidden="true">1</span>Prerequisites and installation</h1>
-          <p class="lede">Before we touch any data, let's get every tool in place. In this chapter you will install uv and conda, Cell Ranger ARC and a reference genome for your species, the R and Python environments, and the souporcell container. Most of it is waiting for downloads, so it is a good chapter to work through with a cup of coffee.</p>
+          <p class="lede">Before we touch any data, let's get every tool in place. In this chapter you will install uv and conda, Cell Ranger ARC and a reference genome for your species, the R and Python environments and the souporcell container, and you will download the files the network chapters need. Most of it is waiting for downloads, so it is a good chapter to work through with a cup of coffee.</p>
           <nav class="chapter-strip" aria-label="Where this chapter sits in the book">
             <ol>
               <li data-chapter="0"><a class="segment" href="../index.html" title="Chapter 0 · Introduction"><span class="visually-hidden">Chapter 0 · Introduction</span></a></li>
@@ -100,10 +101,10 @@
               <li data-chapter="2"><a class="segment" href="../chapters/02-the-assay-and-your-data.html" title="Chapter 2 · The assay and your data"><span class="visually-hidden">Chapter 2 · The assay and your data</span></a></li>
               <li data-chapter="3" class="is-planned"><span class="segment" title="Chapter 3 · Cell Ranger ARC (planned)"><span class="visually-hidden">Chapter 3 · Cell Ranger ARC (planned)</span></span></li>
               <li data-chapter="4" class="is-planned"><span class="segment" title="Chapter 4 · Splitting pooled samples (planned)"><span class="visually-hidden">Chapter 4 · Splitting pooled samples (planned)</span></span></li>
-              <li data-chapter="5" class="is-planned"><span class="segment" title="Chapter 5 · Removing ambient RNA (planned)"><span class="visually-hidden">Chapter 5 · Removing ambient RNA (planned)</span></span></li>
+              <li data-chapter="5" class="is-planned"><span class="segment" title="Chapter 5 · Removing ambient RNA (optional, planned)"><span class="visually-hidden">Chapter 5 · Removing ambient RNA (optional, planned)</span></span></li>
               <li data-chapter="6" class="is-planned"><span class="segment" title="Chapter 6 · Joint quality control (planned)"><span class="visually-hidden">Chapter 6 · Joint quality control (planned)</span></span></li>
               <li data-chapter="7" class="is-planned"><span class="segment" title="Chapter 7 · Clustering and annotation (planned)"><span class="visually-hidden">Chapter 7 · Clustering and annotation (planned)</span></span></li>
-              <li data-chapter="8" class="is-planned"><span class="segment" title="Chapter 8 · Side analyses in R (planned)"><span class="visually-hidden">Chapter 8 · Side analyses in R (planned)</span></span></li>
+              <li data-chapter="8" class="is-planned"><span class="segment" title="Chapter 8 · Side analyses in R (optional, planned)"><span class="visually-hidden">Chapter 8 · Side analyses in R (optional, planned)</span></span></li>
               <li data-chapter="9" class="is-planned"><span class="segment" title="Chapter 9 · Handing off to Python (planned)"><span class="visually-hidden">Chapter 9 · Handing off to Python (planned)</span></span></li>
               <li data-chapter="10" class="is-planned"><span class="segment" title="Chapter 10 · Chromatin topics (planned)"><span class="visually-hidden">Chapter 10 · Chromatin topics (planned)</span></span></li>
               <li data-chapter="11" class="is-planned"><span class="segment" title="Chapter 11 · Motif enrichment (planned)"><span class="visually-hidden">Chapter 11 · Motif enrichment (planned)</span></span></li>
@@ -126,8 +127,9 @@
             <ul>
               <li>Cell Ranger ARC, installed and tested</li>
               <li>A Cell Ranger ARC reference for your species</li>
-              <li>One R and two Python environments</li>
+              <li>The R and SCENIC+ environments and, if you want it, the CellBender one</li>
               <li>The souporcell container</li>
+              <li>Motif and gene annotation files for the network chapters</li>
             </ul>
           </div>
         </div>
@@ -143,9 +145,10 @@
           <ul>
             <li><strong>CPU and memory.</strong> Cell Ranger ARC is the hungriest step. To give you a sense of scale, I built the reference with <span class="swap">32</span> threads and <span class="swap">64</span> GB of memory, and counted each sample with <span class="swap">60</span> cores and <span class="swap">128</span> GB.</li>
             <li><strong>Disk space.</strong> FASTQ files, the reference and Cell Ranger outputs are all large. Keep the whole project on a disk with plenty of free space.</li>
-            <li><strong>A few standard programs:</strong> <code>curl</code> or <code>wget</code> for downloads (install either one; every download in this guide is shown with both), <code>git</code> for SCENIC+, and a C compiler (<code>gcc</code>), because one of SCENIC+'s dependencies, MACS2, is built from source when it installs.</li>
+            <li><strong>A few standard programs:</strong> <code>curl</code> or <code>wget</code> for downloads (install either one; every download in this guide is shown with both), <code>unzip</code> for the motif collection, <code>git</code> for SCENIC+, and a C compiler (<code>gcc</code>), because one of SCENIC+'s dependencies, MACS2, is built from source when it installs.</li>
+            <li><strong>bedtools, Java and GNU awk</strong>, for the network chapters. bedtools pulls DNA sequences out of the genome when Chapter 11 builds its motif database, and Java runs Mallet, the topic-modelling program behind Chapter 10. The awk must be GNU awk (gawk): the motif-database scripts build long stretches of padding that mawk, the default awk on Debian and Ubuntu, cannot, so they fail near chromosome ends. On those systems, install gawk and make it the default with <code>update-alternatives --set awk /usr/bin/gawk</code>.</li>
             <li><strong>Singularity or Apptainer</strong>, for souporcell (Chapter 4). Both run software that comes packaged as a container; <code>singularity --version</code> or <code>apptainer --version</code> shows which one you have.</li>
-            <li><strong>An NVIDIA GPU</strong>, for CellBender (Chapter 5). CellBender can run without one, but far more slowly; I ran it on a separate GPU server. <code>nvidia-smi</code> lists the GPUs a server has.</li>
+            <li><strong>An NVIDIA GPU</strong>, only if you run the optional CellBender step (Chapter 5). CellBender can run without one, but far more slowly; I ran it on a separate GPU server. <code>nvidia-smi</code> lists the GPUs a server has.</li>
           </ul>
           <p>Log in to your server and run these checks. Each line prints something about the machine, and none of them changes anything, so they are safe to try:</p>
           <figure class="code" data-lang="bash">
@@ -154,17 +157,20 @@
 nproc
 free -g
 df -h "$HOME"
-command -v curl wget
+command -v curl wget unzip
 git --version
-gcc --version</code></pre>
+gcc --version
+bedtools --version
+java -version
+awk --version 2&gt;&amp;1 | head -1</code></pre>
           </figure>
-          <p><code>uname -sm</code> should print <code>Linux</code> followed by the processor type, <code>nproc</code> the number of CPU cores, <code>free -g</code> the memory in gigabytes, and <code>df -h</code> the free space in your home folder. <code>command -v curl wget</code> prints the location of each download tool you have; one is enough. If <code>git</code> or <code>gcc</code> reports "command not found", install it before you go on.</p>
+          <p><code>uname -sm</code> should print <code>Linux</code> followed by the processor type, <code>nproc</code> the number of CPU cores, <code>free -g</code> the memory in gigabytes, and <code>df -h</code> the free space in your home folder. <code>command -v curl wget unzip</code> prints the location of each of these tools you have: you need <code>unzip</code> and at least one of the other two. The last line should start with <code>GNU Awk</code>. If any of these reports "command not found", install it before you go on.</p>
 
           <h3>Keeping long jobs running</h3>
           <p>A command started in an SSH session stops when you log out or your connection drops. Steps that take hours are therefore written as scripts and started with <code>nohup</code>, which keeps them running after you disconnect and writes their messages to a log file you can check later. You will use this pattern in <a href="#build">1.5</a>.</p>
           <details class="edge-case">
             <summary><span class="edge-tag">Edge case</span>If your server has no NVIDIA GPU</summary>
-            <p>Everything except CellBender (Chapter 5) runs without one. Even CellBender runs on CPUs, only far more slowly. I kept my main analysis on one server and ran CellBender on a separate GPU server, copying each sample's input over and the results back. Section <a href="#cellbender">1.8</a> shows you how to set up either way.</p>
+            <p>Everything except CellBender (Chapter 5) runs without one, and CellBender itself is optional, so you can leave it out. If you do want it, it also runs on CPUs, only far more slowly. I kept my main analysis on one server and ran CellBender on a separate GPU server, copying each sample's input over and the results back. Section <a href="#cellbender">1.8</a> shows you how to set up either way.</p>
           </details>
         </section>
 
@@ -413,34 +419,117 @@ tail -f build_reference.log</code></pre>
 
         <section aria-labelledby="r-environment">
           <h2 id="r-environment"><span class="secnum">1.6</span>Create the R environment</h2>
-          <p>Chapters 6 to 9 use <strong>Seurat</strong>, for single-cell RNA analysis, and <strong>Signac</strong>, its companion for chromatin accessibility. Both are R packages. Seurat's and Signac's own pages install them from inside R, which on Linux compiles many packages from source and can fail when system libraries are missing. This guide instead installs ready-built copies from conda-forge and bioconda (a conda channel for bioinformatics software) into one environment named <code>multiome-r</code>:</p>
+          <p>Chapters 6 to 9 use <strong>Seurat</strong>, for single-cell RNA analysis, and <strong>Signac</strong>, its companion for chromatin accessibility, plus a few packages for motif analysis. All are R packages. Their own pages install them from inside R, which on Linux compiles many packages from source and can fail when system libraries are missing. This guide instead installs ready-built copies from conda-forge and bioconda (a conda channel for bioinformatics software) into one environment named <code>multiome-r</code>, pinned to the versions I used:</p>
           <figure class="code" data-lang="bash">
             <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
-            <pre><code>mamba create -n multiome-r -c conda-forge -c bioconda r-base=4.5 r-seurat r-signac r-hdf5r
-conda activate multiome-r
-Rscript -e 'library(Seurat); library(Signac); packageVersion("Seurat"); packageVersion("Signac")'</code></pre>
+            <pre><code>mamba create -n multiome-r -c conda-forge -c bioconda \
+  r-base=<span class="swap">4.4</span> \
+  r-seurat=<span class="swap">5.3.0</span> r-seuratobject=<span class="swap">5.1.0</span> r-signac=<span class="swap">1.16.0</span> \
+  r-hdf5r=<span class="swap">1.3.10</span> r-presto=<span class="swap">1.0.0</span> \
+  bioconductor-chromvar bioconductor-motifmatchr bioconductor-tfbstools \
+  bioconductor-jaspar2024=<span class="swap">0.99.6</span> <span class="swap">bioconductor-org.gg.eg.db</span> \
+  macs2</code></pre>
           </figure>
-          <p><code>r-hdf5r</code> lets Seurat read the <code>.h5</code> files that Cell Ranger ARC writes. Pinning <code>r-base=4.5</code> keeps R at a version both Seurat and Signac are built for. The last line loads both packages and prints their versions; any error there means the environment is not usable yet.</p>
-          <aside class="callout callout-note" aria-label="Note">
-            <p class="callout-title">Note</p>
-            <p>The conda-forge copy of Seurat can trail the newest release on CRAN, R's main package archive. That is deliberate: it keeps Seurat and Signac as a matching, ready-built pair. Later chapters add more R packages to this environment as they need them.</p>
-          </aside>
+          <p>Here is what each part is for:</p>
+          <ul>
+            <li><strong>Seurat, SeuratObject and Signac</strong> carry the single-cell analysis. <strong>hdf5r</strong> lets Seurat read the <code>.h5</code> files Cell Ranger ARC writes, and <strong>presto</strong> makes Seurat's marker-gene tests much faster.</li>
+            <li><strong>chromVAR, motifmatchr, TFBSTools and JASPAR2024</strong> find transcription-factor motifs in open chromatin and score their activity per cell (Chapter 8).</li>
+            <li><span class="swap">org.Gg.eg.db</span> is Bioconductor's gene annotation for chicken; for mouse it would be <code>org.Mm.eg.db</code>, for zebrafish <code>org.Dr.eg.db</code>.</li>
+            <li><strong>MACS2</strong> is a program, not an R package: Signac's peak calling (Chapter 6) runs it, so it has to be in this environment too.</li>
+          </ul>
+          <p>I ran these versions of Seurat and Signac on R 4.3.3. Signac <span class="swap">1.16.0</span> is packaged for conda only from R 4.4 onwards, so this environment uses R <span class="swap">4.4</span>; the motif packages come in their newest builds for that R. For the motif steps later, Signac can read your genome straight from the Ensembl FASTA you downloaded in <a href="#reference">1.5</a>, so you do not need a separate genome package.</p>
+          <p>Now check that the environment works:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>conda activate multiome-r
+Rscript -e 'for (p in c("Seurat", "Signac", "chromVAR", "JASPAR2024", "presto")) cat(p, as.character(packageVersion(p)), "\n")'
+Rscript -e 'm &lt;- Matrix::rsparsematrix(500, 100, density = 0.05); invisible(irlba::irlba(m, nv = 5)); cat("sparse SVD OK\n")'
+macs2 --version</code></pre>
+          </figure>
+          <p>The first line prints the version of each main package. The second runs a small calculation of the kind Signac does when it compresses chromatin data in Chapter 7, through a package called irlba. An irlba built against an older version of the Matrix package fails at exactly this step, with the error <code>function 'as_cholmod_sparse' not provided by package 'Matrix'</code>, and this line lets you find that out now rather than hours into an analysis. The last line should print the MACS2 version.</p>
+          <h3>Packages for the side analyses</h3>
+          <p>Chapter 8 goes further with the clustered cells. These packages cover it; if you plan to skip Chapter 8, you can skip this step too.</p>
+          <ul>
+            <li><strong>DESeq2, edgeR, limma, apeglm and glmGamPoi</strong> compare gene expression between conditions on pseudobulk data (counts summed per sample and cell type).</li>
+            <li><strong>monocle3, slingshot and tradeSeq</strong> order cells along a trajectory and find genes that change along it. <strong>SeuratWrappers</strong> hands Seurat objects to monocle3.</li>
+            <li><strong>CellChat</strong> predicts which cell types signal to each other. It uses the Python package <strong>umap-learn</strong> through <strong>reticulate</strong>, R's bridge to Python.</li>
+            <li><strong>ComplexUpset</strong> draws UpSet plots, which show how sets such as marker-gene lists overlap.</li>
+          </ul>
+          <p>Most of them come ready-built from conda; <code>compilers</code> adds what R needs to build the rest:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>mamba install -n multiome-r -c conda-forge -c bioconda \
+  bioconductor-deseq2 bioconductor-edger bioconductor-limma \
+  bioconductor-apeglm bioconductor-glmgampoi \
+  r-monocle3=<span class="swap">1.4.26</span> bioconductor-slingshot bioconductor-tradeseq \
+  r-complexupset=<span class="swap">1.3.3</span> \
+  r-ggalluvial r-svglite r-circlize bioconductor-complexheatmap \
+  r-rspectra r-sna r-fnn r-ggpubr r-ggnetwork \
+  bioconductor-biocneighbors r-plotly r-future.apply r-pbapply \
+  r-rcppeigen r-reticulate umap-learn r-rsvd r-biocmanager \
+  r-remotes compilers</code></pre>
+          </figure>
+          <p>CellChat and SeuratWrappers are not packaged for conda, so they install from GitHub, at the commits I used. CellChat needs NMF 0.23.0 or newer, newer than conda has, so NMF comes from CRAN first:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal, <code>multiome-r</code> environment</span></figcaption>
+            <pre><code>conda activate multiome-r
+Rscript -e 'install.packages("NMF", repos = "https://cloud.r-project.org")'
+Rscript -e 'remotes::install_github(c("jinworks/CellChat@<span class="swap">a0d3b2d231d46c8787177fffeac908270c253747</span>", "satijalab/seurat-wrappers@<span class="swap">f647ce440a017f9f836eef5dac88f4c414370e94</span>"), upgrade = "never")'</code></pre>
+          </figure>
+          <p>reticulate also needs to know which Python to use; without that, it offers to install its own and stops a script that runs unattended. Point it at the Python inside this environment, then activate the environment again so the setting takes effect:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal, <code>multiome-r</code> environment</span></figcaption>
+            <pre><code>conda env config vars set RETICULATE_PYTHON="$CONDA_PREFIX/bin/python"
+conda deactivate
+conda activate multiome-r</code></pre>
+          </figure>
+          <p>Check that everything loads, and that R can reach umap-learn:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal, <code>multiome-r</code> environment</span></figcaption>
+            <pre><code>Rscript -e 'for (p in c("DESeq2", "edgeR", "monocle3", "slingshot", "tradeSeq", "CellChat", "SeuratWrappers", "ComplexUpset")) cat(p, as.character(packageVersion(p)), "\n")'
+Rscript -e 'stopifnot(reticulate::py_module_available("umap")); cat("umap-learn found\n")'</code></pre>
+          </figure>
+
           <p>Whenever a chapter shows R code, first run <code>conda activate multiome-r</code>, then start R by typing <code>R</code>, or run a script with <code>Rscript</code>.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If mamba cannot find a combination of these versions</summary>
+            <p>Package builds change over time. Remove the <code>=</code> version pins (keep <code>r-base</code>) and run the command again: mamba then picks the newest versions that fit together. Note the versions it chose, since they will differ from mine.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If <code>install_github</code> stops with a rate-limit error</summary>
+            <p>GitHub limits how many requests an anonymous user can make per hour. Create a personal access token in your GitHub account settings, set it as <code>GITHUB_PAT</code> and run the command again; <code>remotes</code> uses it automatically:</p>
+            <figure class="code" data-lang="bash">
+              <figcaption><span class="code-lang">Bash</span><span>terminal, <code>multiome-r</code> environment</span></figcaption>
+              <pre><code>export GITHUB_PAT=your_token_here</code></pre>
+            </figure>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If the sparse SVD check fails</summary>
+            <p>Rebuild irlba from source inside the environment, so it compiles against the Matrix package you have. It needs the C compiler from <a href="#what-you-need">1.1</a>:</p>
+            <figure class="code" data-lang="bash">
+              <figcaption><span class="code-lang">Bash</span><span>terminal, <code>multiome-r</code> environment</span></figcaption>
+              <pre><code>Rscript -e 'install.packages("irlba", repos = "https://cloud.r-project.org", type = "source")'</code></pre>
+            </figure>
+            <p>Then run the check again.</p>
+          </details>
         </section>
 
         <section aria-labelledby="python-environment">
           <h2 id="python-environment"><span class="secnum">1.7</span>Create the SCENIC+ environment</h2>
-          <p>Chapters 9 to 13 use <strong>SCENIC+</strong> and the tools it is built on: <strong>pycisTopic</strong> for chromatin topics, <strong>pycistarget</strong> for motif enrichment, and <strong>MACS2</strong> for peak calling. Installing SCENIC+ brings all of them in. The steps follow the SCENIC+ installation page, with uv in place of conda and one change to the Python version:</p>
+          <p>Chapters 9 to 13 use <strong>SCENIC+</strong> and the tools it is built on: <strong>pycisTopic</strong> for chromatin topics, <strong>pycistarget</strong> for motif enrichment, and <strong>MACS2</strong> for peak calling. Installing SCENIC+ brings all of them in. The steps follow the SCENIC+ installation page, with three changes: uv in place of conda, a fixed Python version, and a fixed commit (one exact snapshot of the code) instead of the development branch. The commit is the one I used, from SCENIC+'s main branch:</p>
           <figure class="code" data-lang="bash">
             <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
             <pre><code>cd "$TOOLS_DIR"
 git clone https://github.com/aertslab/scenicplus
 cd scenicplus
-git checkout development
+git checkout <span class="swap">840dab85de3044846234c157e327b6ea0290abfb</span>
 uv venv --python 3.11.8 "$ENVS_DIR/scenicplus"
 source "$ENVS_DIR/scenicplus/bin/activate"
-uv pip install .</code></pre>
+uv pip install .
+uv pip install "numpy&lt;2.0.0" "pandas&lt;3.0" "pyarrow&gt;=7.0.0" "numba&gt;=0.55.1" \
+  "dask==<span class="swap">2024.5.0</span>" "ruamel.yaml==<span class="swap">0.19.1</span>" "flatbuffers==<span class="swap">25.12.19</span>" "scatac_fragment_tools==<span class="swap">0.1.5</span>"</code></pre>
           </figure>
+          <p>The second <code>uv pip install</code> adds the packages the motif-database scripts below need (pyarrow, numba and flatbuffers, with NumPy and pandas held to versions SCENIC+ works with), plus the other packages and versions I ran SCENIC+ with.</p>
           <aside class="callout callout-warning" aria-label="Warning">
             <p class="callout-title">Warning</p>
             <p>The SCENIC+ documentation says Python 3.11, but the package itself only accepts Python up to 3.11.8. Asking for a plain 3.11 can give a newer 3.11 release, and the install then refuses SCENIC+. Pinning 3.11.8 avoids that; uv downloads that exact version if your server does not have it.</p>
@@ -452,10 +541,71 @@ uv pip install .</code></pre>
 macs2 --version</code></pre>
           </figure>
           <p>Both commands should print version numbers. Whenever a chapter shows Python code for SCENIC+, first run <code>source "$ENVS_DIR/scenicplus/bin/activate"</code>; <code>deactivate</code> leaves the environment again. Use one environment at a time: run <code>deactivate</code> or <code>conda deactivate</code> before switching between R and Python work.</p>
+
+          <h3>Tools for building a motif database</h3>
+          <p>Chapter 11 builds a <strong>cisTarget database</strong> for your own genome: a table that scores every open region in your data for every motif. The Aerts lab publishes ready-made databases only for human, mouse and fly, and they cover those genomes' regions, not yours. Building one takes two things: the lab's <code>create_cisTarget_databases</code> scripts, which run in this environment, and <strong>Cluster-Buster</strong>, the program that scores motifs in DNA sequence.</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>cd "$TOOLS_DIR"
+git clone https://github.com/aertslab/create_cisTarget_databases
+cd create_cisTarget_databases
+git checkout <span class="swap">304d5dc1b15e5c923908a50a1ec291c3faaccf9c</span></code></pre>
+          </figure>
+          <p>Cluster-Buster comes as a ready-built program. Putting it in the environment's own <code>bin</code> folder means it is available whenever the <code>scenicplus</code> environment is active:</p>
+          <div class="code-tabs" data-label="Download tool">
+            <figure class="code" data-lang="bash" data-tab="curl">
+              <figcaption><span class="code-lang">Bash</span><span>terminal, scenicplus environment · with curl</span></figcaption>
+              <pre><code>cd "$ENVS_DIR/scenicplus/bin"
+curl -L -O https://resources.aertslab.org/cistarget/programs/cbust
+chmod a+x cbust
+which cbust</code></pre>
+            </figure>
+            <figure class="code" data-lang="bash" data-tab="wget">
+              <figcaption><span class="code-lang">Bash</span><span>terminal, scenicplus environment · with wget</span></figcaption>
+              <pre><code>cd "$ENVS_DIR/scenicplus/bin"
+wget https://resources.aertslab.org/cistarget/programs/cbust
+chmod a+x cbust
+which cbust</code></pre>
+            </figure>
+          </div>
+          <p><code>which cbust</code> should print its path inside your environments folder.</p>
+
+          <h3>Mallet, for topic modelling</h3>
+          <p>pycisTopic (Chapter 10) finds topics with <strong>Mallet</strong>, a Java program. I used release <span class="swap">202108</span>. Download it into your tools folder:</p>
+          <div class="code-tabs" data-label="Download tool">
+            <figure class="code" data-lang="bash" data-tab="curl">
+              <figcaption><span class="code-lang">Bash</span><span>terminal · with curl</span></figcaption>
+              <pre><code>cd "$TOOLS_DIR"
+curl -L -O https://github.com/mimno/Mallet/releases/download/v<span class="swap">202108</span>/Mallet-<span class="swap">202108</span>-bin.zip
+unzip -q Mallet-<span class="swap">202108</span>-bin.zip
+ls Mallet-<span class="swap">202108</span>/bin/mallet</code></pre>
+            </figure>
+            <figure class="code" data-lang="bash" data-tab="wget">
+              <figcaption><span class="code-lang">Bash</span><span>terminal · with wget</span></figcaption>
+              <pre><code>cd "$TOOLS_DIR"
+wget https://github.com/mimno/Mallet/releases/download/v<span class="swap">202108</span>/Mallet-<span class="swap">202108</span>-bin.zip
+unzip -q Mallet-<span class="swap">202108</span>-bin.zip
+ls Mallet-<span class="swap">202108</span>/bin/mallet</code></pre>
+            </figure>
+          </div>
+          <p>The last line should print the path to the <code>mallet</code> program; Chapter 10 points pycisTopic at it.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If your server has an ARM processor</summary>
+            <p>The ready-built Cluster-Buster is for x86-64 processors (<code>uname -m</code> in <a href="#what-you-need">1.1</a> prints <code>x86_64</code> for those). On ARM (<code>aarch64</code>), compile it from source instead, as the create_cisTarget_databases instructions describe:</p>
+            <figure class="code" data-lang="bash">
+              <figcaption><span class="code-lang">Bash</span><span>terminal, <code>scenicplus</code> environment</span></figcaption>
+              <pre><code>cd "$TOOLS_DIR"
+git clone -b change_f4_output https://github.com/ghuls/cluster-buster/
+cd cluster-buster
+make cbust CXX=g++ CXXFLAGS="-Wall -std=c++0x -O3 -DNDEBUG"
+cp cbust "$ENVS_DIR/scenicplus/bin/"</code></pre>
+            </figure>
+          </details>
         </section>
 
         <section aria-labelledby="cellbender">
-          <h2 id="cellbender"><span class="secnum">1.8</span>Create the CellBender environment</h2>
+          <h2 id="cellbender"><span class="secnum">1.8</span>Create the CellBender environment (optional)</h2>
+          <p>This section is optional, like Chapter 5 itself. Set up CellBender only if you plan to remove ambient RNA. Skipping it costs you nothing later in the guide: Chapter 6 can start from Cell Ranger ARC's own filtered counts instead.</p>
           <p><strong>CellBender</strong> (Chapter 5) removes ambient RNA, the background of free-floating RNA captured alongside every nucleus. It runs on <strong>PyTorch</strong>, a machine-learning library that does its work on the GPU, and needs a different Python and PyTorch from SCENIC+, so it gets its own environment. I used CellBender <span class="swap">0.3.2</span> with Python <span class="swap">3.10</span> and the PyTorch build for CUDA 12.1 (<span class="swap">cu121</span>):</p>
           <figure class="code" data-lang="bash">
             <figcaption><span class="code-lang">Bash</span><span>terminal, on the GPU server</span></figcaption>
@@ -510,8 +660,85 @@ singularity exec souporcell_release.sif souporcell_pipeline.py -h</code></pre>
           </details>
         </section>
 
+        <section aria-labelledby="network-files">
+          <h2 id="network-files"><span class="secnum">1.10</span>Download the files for the network chapters</h2>
+          <p>Chapters 10 to 12 need a few reference files that do not depend on your data, so let's fetch them now and have everything ready: the size of every chromosome, where each gene starts, and collections of transcription-factor motifs. I used to prepare these at the start of every project; this is the same setup as plain commands.</p>
+
+          <h3>Chromosome sizes</h3>
+          <p>pycisTopic (Chapter 10) needs the length of every sequence in your genome. You can read them straight from the genome FASTA you downloaded in <a href="#reference">1.5</a>: this command takes the name of each sequence (the first word of its header line) and counts its bases. The names come out exactly as Cell Ranger ARC uses them.</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>cd "$REF_DIR"
+awk '/^&gt;/ { if (name) print name "\t" len; name = substr($1, 2); len = 0; next }
+     { len += length($0) }
+     END { print name "\t" len }' "$FASTA" &gt; chrom_sizes.tsv
+head -3 chrom_sizes.tsv</code></pre>
+          </figure>
+          <figure class="code output" data-lang="text">
+            <figcaption><span class="code-lang">Output</span><span>chicken, Ensembl release 110</span></figcaption>
+            <pre><code>1	196449156
+2	149539284
+3	110642502</code></pre>
+          </figure>
+
+          <h3>Where each gene starts</h3>
+          <p>pycisTopic also needs the <strong>transcription start site</strong> (TSS) of every gene: the position where its transcript begins, which is where open chromatin is most expected. Its own command downloads them from Ensembl's BioMart service. Ask the Ensembl archive for the same release as your genome, so the positions match your files; <span class="swap">jul2023</span> is the archive for release <span class="swap">110</span>, and <a href="https://www.ensembl.org/info/website/archives/index.html">Ensembl's archive list</a> gives the address for other releases.</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal, <code>scenicplus</code> environment</span></figcaption>
+            <pre><code>source "$ENVS_DIR/scenicplus/bin/activate"
+pycistopic tss get_tss \
+  --output "$REF_DIR/tss.bed" \
+  --name "<span class="swap">ggallus_gene_ensembl</span>" \
+  --server "http://<span class="swap">jul2023</span>.archive.ensembl.org"
+head -3 "$REF_DIR/tss.bed"</code></pre>
+          </figure>
+          <p><code>--name</code> is your species' BioMart dataset; <code>pycistopic tss gene_annotation_list</code> lists them all. By default the command keeps protein-coding transcripts only, the same choice I made, and leaves chromosome names in Ensembl's style, so they match your FASTA and <code>chrom_sizes.tsv</code>.</p>
+
+          <h3>Motif collections</h3>
+          <p>A <strong>motif</strong> is the short DNA pattern a transcription factor binds. Chapter 11 searches your open regions for motifs, and SCENIC+ (Chapter 12) links each motif back to the factors that bind it. Two downloads cover this:</p>
+          <ul>
+            <li>the Aerts lab's motif collection, <span class="swap">v10nr_clust_public</span>, which holds one file per motif plus tables that link each motif to transcription factors;</li>
+            <li>the JASPAR vertebrate collection, <span class="swap">2024</span> release, a second, curated set of motifs that Chapter 11 shows how to add.</li>
+          </ul>
+          <div class="code-tabs" data-label="Download tool">
+            <figure class="code" data-lang="bash" data-tab="curl">
+              <figcaption><span class="code-lang">Bash</span><span>terminal · with curl</span></figcaption>
+              <pre><code>MOTIF_DIR=$REF_DIR/motifs
+mkdir -p "$MOTIF_DIR"
+cd "$MOTIF_DIR"
+curl -L -O https://resources.aertslab.org/cistarget/motif_collections/<span class="swap">v10nr_clust_public</span>/<span class="swap">v10nr_clust_public</span>.zip
+curl -L -O https://jaspar.elixir.no/download/data/<span class="swap">2024</span>/CORE/<span class="swap">JASPAR2024_CORE_vertebrates_redundant_pfms_jaspar.txt</span>
+unzip -q <span class="swap">v10nr_clust_public</span>.zip
+ls <span class="swap">v10nr_clust_public</span></code></pre>
+            </figure>
+            <figure class="code" data-lang="bash" data-tab="wget">
+              <figcaption><span class="code-lang">Bash</span><span>terminal · with wget</span></figcaption>
+              <pre><code>MOTIF_DIR=$REF_DIR/motifs
+mkdir -p "$MOTIF_DIR"
+cd "$MOTIF_DIR"
+wget https://resources.aertslab.org/cistarget/motif_collections/<span class="swap">v10nr_clust_public</span>/<span class="swap">v10nr_clust_public</span>.zip
+wget https://jaspar.elixir.no/download/data/<span class="swap">2024</span>/CORE/<span class="swap">JASPAR2024_CORE_vertebrates_redundant_pfms_jaspar.txt</span>
+unzip -q <span class="swap">v10nr_clust_public</span>.zip
+ls <span class="swap">v10nr_clust_public</span></code></pre>
+            </figure>
+          </div>
+          <p>The collection's zip file is about 86 MB. Inside, <code>singletons/</code> holds the motifs and <code>snapshots/</code> the motif-to-factor tables, one per species' gene names. I used the human table, because transcription factors and the motifs they bind are mostly the same across species.</p>
+          <aside class="callout callout-note" aria-label="Note">
+            <p class="callout-title">Why a human table works for chicken</p>
+            <ul>
+              <li><strong>Binding preferences are conserved.</strong> The part of a transcription factor that binds DNA barely changes across vertebrates, so the motif measured for human SOX9 or OTX2 is the motif chicken SOX9 or OTX2 binds. You borrow the label, not the biology.</li>
+              <li><strong>It is the best evidence there is.</strong> When I checked the human table, 2,813 motifs were tied directly to 1,495 transcription factors by binding experiments. Chicken has almost no such data of its own: across the whole table, only 7 rows come from chicken.</li>
+              <li><strong>The names line up.</strong> Ensembl release 110 gives chicken genes the same style of names as human ones, so 930 of the table's 1,605 factor names matched a gene in my chicken data exactly, with no conversion step.</li>
+            </ul>
+          </aside>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If your genome comes from the current Ensembl release</summary>
+            <p>Leave out the <code>--server</code> line: by default the command asks the current Ensembl site.</p>
+          </details>
+        </section>
+
         <section aria-labelledby="versions">
-          <h2 id="versions"><span class="secnum">1.10</span>Versions used in this guide</h2>
+          <h2 id="versions"><span class="secnum">1.11</span>Versions used in this guide</h2>
           <p>Tools change between releases, and commands that work in one version can fail in the next. This table is the one place the guide records versions. It was checked on 16 December 2026.</p>
           <div class="table-wrap">
             <table class="versions">
@@ -522,16 +749,26 @@ singularity exec souporcell_release.sif souporcell_pipeline.py -h</code></pre>
                 <tr><td>Cell Ranger ARC</td><td><span class="swap">2.1.0</span></td><td>What I used; 2.2.0 was the newest release.</td></tr>
                 <tr><td>Ensembl</td><td>Release <span class="swap">110</span>, <span class="swap">chicken GRCg7b</span></td><td>What I used; 116 was the newest release.</td></tr>
                 <tr><td>uv</td><td>Newest</td><td>From the official installer.</td></tr>
-                <tr><td>R</td><td>4.5</td><td>Pinned in the <code>multiome-r</code> environment.</td></tr>
-                <tr><td>Seurat</td><td>5.5.1</td><td>Newest on conda-forge; CRAN had 6.0.1.</td></tr>
-                <tr><td>Signac</td><td>1.17.1</td><td>Newest on bioconda.</td></tr>
-                <tr><td>hdf5r</td><td>1.3.16</td><td>Newest on conda-forge.</td></tr>
+                <tr><td>R</td><td><span class="swap">4.4</span></td><td>I used 4.3.3; Signac <span class="swap">1.16.0</span> is packaged for conda only from R 4.4.</td></tr>
+                <tr><td>Seurat, SeuratObject</td><td><span class="swap">5.3.0</span>, <span class="swap">5.1.0</span></td><td>What I used.</td></tr>
+                <tr><td>Signac</td><td><span class="swap">1.16.0</span></td><td>What I used.</td></tr>
+                <tr><td>hdf5r, presto</td><td><span class="swap">1.3.10</span>, <span class="swap">1.0.0</span></td><td>What I used.</td></tr>
+                <tr><td>chromVAR, motifmatchr, TFBSTools</td><td>Newest for R 4.4</td><td>I used the Bioconductor 3.18 releases.</td></tr>
+                <tr><td>DESeq2, edgeR, limma, apeglm, glmGamPoi, slingshot, tradeSeq</td><td>Newest for R 4.4</td><td>I used the Bioconductor 3.18 releases.</td></tr>
+                <tr><td>monocle3, ComplexUpset</td><td><span class="swap">1.4.26</span>, <span class="swap">1.3.3</span></td><td>What I used.</td></tr>
+                <tr><td>CellChat, SeuratWrappers</td><td><span class="swap">2.1.2</span>, <span class="swap">0.3.2</span></td><td>What I used, from GitHub at fixed commits.</td></tr>
+                <tr><td>JASPAR2024 (R package)</td><td><span class="swap">0.99.6</span></td><td>What I used.</td></tr>
                 <tr><td>Python, for SCENIC+</td><td>3.11.8</td><td>The highest version SCENIC+ accepts.</td></tr>
-                <tr><td>SCENIC+</td><td><code>development</code> branch</td><td>As its installation page directs; pycisTopic and pycistarget come from GitHub with it.</td></tr>
-                <tr><td>MACS2</td><td>2.2.9.1</td><td>Pinned by SCENIC+.</td></tr>
+                <tr><td>SCENIC+</td><td>commit <span class="swap">840dab8</span></td><td>What I used, from the main branch; pycisTopic and pycistarget come from GitHub with it.</td></tr>
+                <tr><td>MACS2</td><td>2.2.9.1</td><td>Pinned by SCENIC+; the same version in the R environment.</td></tr>
+                <tr><td>create_cisTarget_databases</td><td>commit <span class="swap">304d5dc</span></td><td>What I used.</td></tr>
+                <tr><td>Mallet</td><td><span class="swap">202108</span></td><td>What I used.</td></tr>
                 <tr><td>Python, for CellBender</td><td><span class="swap">3.10</span></td><td>What I used.</td></tr>
                 <tr><td>PyTorch</td><td><span class="swap">CUDA 12.1 build</span></td><td>What I used, to match my GPU server.</td></tr>
                 <tr><td>CellBender</td><td><span class="swap">0.3.2</span></td><td>What I used; 0.4.0 was the newest release.</td></tr>
+                <tr><td>Ensembl BioMart</td><td><span class="swap">jul2023</span> archive, release <span class="swap">110</span></td><td>Matches my genome files.</td></tr>
+                <tr><td>Motif collection</td><td><span class="swap">v10nr_clust_public</span></td><td>What I used; the Aerts lab also offers v11_public.</td></tr>
+                <tr><td>JASPAR</td><td><span class="swap">2024</span> CORE vertebrates</td><td>What I used; 2026 was the newest release.</td></tr>
                 <tr><td>souporcell</td><td><span class="swap">release image, v2.1</span></td><td>The version label on my image.</td></tr>
                 <tr><td>Singularity</td><td><span class="swap">SingularityCE 3.11.0</span></td><td>On my server; souporcell needs Singularity 3.0 or newer, or Apptainer 1.0 or newer.</td></tr>
               </tbody>
@@ -541,15 +778,17 @@ singularity exec souporcell_release.sif souporcell_pipeline.py -h</code></pre>
         </section>
 
         <section aria-labelledby="checkpoint">
-          <h2 id="checkpoint"><span class="secnum">1.11</span>Checkpoint</h2>
+          <h2 id="checkpoint"><span class="secnum">1.12</span>Checkpoint</h2>
           <p>Before moving on, make sure each of these is true:</p>
           <ul>
             <li><code>which cellranger-arc</code> prints a path, and <code>cellranger-arc testrun</code> finished without errors.</li>
             <li><code>$REF_DIR/<span class="swap">GRCg7b</span></code> exists, and <code>build_reference.log</code> ends without an error message.</li>
-            <li>In the <code>multiome-r</code> environment, Seurat and Signac load and print their versions.</li>
-            <li>In the <code>scenicplus</code> environment, SCENIC+, pycisTopic and MACS2 print their versions.</li>
-            <li>In the <code>cellbender</code> environment, <code>cellbender --version</code> works and PyTorch reports a GPU.</li>
+            <li>In the <code>multiome-r</code> environment, the main packages print their versions, the sparse SVD check prints <code>sparse SVD OK</code>, and <code>macs2 --version</code> works. If you installed the side-analysis packages, they print their versions too and R finds umap-learn.</li>
+            <li>In the <code>scenicplus</code> environment, SCENIC+, pycisTopic and MACS2 print their versions, and <code>which cbust</code> prints a path.</li>
+            <li><code>create_cisTarget_databases</code> and <code>Mallet-202108</code> are in your tools folder.</li>
+            <li>If you set up CellBender, <code>cellbender --version</code> works in its environment and PyTorch reports a GPU.</li>
             <li><code>souporcell_release.sif</code> is in your tools folder and prints souporcell's help.</li>
+            <li><code>chrom_sizes.tsv</code> and <code>tss.bed</code> are in your reference folder, and <code>motifs/</code> there holds the motif collection and the JASPAR file.</li>
           </ul>
           <p>If an install fails, read the last lines of its output: the cause is almost always stated there, typically a missing system program (such as <code>gcc</code>), too little disk space, or a dropped download that needs restarting.</p>
           <div class="io">
@@ -559,9 +798,11 @@ singularity exec souporcell_release.sif souporcell_pipeline.py -h</code></pre>
                 <li>Cell Ranger ARC on your <code>PATH</code> (used in Chapter 3)</li>
                 <li>A reference at <code>$REF_DIR/<span class="swap">GRCg7b</span></code> (used in Chapters 3 and 4)</li>
                 <li>The souporcell image (used in Chapter 4)</li>
-                <li>The <code>cellbender</code> environment (used in Chapter 5)</li>
+                <li>The <code>cellbender</code> environment, if you set it up (used in the optional Chapter 5)</li>
                 <li>The <code>multiome-r</code> environment (used in Chapters 6 to 9)</li>
-                <li>The <code>scenicplus</code> environment (used in Chapters 9 to 13)</li>
+                <li>The <code>scenicplus</code> environment, with the motif-database tools (used in Chapters 9 to 13)</li>
+                <li>Mallet (used in Chapter 10)</li>
+                <li>Chromosome sizes, gene start sites and motif collections (used in Chapters 10 to 12)</li>
               </ul>
             </div>
             <div>
@@ -574,16 +815,19 @@ singularity exec souporcell_release.sif souporcell_pipeline.py -h</code></pre>
         </section>
 
         <section aria-labelledby="further-reading">
-          <h2 id="further-reading"><span class="secnum">1.12</span>Further reading</h2>
+          <h2 id="further-reading"><span class="secnum">1.13</span>Further reading</h2>
           <ul class="reading">
             <li><a href="https://docs.astral.sh/uv/">uv documentation</a>, including its <a href="https://docs.astral.sh/uv/guides/integration/pytorch/">guide to installing PyTorch</a></li>
             <li><a href="https://github.com/conda-forge/miniforge">Miniforge</a> installers and README</li>
             <li><a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/latest">Cell Ranger ARC documentation</a>, including its <a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/running-pipelines/command-line-arguments">command-line arguments</a> and <a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/inputs/mkref">reference building</a></li>
             <li><a href="https://ftp.ensembl.org/pub/release-110/fasta/gallus_gallus/dna/README">Ensembl's README for FASTA downloads</a>, which explains toplevel, primary assembly and masked files</li>
             <li><a href="https://satijalab.org/seurat/articles/install.html">Installing Seurat</a> and <a href="https://stuartlab.org/signac/articles/install.html">installing Signac</a></li>
+            <li><a href="https://github.com/aertslab/create_cisTarget_databases">create_cisTarget_databases</a>, including how to install Cluster-Buster</li>
+            <li><a href="https://github.com/mimno/Mallet">Mallet</a></li>
             <li><a href="https://bioconda.github.io/">Bioconda</a></li>
             <li><a href="https://scenicplus.readthedocs.io/en/latest/install.html">Installing SCENIC+</a> and <a href="https://pycistopic.readthedocs.io/en/latest/installation.html">installing pycisTopic</a></li>
             <li><a href="https://cellbender.readthedocs.io/en/latest/installation/index.html">Installing CellBender</a></li>
+            <li>The Aerts lab's <a href="https://resources.aertslab.org/cistarget/motif_collections/">motif collections</a> and the <a href="https://jaspar.elixir.no/">JASPAR</a> database</li>
             <li><a href="https://github.com/wheaton5/souporcell">souporcell README</a></li>
           </ul>
         </section>
@@ -601,7 +845,7 @@ singularity exec souporcell_release.sif souporcell_pipeline.py -h</code></pre>
       </article>
 
       <footer class="site-footer">
-        <p>Stacy Kelly Bendezu Sayas · KDRT's lab</p>
+        <p>Stacy Kelly Bendezu Sayas · <a href="https://www.eyeregenerationlab.com/">KDRT's lab</a></p>
       </footer>
     </main>
   </div>

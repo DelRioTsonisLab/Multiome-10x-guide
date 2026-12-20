@@ -27,6 +27,8 @@ CHAPTERS: dict[int, tuple[str, str | None]] = {
 
 APPENDICES = (("A", "Glossary"), ("B", "Troubleshooting"))
 
+OPTIONAL = {5, 8}
+
 SIDEBAR_BODY = re.compile(r'(<p class="book-subtitle">[^\n]*</p>\n)(.*?)(\n    </nav>)', re.S)
 SUBCHAPTER = re.compile(r'<h2 id="([^"]+)"><span class="secnum">([^<]+)</span>(.*?)</h2>', re.S)
 BODY = re.compile(r"<body[^>]*>")
@@ -49,6 +51,11 @@ def badge(number: object, title: str) -> str:
     return f'<span class="num">{number}</span><span>{title}</span>'
 
 
+def status(number: int, planned: bool) -> str:
+    words = (["optional"] if number in OPTIONAL else []) + (["planned"] if planned else [])
+    return " · ".join(words)
+
+
 def sidebar(page: str, prefix: str) -> str:
     lines = ['      <div class="toc" id="toc">']
     for numeral, part_title, numbers in PARTS:
@@ -62,15 +69,17 @@ def sidebar(page: str, prefix: str) -> str:
                 lines.append(
                     f'          <li class="toc-planned" data-chapter="{number}">'
                     f'<span class="planned">{badge(number, title)}'
-                    '<span class="tag">planned</span></span></li>'
+                    f'<span class="tag">{status(number, True)}</span></span></li>'
                 )
                 continue
             current = ' aria-current="page"' if href == page else ""
             target = "" if href == page else f"{prefix}{href}"
+            tag = status(number, False)
+            tag_html = f'<span class="tag">{tag}</span>' if tag else ""
             lines += [
                 f'          <li class="toc-chapter" data-chapter="{number}">',
                 f'            <div class="toc-row"><a href="{prefix}{href}"{current}>'
-                f"{badge(number, title)}</a></div>",
+                f"{badge(number, title)}{tag_html}</a></div>",
                 f'            <ol class="subchapters" id="toc-ch-{number}">',
             ]
             lines += [
@@ -97,12 +106,15 @@ def strip(page: str, prefix: str) -> str:
     for number, (title, href) in CHAPTERS.items():
         label = f"Chapter {number} · {title}"
         if not href:
+            note = status(number, True).replace(" · ", ", ")
             lines.append(
                 f'              <li data-chapter="{number}" class="is-planned">'
-                f'<span class="segment" title="{label} (planned)">'
-                f'<span class="visually-hidden">{label} (planned)</span></span></li>'
+                f'<span class="segment" title="{label} ({note})">'
+                f'<span class="visually-hidden">{label} ({note})</span></span></li>'
             )
             continue
+        if number in OPTIONAL:
+            label += " (optional)"
         current = ' aria-current="page"' if href == page else ""
         lines.append(
             f'              <li data-chapter="{number}"><a class="segment" href="{prefix}{href}"'
@@ -115,7 +127,7 @@ def strip(page: str, prefix: str) -> str:
 def pager(number: int, prefix: str) -> str:
     def card(kind: str, other: int) -> str:
         title, href = CHAPTERS[other]
-        name = f"Chapter {other} · {title}"
+        name = f"Chapter {other} · {title}" + (" (optional)" if other in OPTIONAL else "")
         if href:
             label = "Previous" if kind == "prev" else "Next"
             return (
@@ -151,7 +163,8 @@ def sync(number: int, href: str) -> None:
     page = page[: match.start(2)] + sidebar(href, prefix) + page[match.end(2):]
 
     page = BODY.sub(f'<body data-chapter="{number}">', page, count=1)
-    eyebrow = f'<p class="eyebrow">Chapter {number} · Part {numeral} · {part_title}</p>'
+    optional = " · Optional" if number in OPTIONAL else ""
+    eyebrow = f'<p class="eyebrow">Chapter {number} · Part {numeral} · {part_title}{optional}</p>'
     page, found = EYEBROW.subn(lambda m: m.group(1) + eyebrow, page, count=1)
     if not found:
         raise SystemExit(f"{href}: chapter header eyebrow not found")

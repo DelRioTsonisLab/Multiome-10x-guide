@@ -185,7 +185,7 @@ def roadmap() -> str:
         f'<rect x="{x}" y="22" width="22" height="14" rx="3" fill="none" '
         f'stroke="{INK_2}" stroke-width="1.2" stroke-dasharray="4 3"/>'
     )
-    body.append(text(x + 28, 33.5, "Optional side trip", size=12.5))
+    body.append(text(x + 28, 33.5, "Optional chapter", size=12.5))
 
     body.append(
         f'<rect x="{spine_x}" y="{y_fastq}" width="{spine_w}" height="{box_h}" '
@@ -213,7 +213,7 @@ def roadmap() -> str:
         4,
     )
     body += chapter_box(spine_x, y_ch5, spine_w, box_h, "Ch 5 · Removing ambient RNA",
-                        "Python · CellBender, on a GPU", 5)
+                        "Python · optional; CellBender on a GPU", 5, dashed=True)
 
     spine = [
         (y_ch6, "Ch 6 · Joint quality control", "R · Seurat + Signac", 6),
@@ -280,7 +280,8 @@ def roadmap() -> str:
         "How the chapters connect",
         "Flow from FASTQ files through Cell Ranger ARC in Bash (chapter 3). Chapters 4 "
         "and 5 both start from its output: splitting pooled samples with souporcell "
-        "(3 pooled embryos, so k = 3) and removing ambient RNA with CellBender. Then "
+        "(3 pooled embryos, so k = 3) and, optionally, removing ambient RNA with "
+        "CellBender. Then "
         "quality control and clustering in R (chapters 6 and 7), with an optional R "
         "side trip (chapter 8), a hand-off to Python (chapter 9), and pycisTopic, "
         "motif enrichment, SCENIC+ and interpretation in Python (chapters 10 to 13). "
