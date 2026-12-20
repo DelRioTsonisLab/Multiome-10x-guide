@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cell Ranger ARC · From FASTQ to SCENIC+</title>
+  <meta name="description" content="Run Cell Ranger ARC on 10x Multiome FASTQ files, learn what each output file is for, and read the web summary.">
+  <link rel="stylesheet" href="../assets/css/book.css">
+  <script src="../assets/js/book.js" defer></script>
+</head>
+<body data-chapter="3">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="book">
+    <nav class="sidebar" aria-label="Book contents">
+      <a class="book-title" href="../index.html">From FASTQ to SCENIC+</a>
+      <p class="book-subtitle">A beginner's guide to 10x Multiome analysis</p>
+      <div class="toc" id="toc">
+        <p class="toc-part"><span>Part I</span> Getting ready</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="0">
+            <div class="toc-row"><a href="../index.html"><span class="num">0</span><span>Introduction</span></a></div>
+            <ol class="subchapters" id="toc-ch-0">
+              <li><a href="../index.html#about-the-author">0.1 About the author</a></li>
+              <li><a href="../index.html#purpose">0.2 Why this guide exists</a></li>
+              <li><a href="../index.html#before-you-start">0.3 Before you start</a></li>
+              <li><a href="../index.html#how-chapters-connect">0.4 How the chapters connect</a></li>
+              <li><a href="../index.html#where-you-are-headed">0.5 Where you are headed</a></li>
+              <li><a href="../index.html#how-to-read">0.6 How to read this book</a></li>
+              <li><a href="../index.html#further-reading">0.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="1">
+            <div class="toc-row"><a href="../chapters/01-prerequisites-and-installation.html"><span class="num">1</span><span>Prerequisites and installation</span></a></div>
+            <ol class="subchapters" id="toc-ch-1">
+              <li><a href="../chapters/01-prerequisites-and-installation.html#what-you-need">1.1 What you need</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#project-folder">1.2 Set up a project folder</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#package-managers">1.3 Install uv and conda</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellranger-arc">1.4 Install Cell Ranger ARC</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#reference">1.5 Build a reference genome</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#r-environment">1.6 Create the R environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#python-environment">1.7 Create the SCENIC+ environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellbender">1.8 Create the CellBender environment (optional)</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#souporcell">1.9 Get the souporcell container</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#network-files">1.10 Download the files for the network chapters</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#versions">1.11 Versions used in this guide</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#checkpoint">1.12 Checkpoint</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#further-reading">1.13 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="2">
+            <div class="toc-row"><a href="../chapters/02-the-assay-and-your-data.html"><span class="num">2</span><span>The assay and your data</span></a></div>
+            <ol class="subchapters" id="toc-ch-2">
+              <li><a href="../chapters/02-the-assay-and-your-data.html#what-it-measures">2.1 What the assay measures</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#fastq-in-place">2.2 Put your FASTQ files in place</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-names">2.3 Read the file names</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-contents">2.4 What each file holds</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#libraries-csv">2.5 Write the libraries CSV</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#checkpoint">2.6 Checkpoint</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#further-reading">2.7 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part II</span> From reads to clean cells</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="3">
+            <div class="toc-row"><a href="../chapters/03-cellranger-arc.html" aria-current="page"><span class="num">3</span><span>Cell Ranger ARC</span></a></div>
+            <ol class="subchapters" id="toc-ch-3">
+              <li><a href="#what-it-does">3.1 What Cell Ranger ARC does</a></li>
+              <li><a href="#run">3.2 Run Cell Ranger ARC</a></li>
+              <li><a href="#outputs">3.3 What comes out</a></li>
+              <li><a href="#web-summary">3.4 Read the web summary</a></li>
+              <li><a href="#checkpoint">3.5 Checkpoint</a></li>
+              <li><a href="#further-reading">3.6 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-planned" data-chapter="4"><span class="planned"><span class="num">4</span><span>Splitting pooled samples</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="5"><span class="planned"><span class="num">5</span><span>Removing ambient RNA</span><span class="tag">optional · planned</span></span></li>
+        </ol>
+        <p class="toc-part"><span>Part III</span> Cells and cell types</p>
+        <ol>
+          <li class="toc-planned" data-chapter="6"><span class="planned"><span class="num">6</span><span>Joint quality control</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="7"><span class="planned"><span class="num">7</span><span>Clustering and annotation</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="8"><span class="planned"><span class="num">8</span><span>Side analyses in R</span><span class="tag">optional · planned</span></span></li>
+          <li class="toc-planned" data-chapter="9"><span class="planned"><span class="num">9</span><span>Handing off to Python</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part"><span>Part IV</span> Gene regulatory networks</p>
+        <ol>
+          <li class="toc-planned" data-chapter="10"><span class="planned"><span class="num">10</span><span>Chromatin topics</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="11"><span class="planned"><span class="num">11</span><span>Motif enrichment</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="12"><span class="planned"><span class="num">12</span><span>SCENIC+</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="13"><span class="planned"><span class="num">13</span><span>Interpreting the results</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part">Appendices</p>
+        <ol>
+          <li class="toc-planned"><span class="planned"><span class="num">A</span><span>Glossary</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned"><span class="planned"><span class="num">B</span><span>Troubleshooting</span><span class="tag">planned</span></span></li>
+        </ol>
+      </div>
+    </nav>
+
+    <main id="main" class="content">
+      <article class="chapter">
+        <header class="chapter-header">
+          <p class="eyebrow">Chapter 3 · Part II · From reads to clean cells</p>
+          <h1><span class="chapter-number" aria-hidden="true">3</span>Cell Ranger ARC</h1>
+          <p class="lede">This is where your FASTQ files become data you can analyse. In this chapter you will run Cell Ranger ARC on each sample, see what it produces and which later chapter uses each file, and learn to read its quality report.</p>
+          <nav class="chapter-strip" aria-label="Where this chapter sits in the book">
+            <ol>
+              <li data-chapter="0"><a class="segment" href="../index.html" title="Chapter 0 · Introduction"><span class="visually-hidden">Chapter 0 · Introduction</span></a></li>
+              <li data-chapter="1"><a class="segment" href="../chapters/01-prerequisites-and-installation.html" title="Chapter 1 · Prerequisites and installation"><span class="visually-hidden">Chapter 1 · Prerequisites and installation</span></a></li>
+              <li data-chapter="2"><a class="segment" href="../chapters/02-the-assay-and-your-data.html" title="Chapter 2 · The assay and your data"><span class="visually-hidden">Chapter 2 · The assay and your data</span></a></li>
+              <li data-chapter="3"><a class="segment" href="../chapters/03-cellranger-arc.html" aria-current="page" title="Chapter 3 · Cell Ranger ARC"><span class="visually-hidden">Chapter 3 · Cell Ranger ARC</span></a></li>
+              <li data-chapter="4" class="is-planned"><span class="segment" title="Chapter 4 · Splitting pooled samples (planned)"><span class="visually-hidden">Chapter 4 · Splitting pooled samples (planned)</span></span></li>
+              <li data-chapter="5" class="is-planned"><span class="segment" title="Chapter 5 · Removing ambient RNA (optional, planned)"><span class="visually-hidden">Chapter 5 · Removing ambient RNA (optional, planned)</span></span></li>
+              <li data-chapter="6" class="is-planned"><span class="segment" title="Chapter 6 · Joint quality control (planned)"><span class="visually-hidden">Chapter 6 · Joint quality control (planned)</span></span></li>
+              <li data-chapter="7" class="is-planned"><span class="segment" title="Chapter 7 · Clustering and annotation (planned)"><span class="visually-hidden">Chapter 7 · Clustering and annotation (planned)</span></span></li>
+              <li data-chapter="8" class="is-planned"><span class="segment" title="Chapter 8 · Side analyses in R (optional, planned)"><span class="visually-hidden">Chapter 8 · Side analyses in R (optional, planned)</span></span></li>
+              <li data-chapter="9" class="is-planned"><span class="segment" title="Chapter 9 · Handing off to Python (planned)"><span class="visually-hidden">Chapter 9 · Handing off to Python (planned)</span></span></li>
+              <li data-chapter="10" class="is-planned"><span class="segment" title="Chapter 10 · Chromatin topics (planned)"><span class="visually-hidden">Chapter 10 · Chromatin topics (planned)</span></span></li>
+              <li data-chapter="11" class="is-planned"><span class="segment" title="Chapter 11 · Motif enrichment (planned)"><span class="visually-hidden">Chapter 11 · Motif enrichment (planned)</span></span></li>
+              <li data-chapter="12" class="is-planned"><span class="segment" title="Chapter 12 · SCENIC+ (planned)"><span class="visually-hidden">Chapter 12 · SCENIC+ (planned)</span></span></li>
+              <li data-chapter="13" class="is-planned"><span class="segment" title="Chapter 13 · Interpreting the results (planned)"><span class="visually-hidden">Chapter 13 · Interpreting the results (planned)</span></span></li>
+            </ol>
+          </nav>
+        </header>
+
+        <div class="io">
+          <div>
+            <p class="io-title">You will need</p>
+            <ul>
+              <li>A libraries CSV and FASTQ files for each sample (Chapter 2)</li>
+              <li>Cell Ranger ARC and its reference (Chapter 1)</li>
+            </ul>
+          </div>
+          <div>
+            <p class="io-title">You will have</p>
+            <ul>
+              <li>An <code>outs/</code> folder for each sample, with counts per cell, ATAC fragments, a BAM file of RNA reads and a quality report</li>
+            </ul>
+          </div>
+        </div>
+
+        <section aria-labelledby="what-it-does">
+          <h2 id="what-it-does"><span class="secnum">3.1</span>What Cell Ranger ARC does</h2>
+          <p>Cell Ranger ARC turns the reads in your FASTQ files into counts per cell. For each sample it:</p>
+          <ol>
+            <li>reads the cell barcode on every read and corrects small sequencing errors in it, so that reads from the same nucleus end up together;</li>
+            <li>aligns the Gene Expression reads to the genome and counts, for every barcode, how many RNA molecules (UMIs) came from each gene. By default it also counts reads that fall in introns, which matters for nuclei, because much of their RNA is not yet spliced;</li>
+            <li>aligns the ATAC reads, turns each read pair into a <strong>fragment</strong> (a piece of DNA that Tn5 cut out), finds <strong>peaks</strong> (regions where fragments pile up because the DNA there is open), and counts fragments per peak for every barcode;</li>
+            <li>decides which barcodes hold a nucleus rather than an empty droplet;</li>
+            <li>looks for links between genes and nearby peaks, and makes a first clustering of the cells, both for its quality report.</li>
+          </ol>
+          <p>Figure 3.1 shows what goes in and what comes out. Most of the later chapters start from one of these files, so this is the chapter the rest of the book builds on.</p>
+          <figure class="fig" id="fig-3-1">
+            <img src="../assets/img/fig-3-1-outputs.svg" width="720" height="352" alt="Diagram. Three inputs, FASTQ files and the libraries CSV from Chapter 2 and the reference from Chapter 1, feed cellranger-arc count in Chapter 3. Its outs folder holds, among other files: web_summary.html, read in Chapter 3; summary.csv and raw_feature_bc_matrix.h5, used in Chapter 5; filtered_feature_bc_matrix.h5, used in Chapters 6 and 9; the filtered_feature_bc_matrix folder and gex_possorted_bam.bam, used in Chapter 4; and atac_fragments.tsv.gz, used in Chapters 6 and 10.">
+            <figcaption><span class="fig-num">Figure 3.1</span>What goes into Cell Ranger ARC and where its main outputs go next. Each badge is a chapter that uses that file, in its chapter colour.</figcaption>
+          </figure>
+        </section>
+
+        <section aria-labelledby="run">
+          <h2 id="run"><span class="secnum">3.2</span>Run Cell Ranger ARC</h2>
+          <p>First, name the sample and the folder its results will go in:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>PROJECT_DIR=$HOME/multiome
+SAMPLE=sample1
+RESULTS_DIR=$PROJECT_DIR/results/cellranger-arc
+mkdir -p "$RESULTS_DIR"</code></pre>
+          </figure>
+          <p>A run takes hours, so, like the reference build in Chapter 1, it is a script you start and leave running. Save the script below as <code>run_cellranger_arc.sh</code> in <code>$RESULTS_DIR</code>, either by downloading it or with <code>nano "$RESULTS_DIR/run_cellranger_arc.sh"</code>. It takes the sample name as its argument and finds that sample's libraries CSV from Chapter 2 by itself. Edit the red values first: the paths follow the layout from Chapter 1, and <code>CORES</code> and <code>MEM_GB</code> are what I gave each of my samples.</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>file: run_cellranger_arc.sh</span><a class="code-download" href="../pipeline/03-cellranger-arc/run_cellranger_arc.sh" download>Download</a></figcaption>
+            <pre><code>#!/usr/bin/env bash
+set -euo pipefail
+
+SAMPLE=${1:?usage: run_cellranger_arc.sh SAMPLE}
+CELLRANGER_ARC=$HOME/multiome/tools/cellranger-arc-<span class="swap">2.1.0</span>/cellranger-arc
+REFERENCE=$HOME/multiome/reference/<span class="swap">GRCg7b</span>
+LIBRARIES=$HOME/multiome/libraries/$SAMPLE.csv
+RESULTS_DIR=$HOME/multiome/results/cellranger-arc
+CORES=<span class="swap">60</span>
+MEM_GB=<span class="swap">128</span>
+
+ulimit -n 65535
+mkdir -p "$RESULTS_DIR"
+cd "$RESULTS_DIR"
+"$CELLRANGER_ARC" count \
+  --id="$SAMPLE" \
+  --reference="$REFERENCE" \
+  --libraries="$LIBRARIES" \
+  --localcores="$CORES" \
+  --localmem="$MEM_GB" \
+  --create-bam=true</code></pre>
+          </figure>
+          <p>What each option does:</p>
+          <ul>
+            <li><code>--id</code> names the run; its results go in a folder with that name, here <code>sample1/</code>.</li>
+            <li><code>--reference</code> is the reference folder you built in Chapter 1, and <code>--libraries</code> the libraries CSV from Chapter 2.</li>
+            <li><code>--localcores</code> and <code>--localmem</code> cap how many CPU cores and how many gigabytes of memory the run may use. Keep them below what <code>nproc</code> and <code>free -g</code> showed in Chapter 1.</li>
+            <li><code>--create-bam=true</code> keeps a BAM file of the aligned RNA reads, which souporcell reads in Chapter 4.</li>
+          </ul>
+          <p>As in Chapter 1, the <code>ulimit</code> line lets the program keep many files open at once. Now start the run and follow its log:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>cd "$RESULTS_DIR"
+nohup bash run_cellranger_arc.sh "$SAMPLE" &gt; "$SAMPLE.log" 2&gt;&amp;1 &amp;
+tail -f "$SAMPLE.log"</code></pre>
+          </figure>
+          <p><kbd>Ctrl</kbd>+<kbd>C</kbd> stops <code>tail</code>, not the run. When the run finishes, its results are in <code>$RESULTS_DIR/sample1/outs/</code>.</p>
+          <aside class="callout callout-verify" aria-label="Verify">
+            <p class="callout-title">Verify</p>
+            <p>The option that controls the BAM file has changed between Cell Ranger releases. With Cell Ranger ARC <span class="swap">2.1.0</span>, <code>--create-bam=true</code> is what I used. With another version, check its <a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/running-pipelines/command-line-arguments">command-line arguments</a> before you start.</p>
+          </aside>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you have several samples</summary>
+            <p>Give each sample its own libraries CSV (Chapter 2), then run them one after another, each with all the cores and memory you set. This is how I processed mine:</p>
+            <figure class="code" data-lang="bash">
+              <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+              <pre><code>cd "$RESULTS_DIR"
+nohup bash -c 'for s in sample1 sample2 sample3; do bash run_cellranger_arc.sh "$s" &gt; "$s.log" 2&gt;&amp;1; done' &gt; /dev/null 2&gt;&amp;1 &amp;</code></pre>
+            </figure>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If none of your libraries pools several individuals</summary>
+            <p>Only souporcell (Chapter 4) needs the BAM file, and you will not run it. Use <code>--create-bam=false</code> to save disk space: in 10x Genomics' public 10k PBMC example dataset, this BAM file alone is about 46 GB.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If the run stops partway</summary>
+            <p>Look at the end of the log for the reason; according to 10x's <a href="https://www.10xgenomics.com/support/software/cell-ranger/latest/resources/cr-troubleshooting">troubleshooting page</a>, it is usually running out of memory or disk space. Fix that and start the same command again: the run continues from the step that failed instead of starting over. If it then says the run is locked by another instance and you are sure nothing else is using that folder, delete the <code>_lock</code> file inside <code>$RESULTS_DIR/sample1/</code> and start it again.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If the <code>ulimit</code> line fails with "Operation not permitted"</summary>
+            <p>Your server caps the open-file limit lower. Run <code>ulimit -Hn</code> to see the highest value it allows and put that number in place of <code>65535</code> in the script.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="outputs">
+          <h2 id="outputs"><span class="secnum">3.3</span>What comes out</h2>
+          <p>Inside <code>outs/</code> you will find these files, among others. Here is what each one holds and which chapter needs it:</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th scope="col">File</th><th scope="col">Holds</th><th scope="col">Used in</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>web_summary.html</code></td><td>The quality report, to open in a browser</td><td>This chapter (<a href="#web-summary">3.4</a>)</td></tr>
+                <tr><td><code>summary.csv</code></td><td>The report's numbers as a table, including the estimated number of cells</td><td>Chapter 5</td></tr>
+                <tr><td><code>raw_feature_bc_matrix.h5</code></td><td>Gene and peak counts for every barcode, empty droplets included</td><td>Chapter 5</td></tr>
+                <tr><td><code>filtered_feature_bc_matrix.h5</code></td><td>The same counts, for the barcodes called as cells</td><td>Chapter 6 (when you skip Chapter 5) and Chapter 9</td></tr>
+                <tr><td><code>filtered_feature_bc_matrix/</code></td><td>The same, as plain files; its <code>barcodes.tsv.gz</code> lists the cells</td><td>Chapter 4</td></tr>
+                <tr><td><code>gex_possorted_bam.bam</code></td><td>Every aligned RNA read, sorted by position</td><td>Chapter 4</td></tr>
+                <tr><td><code>atac_fragments.tsv.gz</code> and <code>.tbi</code></td><td>Every ATAC fragment and the barcode it came from, with its index</td><td>Chapters 6 and 10</td></tr>
+                <tr><td><code>per_barcode_metrics.csv</code></td><td>Statistics for every barcode, cell or not</td><td>Combining samples (below)</td></tr>
+                <tr><td><code>gex_molecule_info.h5</code></td><td>Information on every RNA molecule counted</td><td>Combining samples (below)</td></tr>
+                <tr><td><code>atac_peaks.bed</code></td><td>The peaks Cell Ranger ARC found</td><td>For reference</td></tr>
+                <tr><td><code>cloupe.cloupe</code></td><td>A file for 10x's Loupe Browser</td><td>Not used in this guide</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Leave all of them where they are: later chapters read them from this folder.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you want one combined dataset for all samples</summary>
+            <p>Cell Ranger ARC's <code>aggr</code> command combines the runs of several samples into one dataset, with one report, which is handy for a first look across samples. It reads a CSV with one row per sample, pointing at three files from each run. I ran it with <code>--normalize=none</code>, which keeps every read; the default, <code>depth</code>, throws away reads from deeper samples until all match, and the <a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/2.1/analysis/running-pipelines/aggregating-multiple-gem-wells-aggr">documentation</a> suggests <code>none</code> when you plan to deal with differences in depth later in the analysis. Souporcell and CellBender (Chapters 4 and 5) still run on each sample's own results.</p>
+            <figure class="code" data-lang="bash">
+              <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+              <pre><code>cd "$RESULTS_DIR"
+cat &gt; aggr.csv &lt;&lt;EOF
+library_id,atac_fragments,per_barcode_metrics,gex_molecule_info
+sample1,$RESULTS_DIR/sample1/outs/atac_fragments.tsv.gz,$RESULTS_DIR/sample1/outs/per_barcode_metrics.csv,$RESULTS_DIR/sample1/outs/gex_molecule_info.h5
+sample2,$RESULTS_DIR/sample2/outs/atac_fragments.tsv.gz,$RESULTS_DIR/sample2/outs/per_barcode_metrics.csv,$RESULTS_DIR/sample2/outs/gex_molecule_info.h5
+EOF
+nohup "$HOME/multiome/tools/cellranger-arc-<span class="swap">2.1.0</span>/cellranger-arc" aggr \
+  --id=all_samples \
+  --csv=aggr.csv \
+  --normalize=none \
+  --reference="$HOME/multiome/reference/<span class="swap">GRCg7b</span>" \
+  --localcores=<span class="swap">60</span> \
+  --localmem=<span class="swap">128</span> &gt; all_samples.log 2&gt;&amp;1 &amp;</code></pre>
+            </figure>
+          </details>
+        </section>
+
+        <section aria-labelledby="web-summary">
+          <h2 id="web-summary"><span class="secnum">3.4</span>Read the web summary</h2>
+          <p><code>web_summary.html</code> is the first thing to look at after every run. It is a single file: copy it to your own computer, replacing <code>you@your-server</code> with how you log in, and open it in a web browser.</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal on your own computer</span></figcaption>
+            <pre><code>scp you@your-server:~/multiome/results/cellranger-arc/sample1/outs/web_summary.html .</code></pre>
+          </figure>
+          <p>The report has three tabs: Joint, ATAC and Gene Expression. At the top of each, green numbers are in the range 10x Genomics expects, and yellow or red ones are warnings or errors. These are the numbers I check first, with the values 10x's <a href="https://assets.ctfassets.net/an68im79xiti/6uFMwMQwMySzluyIeBZhMl/e5acb853870c59d3f3fc826428cb6d3c/CG000368_TechnicalNote_InterpretingARCWebSummaryFilesforMultiomeATAC_GEX_RevA.pdf">technical note on the ARC web summary</a> gives:</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th scope="col">Tab</th><th scope="col">Metric</th><th scope="col">10x expects</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>ATAC and Gene Expression</td><td>Estimated number of cells</td><td>500 to 10,000, within 20% of the number of nuclei you aimed for</td></tr>
+                <tr><td>ATAC</td><td>TSS enrichment score</td><td>Above 5</td></tr>
+                <tr><td>ATAC</td><td>Fraction of high quality fragments in cells</td><td>Above 40%</td></tr>
+                <tr><td>ATAC</td><td>Fraction of transposition events in peaks in cells</td><td>Above 25%</td></tr>
+                <tr><td>ATAC</td><td>Median high quality fragments per cell</td><td>Above 100</td></tr>
+                <tr><td>Gene Expression</td><td>Fraction of transcriptomic reads in cells</td><td>Above 60%</td></tr>
+                <tr><td>Gene Expression</td><td>Reads mapped confidently to transcriptome</td><td>Above 50%</td></tr>
+                <tr><td>Gene Expression</td><td>Median UMI counts per cell</td><td>Above 100</td></tr>
+                <tr><td>Joint</td><td>Feature linkages detected</td><td>Above 100</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Two of these deserve a word. The <strong>TSS enrichment score</strong> measures how much more ATAC signal sits right at genes' start sites than in the DNA around them: start sites of active genes are open, so a good sample has a clear peak there. The <strong>fractions "in cells"</strong> tell you how much of the data landed in real nuclei rather than in empty droplets; a low value usually means a lot of free-floating RNA or DNA in the sample, which is exactly what Chapter 5 cleans up on the RNA side.</p>
+          <p>The Joint tab's <strong>cross-sensitivity plot</strong> shows how the cells were picked out. Each dot is a barcode, placed by its ATAC transposition events in peaks (across) and its RNA UMIs (up); the cells are coloured, the rest are mostly empty droplets. In a healthy sample the cells sit together at the upper right, well away from everything else (Figure 3.2). When they merge into the background, the technical note points to problems with the droplets or with sample preparation, and the quality control in Chapter 6 matters all the more.</p>
+          <figure class="fig" id="fig-3-2">
+            <img src="../assets/img/fig-3-2-cross-sensitivity.svg" width="720" height="356" alt="Two log-log scatter plots of simulated barcodes, with ATAC transposition events in peaks across and RNA UMIs up, both from 1 to 100k. Left, clear separation: cells form a tight group at the upper right, far from the grey cloud of non-cell barcodes at the lower left. Right, poor separation: cells sit lower and spread into the non-cell cloud.">
+            <figcaption><span class="fig-num">Figure 3.2</span>Mock versions of the cross-sensitivity plot. Look for the cells forming their own group at the upper right, as on the left; cells that run into the grey cloud, as on the right, are a warning sign.</figcaption>
+          </figure>
+          <aside class="callout callout-note" aria-label="Note">
+            <p class="callout-title">Note</p>
+            <p>10x's technical note lists unsupported organisms among the possible reasons for a low TSS enrichment score, next to sample problems and a poorly annotated genome. With a species other than human or mouse, as with my chicken data, read a borderline value in that light rather than as a failure on its own.</p>
+          </aside>
+
+          <h3>Note the number of cells</h3>
+          <p>Chapter 5 needs each sample's estimated number of cells. <code>summary.csv</code> has the report's numbers as one header line and one line of values; this command pairs them up and prints the one you need:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>cd "$RESULTS_DIR/$SAMPLE/outs"
+paste -d '=' &lt;(head -1 summary.csv | tr ',' '\n') &lt;(sed -n 2p summary.csv | tr ',' '\n') | grep -i "estimated number of cells"</code></pre>
+          </figure>
+          <p>This is where I took the expected number of cells for CellBender from. Write it down for each sample.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If a metric shows up in yellow or red</summary>
+            <p>Read the message next to it, then look the metric up in the technical note, which lists the usual causes for each. A warning does not always make the data unusable: many problems, such as background RNA or low-quality nuclei, are what Chapters 5 and 6 deal with. An estimated number of cells far from what you loaded is the one to take most seriously, because it affects every chapter after this one.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="checkpoint">
+          <h2 id="checkpoint"><span class="secnum">3.5</span>Checkpoint</h2>
+          <p>Before moving on, make sure that for every sample:</p>
+          <ul>
+            <li>the log ends without an error, and <code>outs/</code> holds the files in the table in <a href="#outputs">3.3</a>;</li>
+            <li>the web summary's key metrics are mostly green, and the cross-sensitivity plot shows the cells as their own group;</li>
+            <li>you have written down the estimated number of cells.</li>
+          </ul>
+          <div class="io">
+            <div>
+              <p class="io-title">You now have</p>
+              <ul>
+                <li>The BAM file and cell barcodes (used in Chapter 4)</li>
+                <li>The raw matrix and estimated number of cells (used in Chapter 5)</li>
+                <li>The filtered matrix and ATAC fragments (used in Chapters 6, 9 and 10)</li>
+              </ul>
+            </div>
+            <div>
+              <p class="io-title">Next</p>
+              <ul>
+                <li>If a library pools several individuals, Chapter 4 sorts its cells back to them. If not, go on to the optional Chapter 5, or straight to Chapter 6.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="further-reading">
+          <h2 id="further-reading"><span class="secnum">3.6</span>Further reading</h2>
+          <ul class="reading">
+            <li>10x Genomics: <a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/running-pipelines/single-library-analysis">analyzing GEX and ATAC libraries with Cell Ranger ARC</a> and its <a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/running-pipelines/command-line-arguments">command-line arguments</a></li>
+            <li>10x Genomics: <a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/metrics">the metrics in <code>summary.csv</code></a></li>
+            <li>10x Genomics technical note CG000368: <a href="https://assets.ctfassets.net/an68im79xiti/6uFMwMQwMySzluyIeBZhMl/e5acb853870c59d3f3fc826428cb6d3c/CG000368_TechnicalNote_InterpretingARCWebSummaryFilesforMultiomeATAC_GEX_RevA.pdf">interpreting Cell Ranger ARC web summary files</a></li>
+            <li>10x Genomics: <a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/2.1/analysis/running-pipelines/aggregating-multiple-gem-wells-aggr">combining samples with <code>aggr</code></a> and <a href="https://www.10xgenomics.com/support/software/cell-ranger/latest/resources/cr-troubleshooting">troubleshooting Cell Ranger runs</a></li>
+          </ul>
+        </section>
+
+        <nav class="pager" aria-label="Chapters">
+          <a class="prev" href="../chapters/02-the-assay-and-your-data.html" data-chapter="2">
+            <span class="label">Previous</span>
+            <span class="title">Chapter 2 · The assay and your data</span>
+          </a>
+          <span class="next planned" data-chapter="4">
+            <span class="label">Next · planned</span>
+            <span class="title">Chapter 4 · Splitting pooled samples</span>
+          </span>
+        </nav>
+      </article>
+
+      <footer class="site-footer">
+        <p>Stacy Kelly Bendezu Sayas · <a href="https://www.eyeregenerationlab.com/">KDRT's lab</a></p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

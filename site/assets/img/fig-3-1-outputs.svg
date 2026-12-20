@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 352" width="720" height="352" role="img">
+<title>What goes into Cell Ranger ARC and where its outputs go</title>
+<desc>Three inputs, FASTQ files and the libraries CSV from chapter 2 and the reference from chapter 1, feed cellranger-arc count in chapter 3. Its outs folder holds, among other files: web_summary.html, read in chapter 3; summary.csv and raw_feature_bc_matrix.h5, used in chapter 5; filtered_feature_bc_matrix.h5, used in chapters 6 and 9; the filtered_feature_bc_matrix folder and gex_possorted_bam.bam, used in chapter 4; and atac_fragments.tsv.gz, used in chapters 6 and 10.</desc>
+<style>text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }</style>
+<rect width="720" height="352" fill="#ffffff"/>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"/></marker>
+</defs>
+<rect x="16" y="96" width="180" height="44" rx="8" fill="#eef5fe" stroke="#cbe0fc"/>
+<rect x="23" y="105" width="4" height="26" rx="2" fill="#4c8edf"/>
+<text x="36.0" y="115.0" font-size="13" fill="#191919" font-weight="600">FASTQ files</text>
+<text x="36.0" y="131.0" font-size="11.5" fill="#666666">from Chapter 2</text>
+<path d="M196 118 C210 118 206 163 220 163" stroke="#8a8a8a" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+<rect x="16" y="156" width="180" height="44" rx="8" fill="#eef5fe" stroke="#cbe0fc"/>
+<rect x="23" y="165" width="4" height="26" rx="2" fill="#4c8edf"/>
+<text x="36.0" y="175.0" font-size="13" fill="#191919" font-weight="600">Libraries CSV</text>
+<text x="36.0" y="191.0" font-size="11.5" fill="#666666">from Chapter 2</text>
+<path d="M196 178 C210 178 206 163 220 163" stroke="#8a8a8a" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+<rect x="16" y="216" width="180" height="44" rx="8" fill="#f1f4fe" stroke="#d5dcfd"/>
+<rect x="23" y="225" width="4" height="26" rx="2" fill="#7483e0"/>
+<text x="36.0" y="235.0" font-size="13" fill="#191919" font-weight="600">Reference</text>
+<text x="36.0" y="251.0" font-size="11.5" fill="#666666">from Chapter 1</text>
+<path d="M196 238 C210 238 206 163 220 163" stroke="#8a8a8a" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+<rect x="222" y="120" width="134" height="86" rx="10" fill="#ecf6fd" stroke="#c2e4f8"/>
+<rect x="229" y="132" width="4" height="62" rx="2" fill="#0097d2"/>
+<text class="mono" x="242" y="152" font-size="12.5" fill="#191919" font-weight="600">cellranger-arc</text>
+<text class="mono" x="242" y="170" font-size="12.5" fill="#191919" font-weight="600">count</text>
+<text x="242.0" y="188.0" font-size="11.5" fill="#02628a" font-weight="600">Chapter 3</text>
+<path d="M356 163 H364" stroke="#8a8a8a" stroke-width="1.4" marker-end="url(#arrow)"/>
+<rect x="366" y="22" width="338" height="314" rx="12" fill="#fafafa" stroke="#e5e5e5"/>
+<text class="mono" x="382" y="46" font-size="13" font-weight="700" fill="#191919">outs/</text>
+<text x="688.0" y="46.0" font-size="11.5" fill="#666666" text-anchor="end" font-style="italic">used in</text>
+<text class="mono" x="382" y="81" font-size="12.5" fill="#191919">web_summary.html</text>
+<rect x="664" y="67" width="24" height="20" rx="5" fill="#02628a"/><text x="676.0" y="81.5" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="700">3</text>
+<path d="M382 94 H688" stroke="#ececec" stroke-width="1"/>
+<text class="mono" x="382" y="119" font-size="12.5" fill="#191919">summary.csv</text>
+<rect x="664" y="105" width="24" height="20" rx="5" fill="#056868"/><text x="676.0" y="119.5" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="700">5</text>
+<path d="M382 132 H688" stroke="#ececec" stroke-width="1"/>
+<text class="mono" x="382" y="157" font-size="12.5" fill="#191919">raw_feature_bc_matrix.h5</text>
+<rect x="664" y="143" width="24" height="20" rx="5" fill="#056868"/><text x="676.0" y="157.5" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="700">5</text>
+<path d="M382 170 H688" stroke="#ececec" stroke-width="1"/>
+<text class="mono" x="382" y="195" font-size="12.5" fill="#191919">filtered_feature_bc_matrix.h5</text>
+<rect x="664" y="181" width="24" height="20" rx="5" fill="#7b5100"/><text x="676.0" y="195.5" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="700">9</text>
+<rect x="634" y="181" width="24" height="20" rx="5" fill="#076b53"/><text x="646.0" y="195.5" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="700">6</text>
+<path d="M382 208 H688" stroke="#ececec" stroke-width="1"/>
+<text class="mono" x="382" y="233" font-size="12.5" fill="#191919">filtered_feature_bc_matrix/</text>
+<rect x="664" y="219" width="24" height="20" rx="5" fill="#006678"/><text x="676.0" y="233.5" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="700">4</text>
+<path d="M382 246 H688" stroke="#ececec" stroke-width="1"/>
+<text class="mono" x="382" y="271" font-size="12.5" fill="#191919">gex_possorted_bam.bam</text>
+<rect x="664" y="257" width="24" height="20" rx="5" fill="#006678"/><text x="676.0" y="271.5" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="700">4</text>
+<path d="M382 284 H688" stroke="#ececec" stroke-width="1"/>
+<text class="mono" x="382" y="309" font-size="12.5" fill="#191919">atac_fragments.tsv.gz</text>
+<rect x="664" y="295" width="24" height="20" rx="5" fill="#8a4603"/><text x="676.0" y="309.5" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="700">10</text>
+<rect x="634" y="295" width="24" height="20" rx="5" fill="#076b53"/><text x="646.0" y="309.5" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="700">6</text>
+</svg>

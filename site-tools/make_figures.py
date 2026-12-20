@@ -917,6 +917,142 @@ def filename_anatomy() -> str:
     )
 
 
+def chapter_badge(x: float, y: float, number: int) -> str:
+    ink = chapter_colors(number)["ink"]
+    return (
+        f'<rect x="{x}" y="{y}" width="24" height="20" rx="5" fill="{ink}"/>'
+        + text(x + 12, y + 14.5, str(number), size=11.5, anchor="middle", weight=700,
+               fill=SURFACE)
+    )
+
+
+def outputs_map() -> str:
+    width, height = 720, 352
+    body = ["<defs>", arrow_marker("arrow", EDGE), "</defs>"]
+    inputs = (("FASTQ files", 2), ("Libraries CSV", 2), ("Reference", 1))
+    for i, (label, chapter) in enumerate(inputs):
+        colors = chapter_colors(chapter)
+        y = 96 + i * 60
+        body.append(f'<rect x="16" y="{y}" width="180" height="44" rx="8" '
+                    f'fill="{colors["tint"]}" stroke="{colors["soft"]}"/>')
+        body.append(f'<rect x="23" y="{y + 9}" width="4" height="26" rx="2" '
+                    f'fill="{colors["mark"]}"/>')
+        body.append(text(36, y + 19, label, size=13, weight=600))
+        body.append(text(36, y + 35, f"from Chapter {chapter}", size=11.5, fill=INK_2))
+        body.append(f'<path d="M196 {y + 22} C210 {y + 22} 206 163 220 163" '
+                    f'stroke="{EDGE}" stroke-width="1.4" fill="none" '
+                    'marker-end="url(#arrow)"/>')
+
+    c3 = chapter_colors(3)
+    body.append(f'<rect x="222" y="120" width="134" height="86" rx="10" '
+                f'fill="{c3["tint"]}" stroke="{c3["soft"]}"/>')
+    body.append(f'<rect x="229" y="132" width="4" height="62" rx="2" fill="{c3["mark"]}"/>')
+    body.append(f'<text class="mono" x="242" y="152" font-size="12.5" fill="{INK}" '
+                'font-weight="600">cellranger-arc</text>')
+    body.append(f'<text class="mono" x="242" y="170" font-size="12.5" fill="{INK}" '
+                'font-weight="600">count</text>')
+    body.append(text(242, 188, "Chapter 3", size=11.5, fill=c3["ink"], weight=600))
+    body.append(f'<path d="M356 163 H364" stroke="{EDGE}" stroke-width="1.4" '
+                'marker-end="url(#arrow)"/>')
+
+    body.append(f'<rect x="366" y="22" width="338" height="314" rx="12" '
+                f'fill="#fafafa" stroke="#e5e5e5"/>')
+    body.append(f'<text class="mono" x="382" y="46" font-size="13" font-weight="700" '
+                f'fill="{INK}">outs/</text>')
+    body.append(text(688, 46, "used in", size=11.5, anchor="end", fill=INK_2,
+                     italic=True))
+    rows = (
+        ("web_summary.html", [3]),
+        ("summary.csv", [5]),
+        ("raw_feature_bc_matrix.h5", [5]),
+        ("filtered_feature_bc_matrix.h5", [6, 9]),
+        ("filtered_feature_bc_matrix/", [4]),
+        ("gex_possorted_bam.bam", [4]),
+        ("atac_fragments.tsv.gz", [6, 10]),
+    )
+    for i, (name, chapters) in enumerate(rows):
+        y = 64 + i * 38
+        if i:
+            body.append(f'<path d="M382 {y - 8} H688" stroke="#ececec" stroke-width="1"/>')
+        body.append(f'<text class="mono" x="382" y="{y + 17}" font-size="12.5" '
+                    f'fill="{INK}">{escape(name)}</text>')
+        for k, chapter in enumerate(reversed(chapters)):
+            body.append(chapter_badge(664 - k * 30, y + 3, chapter))
+    return svg(
+        width, height,
+        "What goes into Cell Ranger ARC and where its outputs go",
+        "Three inputs, FASTQ files and the libraries CSV from chapter 2 and the "
+        "reference from chapter 1, feed cellranger-arc count in chapter 3. Its outs "
+        "folder holds, among other files: web_summary.html, read in chapter 3; "
+        "summary.csv and raw_feature_bc_matrix.h5, used in chapter 5; "
+        "filtered_feature_bc_matrix.h5, used in chapters 6 and 9; the "
+        "filtered_feature_bc_matrix folder and gex_possorted_bam.bam, used in "
+        "chapter 4; and atac_fragments.tsv.gz, used in chapters 6 and 10.",
+        body,
+    )
+
+
+def cross_sensitivity() -> str:
+    rng = random.Random(SEED + 3)
+    width, height = 720, 356
+    top, bottom = 58, 298
+    panels = ((78, 338, "Clear separation", (3.55, 0.24, 3.3, 0.26), (0.7, 0.45)),
+              (438, 698, "Poor separation", (2.2, 0.5, 1.95, 0.5), (1.0, 0.6)))
+    cell_color, empty_color = chapter_colors(3)["mark"], "#bdbdbd"
+    body = []
+
+    body.append(f'<circle cx="86" cy="26" r="5" fill="{cell_color}"/>')
+    body.append(text(97, 30.5, "Cells", size=12.5))
+    body.append(f'<circle cx="160" cy="26" r="5" fill="{empty_color}"/>')
+    body.append(text(171, 30.5, "Non-cells (mostly empty droplets)", size=12.5))
+
+    for left, right, title, cells, empties in panels:
+        def px(v: float) -> float:
+            return left + v / 5 * (right - left)
+
+        def py(v: float) -> float:
+            return bottom - v / 5 * (bottom - top)
+
+        body.append(f'<rect x="{left}" y="{top}" width="{right - left}" '
+                    f'height="{bottom - top}" fill="{SURFACE}" stroke="{AXIS}"/>')
+        for d in range(6):
+            body.append(f'<path d="M{px(d):.1f} {top} V{bottom}" stroke="#eeeeee"/>')
+            body.append(f'<path d="M{left} {py(d):.1f} H{right}" stroke="#eeeeee"/>')
+            label = ("1", "10", "100", "1k", "10k", "100k")[d]
+            body.append(text(px(d), bottom + 16, label, size=11, anchor="middle",
+                             fill=INK_2))
+            body.append(text(left - 6, py(d) + 4, label, size=11, anchor="end",
+                             fill=INK_2))
+        body.append(text((left + right) / 2, top - 10, title, size=13.5,
+                         anchor="middle", weight=600))
+        body.append(text((left + right) / 2, bottom + 36,
+                         "ATAC transposition events in peaks", size=11.5,
+                         anchor="middle", fill=INK_2))
+        clip = lambda v: min(max(v, 0.02), 4.95)
+        for _ in range(650):
+            x, y = clip(rng.gauss(*empties)), clip(rng.gauss(empties[0] + 0.2, empties[1]))
+            body.append(f'<circle cx="{px(x):.1f}" cy="{py(y):.1f}" r="2.3" '
+                        f'fill="{empty_color}" fill-opacity="0.75"/>')
+        for _ in range(220):
+            x, y = clip(rng.gauss(cells[0], cells[1])), clip(rng.gauss(cells[2], cells[3]))
+            body.append(f'<circle cx="{px(x):.1f}" cy="{py(y):.1f}" r="2.6" '
+                        f'fill="{cell_color}" fill-opacity="0.9"/>')
+    body.append(text(30, (top + bottom) / 2, "RNA UMIs per barcode", size=11.5,
+                     anchor="middle", fill=INK_2,
+                     extra=f'transform="rotate(-90 30 {(top + bottom) / 2})"'))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock cross-sensitivity plots",
+        "Two log-log scatter plots of simulated barcodes, with ATAC transposition "
+        "events in peaks on the x axis and RNA UMIs on the y axis, both from 1 to "
+        "100k. Left, clear separation: cells form a tight group at the upper right, "
+        "far from the grey cloud of non-cell barcodes at the lower left. Right, "
+        "poor separation: cells sit lower and spread into the non-cell cloud.",
+        body,
+    )
+
+
 FIGURES = {
     "fig-0-1-roadmap.svg": roadmap,
     "fig-0-2-experiment.svg": experiment,
@@ -926,6 +1062,8 @@ FIGURES = {
     "fig-1-1-ensembl-folders.svg": ensembl_folders,
     "fig-2-1-assay.svg": assay,
     "fig-2-2-file-name.svg": filename_anatomy,
+    "fig-3-1-outputs.svg": outputs_map,
+    "fig-3-2-cross-sensitivity.svg": cross_sensitivity,
 }
 
 
