@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 350" width="720" height="350" role="img">
+<title>How souporcell groups cells by genotype</title>
+<desc>Two grids of 9 cells by 8 variant sites. Each square shows the alleles seen in that cell's reads at that site: the reference allele, the other allele, both, or no reads. Left, the cells in barcode order, with no visible pattern. Right, the same cells regrouped: cells 2, 4 and 8 share one pattern and form cluster 0; cells 1, 6 and 9 form cluster 1; cells 3 and 7 form cluster 2. Cell 5 shows both alleles wherever clusters 0 and 1 differ, so it is a doublet of those two.</desc>
+<style>text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }</style>
+<rect width="720" height="350" fill="#ffffff"/>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"/></marker>
+</defs>
+<text x="186.5" y="34.0" font-size="13.5" fill="#191919" text-anchor="middle" font-weight="600">Cells as they come</text>
+<text x="530.5" y="34.0" font-size="13.5" fill="#191919" text-anchor="middle" font-weight="600">Cells grouped by genotype</text>
+<text x="106.0" y="62.0" font-size="10.5" fill="#666666" text-anchor="middle">1</text>
+<text x="129.0" y="62.0" font-size="10.5" fill="#666666" text-anchor="middle">2</text>
+<text x="152.0" y="62.0" font-size="10.5" fill="#666666" text-anchor="middle">3</text>
+<text x="175.0" y="62.0" font-size="10.5" fill="#666666" text-anchor="middle">4</text>
+<text x="198.0" y="62.0" font-size="10.5" fill="#666666" text-anchor="middle">5</text>
+<text x="221.0" y="62.0" font-size="10.5" fill="#666666" text-anchor="middle">6</text>
+<text x="244.0" y="62.0" font-size="10.5" fill="#666666" text-anchor="middle">7</text>
+<text x="267.0" y="62.0" font-size="10.5" fill="#666666" text-anchor="middle">8</text>
+<text x="88.0" y="84.5" font-size="12" fill="#191919" text-anchor="end">cell 1</text>
+<rect x="96" y="70" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="119" y="70" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="142.5" y="70.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="165" y="70" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="188" y="70" width="20" height="20" rx="3" fill="#079db6"/>
+<path d="M214 70 H221.0 V90 H214 Q211 90 211 87 V73 Q211 70 214 70 Z" fill="#e4e4e4"/><path d="M221.0 70 H228 Q231 70 231 73 V87 Q231 90 228 90 H221.0 Z" fill="#079db6"/>
+<rect x="234.5" y="70.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="257" y="70" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<text x="88.0" y="107.5" font-size="12" fill="#191919" text-anchor="end">cell 2</text>
+<rect x="96.5" y="93.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="119" y="93" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="142" y="93" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<path d="M168 93 H175.0 V113 H168 Q165 113 165 110 V96 Q165 93 168 93 Z" fill="#e4e4e4"/><path d="M175.0 93 H182 Q185 93 185 96 V110 Q185 113 182 113 H175.0 Z" fill="#079db6"/>
+<rect x="188" y="93" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="211.5" y="93.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="234" y="93" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="257" y="93" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<text x="88.0" y="130.5" font-size="12" fill="#191919" text-anchor="end">cell 3</text>
+<rect x="96.5" y="116.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="119" y="116" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="142" y="116" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="165" y="116" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="188.5" y="116.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="211" y="116" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="234" y="116" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="257" y="116" width="20" height="20" rx="3" fill="#079db6"/>
+<text x="88.0" y="153.5" font-size="12" fill="#191919" text-anchor="end">cell 4</text>
+<rect x="96" y="139" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="119" y="139" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="142.5" y="139.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<path d="M168 139 H175.0 V159 H168 Q165 159 165 156 V142 Q165 139 168 139 Z" fill="#e4e4e4"/><path d="M175.0 139 H182 Q185 139 185 142 V156 Q185 159 182 159 H175.0 Z" fill="#079db6"/>
+<rect x="188" y="139" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="211" y="139" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="234" y="139" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="257.5" y="139.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<text x="88.0" y="176.5" font-size="12" fill="#191919" text-anchor="end">cell 5</text>
+<rect x="96.5" y="162.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<path d="M122 162 H129.0 V182 H122 Q119 182 119 179 V165 Q119 162 122 162 Z" fill="#e4e4e4"/><path d="M129.0 162 H136 Q139 162 139 165 V179 Q139 182 136 182 H129.0 Z" fill="#079db6"/>
+<rect x="142" y="162" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="165.5" y="162.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<path d="M191 162 H198.0 V182 H191 Q188 182 188 179 V165 Q188 162 191 162 Z" fill="#e4e4e4"/><path d="M198.0 162 H205 Q208 162 208 165 V179 Q208 182 205 182 H198.0 Z" fill="#079db6"/>
+<path d="M214 162 H221.0 V182 H214 Q211 182 211 179 V165 Q211 162 214 162 Z" fill="#e4e4e4"/><path d="M221.0 162 H228 Q231 162 231 165 V179 Q231 182 228 182 H221.0 Z" fill="#079db6"/>
+<path d="M237 162 H244.0 V182 H237 Q234 182 234 179 V165 Q234 162 237 162 Z" fill="#e4e4e4"/><path d="M244.0 162 H251 Q254 162 254 165 V179 Q254 182 251 182 H244.0 Z" fill="#079db6"/>
+<rect x="257" y="162" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<text x="88.0" y="199.5" font-size="12" fill="#191919" text-anchor="end">cell 6</text>
+<rect x="96" y="185" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="119" y="185" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="142" y="185" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="165" y="185" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="188.5" y="185.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<path d="M214 185 H221.0 V205 H214 Q211 205 211 202 V188 Q211 185 214 185 Z" fill="#e4e4e4"/><path d="M221.0 185 H228 Q231 185 231 188 V202 Q231 205 228 205 H221.0 Z" fill="#079db6"/>
+<rect x="234" y="185" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="257.5" y="185.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<text x="88.0" y="222.5" font-size="12" fill="#191919" text-anchor="end">cell 7</text>
+<rect x="96" y="208" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="119.5" y="208.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="142" y="208" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="165" y="208" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<path d="M191 208 H198.0 V228 H191 Q188 228 188 225 V211 Q188 208 191 208 Z" fill="#e4e4e4"/><path d="M198.0 208 H205 Q208 208 208 211 V225 Q208 228 205 228 H198.0 Z" fill="#079db6"/>
+<rect x="211" y="208" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="234.5" y="208.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="257" y="208" width="20" height="20" rx="3" fill="#079db6"/>
+<text x="88.0" y="245.5" font-size="12" fill="#191919" text-anchor="end">cell 8</text>
+<rect x="96" y="231" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="119" y="231" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="142" y="231" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<path d="M168 231 H175.0 V251 H168 Q165 251 165 248 V234 Q165 231 168 231 Z" fill="#e4e4e4"/><path d="M175.0 231 H182 Q185 231 185 234 V248 Q185 251 182 251 H175.0 Z" fill="#079db6"/>
+<rect x="188.5" y="231.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="211.5" y="231.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="234" y="231" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="257" y="231" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<text x="88.0" y="268.5" font-size="12" fill="#191919" text-anchor="end">cell 9</text>
+<rect x="96" y="254" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="119" y="254" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="142.5" y="254.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="165.5" y="254.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="188" y="254" width="20" height="20" rx="3" fill="#079db6"/>
+<path d="M214 254 H221.0 V274 H214 Q211 274 211 271 V257 Q211 254 214 254 Z" fill="#e4e4e4"/><path d="M221.0 254 H228 Q231 254 231 257 V271 Q231 274 228 274 H221.0 Z" fill="#079db6"/>
+<rect x="234" y="254" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="257" y="254" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<text x="450.0" y="62.0" font-size="10.5" fill="#666666" text-anchor="middle">1</text>
+<text x="473.0" y="62.0" font-size="10.5" fill="#666666" text-anchor="middle">2</text>
+<text x="496.0" y="62.0" font-size="10.5" fill="#666666" text-anchor="middle">3</text>
+<text x="519.0" y="62.0" font-size="10.5" fill="#666666" text-anchor="middle">4</text>
+<text x="542.0" y="62.0" font-size="10.5" fill="#666666" text-anchor="middle">5</text>
+<text x="565.0" y="62.0" font-size="10.5" fill="#666666" text-anchor="middle">6</text>
+<text x="588.0" y="62.0" font-size="10.5" fill="#666666" text-anchor="middle">7</text>
+<text x="611.0" y="62.0" font-size="10.5" fill="#666666" text-anchor="middle">8</text>
+<text x="432.0" y="84.5" font-size="12" fill="#191919" text-anchor="end">cell 2</text>
+<rect x="440.5" y="70.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="463" y="70" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="486" y="70" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<path d="M512 70 H519.0 V90 H512 Q509 90 509 87 V73 Q509 70 512 70 Z" fill="#e4e4e4"/><path d="M519.0 70 H526 Q529 70 529 73 V87 Q529 90 526 90 H519.0 Z" fill="#079db6"/>
+<rect x="532" y="70" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="555.5" y="70.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="578" y="70" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="601" y="70" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<text x="432.0" y="107.5" font-size="12" fill="#191919" text-anchor="end">cell 4</text>
+<rect x="440" y="93" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="463" y="93" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="486.5" y="93.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<path d="M512 93 H519.0 V113 H512 Q509 113 509 110 V96 Q509 93 512 93 Z" fill="#e4e4e4"/><path d="M519.0 93 H526 Q529 93 529 96 V110 Q529 113 526 113 H519.0 Z" fill="#079db6"/>
+<rect x="532" y="93" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="555" y="93" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="578" y="93" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="601.5" y="93.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<text x="432.0" y="130.5" font-size="12" fill="#191919" text-anchor="end">cell 8</text>
+<rect x="440" y="116" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="463" y="116" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="486" y="116" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<path d="M512 116 H519.0 V136 H512 Q509 136 509 133 V119 Q509 116 512 116 Z" fill="#e4e4e4"/><path d="M519.0 116 H526 Q529 116 529 119 V133 Q529 136 526 136 H519.0 Z" fill="#079db6"/>
+<rect x="532.5" y="116.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="555.5" y="116.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="578" y="116" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="601" y="116" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<text x="432.0" y="153.5" font-size="12" fill="#191919" text-anchor="end">cell 1</text>
+<rect x="440" y="139" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="463" y="139" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="486.5" y="139.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="509" y="139" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="532" y="139" width="20" height="20" rx="3" fill="#079db6"/>
+<path d="M558 139 H565.0 V159 H558 Q555 159 555 156 V142 Q555 139 558 139 Z" fill="#e4e4e4"/><path d="M565.0 139 H572 Q575 139 575 142 V156 Q575 159 572 159 H565.0 Z" fill="#079db6"/>
+<rect x="578.5" y="139.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="601" y="139" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<text x="432.0" y="176.5" font-size="12" fill="#191919" text-anchor="end">cell 6</text>
+<rect x="440" y="162" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="463" y="162" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="486" y="162" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="509" y="162" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="532.5" y="162.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<path d="M558 162 H565.0 V182 H558 Q555 182 555 179 V165 Q555 162 558 162 Z" fill="#e4e4e4"/><path d="M565.0 162 H572 Q575 162 575 165 V179 Q575 182 572 182 H565.0 Z" fill="#079db6"/>
+<rect x="578" y="162" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="601.5" y="162.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<text x="432.0" y="199.5" font-size="12" fill="#191919" text-anchor="end">cell 9</text>
+<rect x="440" y="185" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="463" y="185" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="486.5" y="185.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="509.5" y="185.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="532" y="185" width="20" height="20" rx="3" fill="#079db6"/>
+<path d="M558 185 H565.0 V205 H558 Q555 205 555 202 V188 Q555 185 558 185 Z" fill="#e4e4e4"/><path d="M565.0 185 H572 Q575 185 575 188 V202 Q575 205 572 205 H565.0 Z" fill="#079db6"/>
+<rect x="578" y="185" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="601" y="185" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<text x="432.0" y="222.5" font-size="12" fill="#191919" text-anchor="end">cell 3</text>
+<rect x="440.5" y="208.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="463" y="208" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="486" y="208" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="509" y="208" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="532.5" y="208.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="555" y="208" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="578" y="208" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="601" y="208" width="20" height="20" rx="3" fill="#079db6"/>
+<text x="432.0" y="245.5" font-size="12" fill="#191919" text-anchor="end">cell 7</text>
+<rect x="440" y="231" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="463.5" y="231.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="486" y="231" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="509" y="231" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<path d="M535 231 H542.0 V251 H535 Q532 251 532 248 V234 Q532 231 535 231 Z" fill="#e4e4e4"/><path d="M542.0 231 H549 Q552 231 552 234 V248 Q552 251 549 251 H542.0 Z" fill="#079db6"/>
+<rect x="555" y="231" width="20" height="20" rx="3" fill="#079db6"/>
+<rect x="578.5" y="231.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<rect x="601" y="231" width="20" height="20" rx="3" fill="#079db6"/>
+<text x="432.0" y="268.5" font-size="12" fill="#191919" text-anchor="end">cell 5</text>
+<rect x="440.5" y="254.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<path d="M466 254 H473.0 V274 H466 Q463 274 463 271 V257 Q463 254 466 254 Z" fill="#e4e4e4"/><path d="M473.0 254 H480 Q483 254 483 257 V271 Q483 274 480 274 H473.0 Z" fill="#079db6"/>
+<rect x="486" y="254" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="509.5" y="254.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<path d="M535 254 H542.0 V274 H535 Q532 274 532 271 V257 Q532 254 535 254 Z" fill="#e4e4e4"/><path d="M542.0 254 H549 Q552 254 552 257 V271 Q552 274 549 274 H542.0 Z" fill="#079db6"/>
+<path d="M558 254 H565.0 V274 H558 Q555 274 555 271 V257 Q555 254 558 254 Z" fill="#e4e4e4"/><path d="M565.0 254 H572 Q575 254 575 257 V271 Q575 274 572 274 H565.0 Z" fill="#079db6"/>
+<path d="M581 254 H588.0 V274 H581 Q578 274 578 271 V257 Q578 254 581 254 Z" fill="#e4e4e4"/><path d="M588.0 254 H595 Q598 254 598 257 V271 Q598 274 595 274 H588.0 Z" fill="#079db6"/>
+<rect x="601" y="254" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<rect x="629" y="70" width="4" height="66" rx="2" fill="#257de0"/>
+<text x="639.0" y="107.5" font-size="12" fill="#191919">cluster 0</text>
+<rect x="629" y="139" width="4" height="66" rx="2" fill="#f47230"/>
+<text x="639.0" y="176.5" font-size="12" fill="#191919">cluster 1</text>
+<rect x="629" y="208" width="4" height="43" rx="2" fill="#00b894"/>
+<text x="639.0" y="234.0" font-size="12" fill="#191919">cluster 2</text>
+<rect x="629" y="254" width="4" height="20" rx="2" fill="#8a8a8a"/>
+<text x="639.0" y="268.5" font-size="12" fill="#191919">doublet 0/1</text>
+<path d="M291 173.5 H382" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="336.5" y="149.5" font-size="12" fill="#666666" text-anchor="middle">souporcell groups</text>
+<text x="336.5" y="163.5" font-size="12" fill="#666666" text-anchor="middle">matching alleles</text>
+<rect x="96" y="296" width="20" height="20" rx="3" fill="#e4e4e4"/>
+<text x="124.0" y="310.5" font-size="12" fill="#191919">reference allele</text>
+<rect x="259.6" y="296" width="20" height="20" rx="3" fill="#079db6"/>
+<text x="287.6" y="310.5" font-size="12" fill="#191919">other allele</text>
+<path d="M399.8 296 H406.8 V316 H399.8 Q396.8 316 396.8 313 V299 Q396.8 296 399.8 296 Z" fill="#e4e4e4"/><path d="M406.8 296 H413.8 Q416.8 296 416.8 299 V313 Q416.8 316 413.8 316 H406.8 Z" fill="#079db6"/>
+<text x="424.8" y="310.5" font-size="12" fill="#191919">both alleles</text>
+<rect x="534.5" y="296.5" width="19" height="19" rx="3" fill="#ffffff" stroke="#c2c2c2" stroke-dasharray="3 2"/>
+<text x="562.0" y="310.5" font-size="12" fill="#191919">no reads at this site</text>
+<text x="708.0" y="340.0" font-size="11" fill="#666666" text-anchor="end" font-style="italic">Schematic - patterns are illustrative</text>
+</svg>

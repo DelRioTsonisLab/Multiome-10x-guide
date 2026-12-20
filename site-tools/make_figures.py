@@ -1053,6 +1053,148 @@ def cross_sensitivity() -> str:
     )
 
 
+def genotype_grid() -> str:
+    width, height = 720, 350
+    size, step, top = 20, 23, 70
+    ref_fill, alt_fill = "#e4e4e4", chapter_colors(4)["mark"]
+    genotypes = {
+        0: "RARBRRAR",
+        1: "ARRRABRR",
+        2: "RRARBARA",
+        "d": "BBRBBBBR",
+    }
+    cells = (
+        (1, 1, {2, 6}), (2, 0, {0, 5}), (3, 2, {0, 4}), (4, 0, {2, 7}),
+        (5, "d", {0, 3}), (6, 1, {4, 7}), (7, 2, {1, 6}), (8, 0, {4, 5}),
+        (9, 1, {2, 3}),
+    )
+
+    def square(x: float, y: float, allele: str) -> str:
+        if allele == "N":
+            return (f'<rect x="{x + 0.5}" y="{y + 0.5}" width="{size - 1}" '
+                    f'height="{size - 1}" rx="3" fill="{SURFACE}" stroke="{AXIS}" '
+                    'stroke-dasharray="3 2"/>')
+        if allele == "B":
+            half = size / 2
+            return (f'<path d="M{x + 3} {y} H{x + half} V{y + size} H{x + 3} '
+                    f'Q{x} {y + size} {x} {y + size - 3} V{y + 3} Q{x} {y} {x + 3} {y} Z" '
+                    f'fill="{ref_fill}"/>'
+                    f'<path d="M{x + half} {y} H{x + size - 3} Q{x + size} {y} '
+                    f'{x + size} {y + 3} V{y + size - 3} Q{x + size} {y + size} '
+                    f'{x + size - 3} {y + size} H{x + half} Z" fill="{alt_fill}"/>')
+        fill = alt_fill if allele == "A" else ref_fill
+        return f'<rect x="{x}" y="{y}" width="{size}" height="{size}" rx="3" fill="{fill}"/>'
+
+    def grid(x0: float, rows: list[tuple[int, object, set[int]]]) -> list[str]:
+        parts = []
+        for col in range(8):
+            parts.append(text(x0 + col * step + size / 2, top - 8, str(col + 1), size=10.5,
+                              anchor="middle", fill=INK_2))
+        for r, (name, group, missing) in enumerate(rows):
+            y = top + r * step
+            parts.append(text(x0 - 8, y + 14.5, f"cell {name}", size=12, anchor="end"))
+            for col, allele in enumerate(genotypes[group]):
+                parts.append(square(x0 + col * step, y, "N" if col in missing else allele))
+        return parts
+
+    left_x, right_x = 96, 440
+    grid_w = 8 * step - 3
+    body = ["<defs>", arrow_marker("arrow", EDGE), "</defs>"]
+    body.append(text(left_x + grid_w / 2, 34, "Cells as they come", size=13.5,
+                     anchor="middle", weight=600))
+    body.append(text(right_x + grid_w / 2, 34, "Cells grouped by genotype", size=13.5,
+                     anchor="middle", weight=600))
+    body += grid(left_x, list(cells))
+
+    order = [c for g in (0, 1, 2, "d") for c in cells if c[1] == g]
+    body += grid(right_x, order)
+    groups = ((0, "cluster 0", SERIES[0]), (1, "cluster 1", SERIES[1]),
+              (2, "cluster 2", SERIES[2]), ("d", "doublet 0/1", EDGE))
+    row = 0
+    for group, label, color in groups:
+        n = sum(1 for c in order if c[1] == group)
+        y0, y1 = top + row * step, top + (row + n) * step - 3
+        body.append(f'<rect x="{right_x + grid_w + 8}" y="{y0}" width="4" '
+                    f'height="{y1 - y0}" rx="2" fill="{color}"/>')
+        body.append(text(right_x + grid_w + 18, (y0 + y1) / 2 + 4.5, label, size=12))
+        row += n
+
+    mid_y = top + 4.5 * step
+    body.append(f'<path d="M{left_x + grid_w + 14} {mid_y} H{right_x - 58}" '
+                f'stroke="{EDGE}" stroke-width="1.5" marker-end="url(#arrow)"/>')
+    arrow_mid = (left_x + grid_w + right_x - 44) / 2
+    body.append(text(arrow_mid, mid_y - 24, "souporcell groups", size=12,
+                     anchor="middle", fill=INK_2))
+    body.append(text(arrow_mid, mid_y - 10, "matching alleles", size=12,
+                     anchor="middle", fill=INK_2))
+
+    legend = (("R", "reference allele"), ("A", "other allele"),
+              ("B", "both alleles"), ("N", "no reads at this site"))
+    lx = left_x
+    for allele, label in legend:
+        body.append(square(lx, 296, allele))
+        body.append(text(lx + 28, 310.5, label, size=12))
+        lx += 28 + len(label) * 6.6 + 30
+    body.append(text(width - 12, height - 10, "Schematic - patterns are illustrative",
+                     size=11, anchor="end", fill=INK_2, italic=True))
+    return svg(
+        width, height,
+        "How souporcell groups cells by genotype",
+        "Two grids of 9 cells by 8 variant sites. Each square shows the alleles seen "
+        "in that cell's reads at that site: the reference allele, the other allele, "
+        "both, or no reads. Left, the cells in barcode order, with no visible "
+        "pattern. Right, the same cells regrouped: cells 2, 4 and 8 share one "
+        "pattern and form cluster 0; cells 1, 6 and 9 form cluster 1; cells 3 and "
+        "7 form cluster 2. Cell 5 shows both alleles wherever clusters 0 and 1 "
+        "differ, so it is a doublet of those two.",
+        body,
+    )
+
+
+def rounded_bar(x0: float, y: float, length: float, h: float, fill: str) -> str:
+    r = min(4.0, length / 2)
+    x1 = x0 + length
+    return (f'<path d="M{x0:.1f} {y} H{x1 - r:.1f} Q{x1:.1f} {y} {x1:.1f} {y + r} '
+            f'V{y + h - r} Q{x1:.1f} {y + h} {x1 - r:.1f} {y + h} H{x0:.1f} Z" '
+            f'fill="{fill}"/>')
+
+
+def souporcell_summary() -> str:
+    width, height = 720, 300
+    categories = ("cluster 0", "cluster 1", "cluster 2", "doublet", "unassigned")
+    panels = ((112, "A healthy run", (2140, 1985, 2290, 245, 70)),
+              (472, "Worth a closer look", (3010, 2870, 40, 190, 1150)))
+    span, scale_max, top, step, bar_h = 200, 3400, 66, 34, 18
+    singlet, other = chapter_colors(4)["mark"], "#a6a6a6"
+    body = []
+    for left, title, values in panels:
+        body.append(text(left + span / 2 - 30, 38, title, size=13.5, anchor="middle",
+                         weight=600))
+        for i, (label, value) in enumerate(zip(categories, values)):
+            y = top + i * step
+            length = value / scale_max * span
+            body.append(text(left - 10, y + 13.5, label, size=12, anchor="end"))
+            body.append(rounded_bar(left, y, length, bar_h,
+                                    singlet if i < 3 else other))
+            body.append(text(left + length + 6, y + 13.5, f"{value:,}", size=12,
+                             fill=INK_2))
+        body.append(f'<path d="M{left} {top - 8} V{top + 5 * step - 6}" '
+                    f'stroke="{AXIS}" stroke-width="1"/>')
+        body.append(text(left, top + 5 * step + 16, "number of cells", size=11.5,
+                         fill=INK_2))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock souporcell summaries",
+        "Two horizontal bar charts of simulated cell counts per souporcell status. "
+        "Left, a healthy run: clusters 0, 1 and 2 hold 2,140, 1,985 and 2,290 "
+        "singlets, with 245 doublets and 70 unassigned cells. Right, a run worth a "
+        "closer look: clusters 0 and 1 hold 3,010 and 2,870 singlets, cluster 2 "
+        "only 40, with 190 doublets and 1,150 unassigned cells.",
+        body,
+    )
+
+
 FIGURES = {
     "fig-0-1-roadmap.svg": roadmap,
     "fig-0-2-experiment.svg": experiment,
@@ -1064,6 +1206,8 @@ FIGURES = {
     "fig-2-2-file-name.svg": filename_anatomy,
     "fig-3-1-outputs.svg": outputs_map,
     "fig-3-2-cross-sensitivity.svg": cross_sensitivity,
+    "fig-4-1-genotypes.svg": genotype_grid,
+    "fig-4-2-summary.svg": souporcell_summary,
 }
 
 

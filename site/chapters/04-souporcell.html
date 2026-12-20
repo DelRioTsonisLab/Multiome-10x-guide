@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Splitting pooled samples · From FASTQ to SCENIC+</title>
+  <meta name="description" content="Sort the cells of a pooled 10x Multiome library back to the individual each came from with souporcell, and find doublets between individuals.">
+  <link rel="stylesheet" href="../assets/css/book.css">
+  <script src="../assets/js/book.js" defer></script>
+</head>
+<body data-chapter="4">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="book">
+    <nav class="sidebar" aria-label="Book contents">
+      <a class="book-title" href="../index.html">From FASTQ to SCENIC+</a>
+      <p class="book-subtitle">A beginner's guide to 10x Multiome analysis</p>
+      <div class="toc" id="toc">
+        <p class="toc-part"><span>Part I</span> Getting ready</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="0">
+            <div class="toc-row"><a href="../index.html"><span class="num">0</span><span>Introduction</span></a></div>
+            <ol class="subchapters" id="toc-ch-0">
+              <li><a href="../index.html#about-the-author">0.1 About the author</a></li>
+              <li><a href="../index.html#purpose">0.2 Why this guide exists</a></li>
+              <li><a href="../index.html#before-you-start">0.3 Before you start</a></li>
+              <li><a href="../index.html#how-chapters-connect">0.4 How the chapters connect</a></li>
+              <li><a href="../index.html#where-you-are-headed">0.5 Where you are headed</a></li>
+              <li><a href="../index.html#how-to-read">0.6 How to read this book</a></li>
+              <li><a href="../index.html#further-reading">0.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="1">
+            <div class="toc-row"><a href="../chapters/01-prerequisites-and-installation.html"><span class="num">1</span><span>Prerequisites and installation</span></a></div>
+            <ol class="subchapters" id="toc-ch-1">
+              <li><a href="../chapters/01-prerequisites-and-installation.html#what-you-need">1.1 What you need</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#project-folder">1.2 Set up a project folder</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#package-managers">1.3 Install uv and conda</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellranger-arc">1.4 Install Cell Ranger ARC</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#reference">1.5 Build a reference genome</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#r-environment">1.6 Create the R environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#python-environment">1.7 Create the SCENIC+ environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellbender">1.8 Create the CellBender environment (optional)</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#souporcell">1.9 Get the souporcell container</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#network-files">1.10 Download the files for the network chapters</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#versions">1.11 Versions used in this guide</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#checkpoint">1.12 Checkpoint</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#further-reading">1.13 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="2">
+            <div class="toc-row"><a href="../chapters/02-the-assay-and-your-data.html"><span class="num">2</span><span>The assay and your data</span></a></div>
+            <ol class="subchapters" id="toc-ch-2">
+              <li><a href="../chapters/02-the-assay-and-your-data.html#what-it-measures">2.1 What the assay measures</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#fastq-in-place">2.2 Put your FASTQ files in place</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-names">2.3 Read the file names</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-contents">2.4 What each file holds</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#libraries-csv">2.5 Write the libraries CSV</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#checkpoint">2.6 Checkpoint</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#further-reading">2.7 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part II</span> From reads to clean cells</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="3">
+            <div class="toc-row"><a href="../chapters/03-cellranger-arc.html"><span class="num">3</span><span>Cell Ranger ARC</span></a></div>
+            <ol class="subchapters" id="toc-ch-3">
+              <li><a href="../chapters/03-cellranger-arc.html#what-it-does">3.1 What Cell Ranger ARC does</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#run">3.2 Run Cell Ranger ARC</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#outputs">3.3 What comes out</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#web-summary">3.4 Read the web summary</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#checkpoint">3.5 Checkpoint</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#further-reading">3.6 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="4">
+            <div class="toc-row"><a href="../chapters/04-souporcell.html" aria-current="page"><span class="num">4</span><span>Splitting pooled samples</span></a></div>
+            <ol class="subchapters" id="toc-ch-4">
+              <li><a href="#why">4.1 Why split a pooled library</a></li>
+              <li><a href="#run">4.2 Run souporcell</a></li>
+              <li><a href="#outputs">4.3 What comes out</a></li>
+              <li><a href="#results">4.4 Read the results</a></li>
+              <li><a href="#checkpoint">4.5 Checkpoint</a></li>
+              <li><a href="#further-reading">4.6 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-planned" data-chapter="5"><span class="planned"><span class="num">5</span><span>Removing ambient RNA</span><span class="tag">optional · planned</span></span></li>
+        </ol>
+        <p class="toc-part"><span>Part III</span> Cells and cell types</p>
+        <ol>
+          <li class="toc-planned" data-chapter="6"><span class="planned"><span class="num">6</span><span>Joint quality control</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="7"><span class="planned"><span class="num">7</span><span>Clustering and annotation</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="8"><span class="planned"><span class="num">8</span><span>Side analyses in R</span><span class="tag">optional · planned</span></span></li>
+          <li class="toc-planned" data-chapter="9"><span class="planned"><span class="num">9</span><span>Handing off to Python</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part"><span>Part IV</span> Gene regulatory networks</p>
+        <ol>
+          <li class="toc-planned" data-chapter="10"><span class="planned"><span class="num">10</span><span>Chromatin topics</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="11"><span class="planned"><span class="num">11</span><span>Motif enrichment</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="12"><span class="planned"><span class="num">12</span><span>SCENIC+</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="13"><span class="planned"><span class="num">13</span><span>Interpreting the results</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part">Appendices</p>
+        <ol>
+          <li class="toc-planned"><span class="planned"><span class="num">A</span><span>Glossary</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned"><span class="planned"><span class="num">B</span><span>Troubleshooting</span><span class="tag">planned</span></span></li>
+        </ol>
+      </div>
+    </nav>
+
+    <main id="main" class="content">
+      <article class="chapter">
+        <header class="chapter-header">
+          <p class="eyebrow">Chapter 4 · Part II · From reads to clean cells</p>
+          <h1><span class="chapter-number" aria-hidden="true">4</span>Splitting pooled samples</h1>
+          <p class="lede">When one library holds nuclei from several individuals, its cells come out of Cell Ranger ARC with no record of where they came from. In this chapter you will use souporcell to sort them back by their DNA, find droplets that caught two individuals at once, and check that the result makes sense.</p>
+          <nav class="chapter-strip" aria-label="Where this chapter sits in the book">
+            <ol>
+              <li data-chapter="0"><a class="segment" href="../index.html" title="Chapter 0 · Introduction"><span class="visually-hidden">Chapter 0 · Introduction</span></a></li>
+              <li data-chapter="1"><a class="segment" href="../chapters/01-prerequisites-and-installation.html" title="Chapter 1 · Prerequisites and installation"><span class="visually-hidden">Chapter 1 · Prerequisites and installation</span></a></li>
+              <li data-chapter="2"><a class="segment" href="../chapters/02-the-assay-and-your-data.html" title="Chapter 2 · The assay and your data"><span class="visually-hidden">Chapter 2 · The assay and your data</span></a></li>
+              <li data-chapter="3"><a class="segment" href="../chapters/03-cellranger-arc.html" title="Chapter 3 · Cell Ranger ARC"><span class="visually-hidden">Chapter 3 · Cell Ranger ARC</span></a></li>
+              <li data-chapter="4"><a class="segment" href="../chapters/04-souporcell.html" aria-current="page" title="Chapter 4 · Splitting pooled samples"><span class="visually-hidden">Chapter 4 · Splitting pooled samples</span></a></li>
+              <li data-chapter="5" class="is-planned"><span class="segment" title="Chapter 5 · Removing ambient RNA (optional, planned)"><span class="visually-hidden">Chapter 5 · Removing ambient RNA (optional, planned)</span></span></li>
+              <li data-chapter="6" class="is-planned"><span class="segment" title="Chapter 6 · Joint quality control (planned)"><span class="visually-hidden">Chapter 6 · Joint quality control (planned)</span></span></li>
+              <li data-chapter="7" class="is-planned"><span class="segment" title="Chapter 7 · Clustering and annotation (planned)"><span class="visually-hidden">Chapter 7 · Clustering and annotation (planned)</span></span></li>
+              <li data-chapter="8" class="is-planned"><span class="segment" title="Chapter 8 · Side analyses in R (optional, planned)"><span class="visually-hidden">Chapter 8 · Side analyses in R (optional, planned)</span></span></li>
+              <li data-chapter="9" class="is-planned"><span class="segment" title="Chapter 9 · Handing off to Python (planned)"><span class="visually-hidden">Chapter 9 · Handing off to Python (planned)</span></span></li>
+              <li data-chapter="10" class="is-planned"><span class="segment" title="Chapter 10 · Chromatin topics (planned)"><span class="visually-hidden">Chapter 10 · Chromatin topics (planned)</span></span></li>
+              <li data-chapter="11" class="is-planned"><span class="segment" title="Chapter 11 · Motif enrichment (planned)"><span class="visually-hidden">Chapter 11 · Motif enrichment (planned)</span></span></li>
+              <li data-chapter="12" class="is-planned"><span class="segment" title="Chapter 12 · SCENIC+ (planned)"><span class="visually-hidden">Chapter 12 · SCENIC+ (planned)</span></span></li>
+              <li data-chapter="13" class="is-planned"><span class="segment" title="Chapter 13 · Interpreting the results (planned)"><span class="visually-hidden">Chapter 13 · Interpreting the results (planned)</span></span></li>
+            </ol>
+          </nav>
+        </header>
+
+        <div class="io">
+          <div>
+            <p class="io-title">You will need</p>
+            <ul>
+              <li>The RNA BAM file and the cell barcodes of each pooled library (Chapter 3)</li>
+              <li>The reference FASTA and the souporcell container (Chapter 1)</li>
+              <li>The number of individuals in each library, from your experiment notes</li>
+            </ul>
+          </div>
+          <div>
+            <p class="io-title">You will have</p>
+            <ul>
+              <li>A <code>clusters.tsv</code> file for each pooled library, saying which individual every cell came from and whether it is a singlet, a doublet or unassigned</li>
+            </ul>
+          </div>
+        </div>
+
+        <aside class="callout callout-note" aria-label="Note">
+          <p class="callout-title">Only for pooled libraries</p>
+          <p>If every library holds a single individual, souporcell has nothing to sort. Skip this chapter and go on to the optional Chapter 5, or straight to Chapter 6.</p>
+        </aside>
+
+        <section aria-labelledby="why">
+          <h2 id="why"><span class="secnum">4.1</span>Why split a pooled library</h2>
+          <p><strong>Pooling</strong> means putting nuclei from several individuals into one 10x library. It is a common design: one library gives you several individuals, and because they share every step of library preparation, differences between them cannot come from how the libraries were made. In our experiment, one library holds nuclei from <span class="swap">3</span> embryos (<a href="../index.html#fig-0-2">Figure 0.2</a>).</p>
+          <p>Pooling comes with two problems. Cell Ranger ARC treats the library as one sample: it finds the cells, but nothing in its output says which individual each one came from. And a droplet sometimes catches two nuclei instead of one, a <strong>doublet</strong>. When the two come from different individuals, the doublet looks like a single cell with an odd mix of both.</p>
+          <p>souporcell solves both with DNA. Individuals of the same species differ at many single positions in their genome, called <strong>SNPs</strong> (single-nucleotide polymorphisms). At such a position, one individual may carry the same base as the reference genome and another a different one; each version is an <strong>allele</strong>. The RNA reads of every cell cover some of these positions, so each cell carries a partial fingerprint of its individual's <strong>genotype</strong>, the set of alleles it carries. souporcell finds those positions in your data and groups the cells whose alleles agree (Figure 4.1). It needs no genotypes from anyone beforehand: it works them out from the cells.</p>
+          <figure class="fig" id="fig-4-1">
+            <img src="../assets/img/fig-4-1-genotypes.svg" width="720" height="350" alt="Two grids of 9 cells by 8 variant sites. Each square shows the alleles seen in that cell's reads at that site: the reference allele, the other allele, both, or no reads. Left, the cells in barcode order, with no visible pattern. Right, the same cells regrouped: cells 2, 4 and 8 share one pattern and form cluster 0; cells 1, 6 and 9 form cluster 1; cells 3 and 7 form cluster 2. Cell 5 shows both alleles wherever clusters 0 and 1 differ, so it is a doublet of those two.">
+            <figcaption><span class="fig-num">Figure 4.1</span>What souporcell looks for. Cells from one individual share a pattern of alleles across the variant sites. A doublet, like cell 5, shows both alleles wherever its two individuals differ. In real data each cell has reads at only a small share of the sites, which is why souporcell uses thousands of them.</figcaption>
+          </figure>
+          <p>Behind one command, souporcell runs six steps, as its <a href="https://github.com/wheaton5/souporcell">README</a> describes:</p>
+          <ol>
+            <li>it aligns the RNA reads to the genome again with minimap2, keeping each read's cell barcode and UMI; its authors explain in their paper why it realigns instead of using Cell Ranger's alignments;</li>
+            <li>it finds candidate variant sites with freebayes;</li>
+            <li>it counts, for every cell, the reads that show each allele at each site, with vartrix;</li>
+            <li>it groups the cells into <code>k</code> clusters by their alleles;</li>
+            <li>it flags the doublets that mix two clusters, with a tool called troublet;</li>
+            <li>it works out the genotype of each cluster and how much of the RNA is <strong>ambient RNA</strong>, free-floating RNA from broken nuclei that ends up in every droplet.</li>
+          </ol>
+          <p>You give souporcell one number, <code>k</code>: how many clusters to make. Set it to the number of individuals in that library. Ours is <span class="swap">3</span>, because we pooled <span class="swap">3</span> embryos; a library that pools 6 individuals needs 6. It is a fact about your experiment, not a setting to tune.</p>
+          <p>souporcell reads the RNA BAM file from Chapter 3, not the ATAC data. It was built for 10x RNA reads, where every read carries its cell barcode (the <code>CB</code> tag) and its UMI (the <code>UB</code> tag), and Cell Ranger ARC's RNA BAM has <a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/barcoded-bam">both</a>.</p>
+        </section>
+
+        <section aria-labelledby="run">
+          <h2 id="run"><span class="secnum">4.2</span>Run souporcell</h2>
+          <p>First, name the library, say how many individuals it holds, and make a folder for the results:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>PROJECT_DIR=$HOME/multiome
+SAMPLE=sample1
+K=<span class="swap">3</span>
+SOUPORCELL_DIR=$PROJECT_DIR/results/souporcell
+mkdir -p "$SOUPORCELL_DIR"</code></pre>
+          </figure>
+          <p>Like Cell Ranger ARC, souporcell takes hours, so it runs as a script. Save the script below as <code>run_souporcell.sh</code> in <code>$SOUPORCELL_DIR</code>, either by downloading it or with <code>nano "$SOUPORCELL_DIR/run_souporcell.sh"</code>. It takes two arguments, the sample name and <code>k</code>, and finds that sample's Cell Ranger ARC results by itself. Edit the red value first: it is the name of the reference folder you built in Chapter 1.</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>file: run_souporcell.sh</span><a class="code-download" href="../pipeline/04-souporcell/run_souporcell.sh" download>Download</a></figcaption>
+            <pre><code>#!/usr/bin/env bash
+set -euo pipefail
+
+SAMPLE=${1:?usage: run_souporcell.sh SAMPLE K}
+K=${2:?usage: run_souporcell.sh SAMPLE K}
+SOUPORCELL_SIF=$HOME/multiome/tools/souporcell_release.sif
+FASTA=$HOME/multiome/reference/<span class="swap">GRCg7b</span>/fasta/genome.fa
+ARC_OUTS=$HOME/multiome/results/cellranger-arc/$SAMPLE/outs
+OUT_DIR=$HOME/multiome/results/souporcell/$SAMPLE
+THREADS=8
+
+mkdir -p "$OUT_DIR"
+gunzip -c "$ARC_OUTS/filtered_feature_bc_matrix/barcodes.tsv.gz" &gt; "$OUT_DIR/barcodes.tsv"
+cd "$OUT_DIR"
+singularity exec "$SOUPORCELL_SIF" souporcell_pipeline.py \
+  -i "$ARC_OUTS/gex_possorted_bam.bam" \
+  -b "$OUT_DIR/barcodes.tsv" \
+  -f "$FASTA" \
+  -t "$THREADS" \
+  -o "$OUT_DIR" \
+  -k "$K"</code></pre>
+          </figure>
+          <p>What each option does:</p>
+          <ul>
+            <li><code>-i</code> is the RNA BAM file from Chapter 3, <code>gex_possorted_bam.bam</code>.</li>
+            <li><code>-b</code> lists the cells to sort: the barcodes Cell Ranger ARC called as cells, from <code>filtered_feature_bc_matrix/barcodes.tsv.gz</code>. The script unpacks them into <code>barcodes.tsv</code> first. Recent souporcell versions also read the packed file, but a plain one works with every version.</li>
+            <li><code>-f</code> is the genome FASTA. Because souporcell realigns the reads itself, its README only asks for a FASTA of the same species; I use the one inside the Cell Ranger ARC reference folder, because it is already there.</li>
+            <li><code>-t</code> is how many threads (CPU cores) to use. 8 is the number souporcell's README uses in its example. More threads make the long steps faster; stay below what <code>nproc</code> showed in Chapter 1.</li>
+            <li><code>-o</code> is the output folder, one per library.</li>
+            <li><code>-k</code> is the number of clusters, which the script takes from its second argument.</li>
+          </ul>
+          <p>Singularity makes your home folder visible inside the container, so these paths work as they are.</p>
+          <p>souporcell needs room to work. Its README gives up to about 24 GB of memory for a human genome, less for smaller genomes, and about twice as much free disk space as the BAM file takes. Check both before you start:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>ls -lh "$PROJECT_DIR/results/cellranger-arc/$SAMPLE/outs/gex_possorted_bam.bam"
+df -h "$SOUPORCELL_DIR"
+free -g</code></pre>
+          </figure>
+          <p>Then start the run and follow its log:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>cd "$SOUPORCELL_DIR"
+nohup bash run_souporcell.sh "$SAMPLE" "$K" &gt; "$SAMPLE.log" 2&gt;&amp;1 &amp;
+tail -f "$SAMPLE.log"</code></pre>
+          </figure>
+          <p>The README's example takes several hours with 8 threads, mostly for realigning the reads and finding variants, so expect a run to last hours. <kbd>Ctrl</kbd>+<kbd>C</kbd> stops <code>tail</code>, not the run. When souporcell finishes, the last line of the log reads <code>done</code> and the results are in <code>$SOUPORCELL_DIR/sample1/</code>.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you have several pooled libraries</summary>
+            <p>Run souporcell once per library, each with its own <code>k</code>, one after another. Here <code>sample2</code> stands for a library that pools 6 individuals:</p>
+            <figure class="code" data-lang="bash">
+              <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+              <pre><code>cd "$SOUPORCELL_DIR"
+nohup bash -c 'bash run_souporcell.sh sample1 <span class="swap">3</span> &gt; sample1.log 2&gt;&amp;1; bash run_souporcell.sh sample2 <span class="swap">6</span> &gt; sample2.log 2&gt;&amp;1' &gt; /dev/null 2&gt;&amp;1 &amp;</code></pre>
+            </figure>
+            <p>Cluster numbers belong to their own run. Cluster 0 in <code>sample1</code> and cluster 0 in <code>sample2</code> are unrelated, even when the two libraries hold individuals from the same group. I always keep a cell's cluster together with the library it came from.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If your server has Apptainer instead of Singularity</summary>
+            <p>Write <code>apptainer</code> in place of <code>singularity</code> in the script, as in Chapter 1.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If your project folder is outside your home folder</summary>
+            <p>By default the container sees only your home folder, the current folder and <code>/tmp</code>. Show it your project folder by adding <code>--bind</code> and the folder's path right after <code>singularity exec</code> in the script, for example <code>singularity exec --bind /data/multiome</code>. The <a href="https://apptainer.org/docs/user/latest/bind_paths_and_mounts.html">Apptainer documentation</a> explains bind paths in more detail.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If the run stops partway</summary>
+            <p>Look at the end of the log, and at the files in <code>logs/</code> inside the output folder, where each step writes its messages. Fix the cause, for example memory or disk space, and start the same command again. souporcell marks every finished step with a <code>.done</code> file in the output folder and skips those steps when it restarts, so a long realignment is not repeated.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If souporcell stops at once with a message about barcodes or tags</summary>
+            <p>Before it starts, souporcell checks its inputs, and each check points to a different mistake:</p>
+            <ul>
+              <li>fewer than 50 or more than 200,000 barcodes: the barcode file is the wrong one, often the raw list of every barcode instead of the filtered cells;</li>
+              <li>fewer than half of the first 100,000 reads carry a <code>CB</code> or <code>UB</code> tag: the BAM is not Cell Ranger's RNA BAM;</li>
+              <li>very few reads carry a barcode from your list: the BAM and the barcodes come from different samples.</li>
+            </ul>
+            <p>Check that <code>-i</code> and <code>-b</code> point to the same sample's <code>outs/</code> folder.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you need to run again with a different <code>k</code></summary>
+            <p>Because souporcell skips finished steps, running again in the same folder with a new <code>k</code> would keep the old clusters. Remove the <code>.done</code> files of the last three steps, the only ones that use <code>k</code>, and start the run with the new value: souporcell then reuses the realigned reads and the variant sites, and redoes only the clustering, the doublets and the genotypes. Keep a copy of the current result first, because the new run overwrites it:</p>
+            <figure class="code" data-lang="bash">
+              <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+              <pre><code>cd "$SOUPORCELL_DIR/$SAMPLE"
+ls *.done
+cp clusters.tsv clusters_k<span class="swap">3</span>.tsv
+rm clustering.done troublet.done consensus.done</code></pre>
+            </figure>
+          </details>
+        </section>
+
+        <section aria-labelledby="outputs">
+          <h2 id="outputs"><span class="secnum">4.3</span>What comes out</h2>
+          <p>souporcell writes everything into the library's own folder, here <code>$SOUPORCELL_DIR/sample1/</code>. Its README names three files as the important ones:</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th scope="col">File</th><th scope="col">Holds</th><th scope="col">Used in</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>clusters.tsv</code></td><td>The cluster and status of every cell</td><td>This chapter (<a href="#results">4.4</a>) and Chapter 6</td></tr>
+                <tr><td><code>cluster_genotypes.vcf</code></td><td>The genotype of each cluster at every variant site</td><td>For reference</td></tr>
+                <tr><td><code>ambient_rna.txt</code></td><td>The estimated percentage of ambient RNA</td><td>This chapter, as a first look ahead of Chapter 5</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The other files are steps along the way: the realigned reads, the variant sites, the allele counts per cell and, in <code>logs/</code>, the messages of each step. They are what takes the disk space. Leave the folder as it is.</p>
+
+          <h3>Inside clusters.tsv</h3>
+          <p><code>clusters.tsv</code> is a table with a header line and one line per cell, its columns separated by tabs. The first three are the ones you will use:</p>
+          <ul>
+            <li><code>barcode</code>: the cell barcode, written exactly as in Cell Ranger ARC's output, so Chapter 6 can match the two;</li>
+            <li><code>status</code>: <code>singlet</code> when the cell comes from one individual, <code>doublet</code> when it mixes two, and <code>unassigned</code> when its reads were not enough to decide;</li>
+            <li><code>assignment</code>: for a singlet, its cluster, a number from 0 to <code>k</code> - 1; for a doublet, the two clusters it mixes, written like <code>0/2</code>.</li>
+          </ul>
+          <p>The remaining columns hold the probabilities souporcell computed for each cell. Their names differ between souporcell versions, and you will not need them.</p>
+        </section>
+
+        <section aria-labelledby="results">
+          <h2 id="results"><span class="secnum">4.4</span>Read the results</h2>
+          <p>A few short commands summarise a run. The first shows the first cells, the second counts the cells in each status, the third counts the singlets in each cluster, and the last prints the ambient RNA estimate. <code>tail -n +2</code> skips the header line:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>cd "$SOUPORCELL_DIR/$SAMPLE"
+head -3 clusters.tsv | cut -f 1-3
+tail -n +2 clusters.tsv | cut -f 2 | sort | uniq -c
+tail -n +2 clusters.tsv | awk -F '\t' '$2 == "singlet" { print $3 }' | sort -n | uniq -c
+cat ambient_rna.txt</code></pre>
+          </figure>
+          <p>Figure 4.2 shows two such summaries side by side, one that looks healthy and one that needs a closer look.</p>
+          <figure class="fig" id="fig-4-2">
+            <img src="../assets/img/fig-4-2-summary.svg" width="720" height="300" alt="Two horizontal bar charts of simulated cell counts per souporcell status. Left, a healthy run: clusters 0, 1 and 2 hold 2,140, 1,985 and 2,290 singlets, with 245 doublets and 70 unassigned cells. Right, a run worth a closer look: clusters 0 and 1 hold 3,010 and 2,870 singlets, cluster 2 only 40, with 190 doublets and 1,150 unassigned cells.">
+            <figcaption><span class="fig-num">Figure 4.2</span>Mock summaries of two runs with <code>k</code> = 3. Look for every cluster holding a good share of the singlets, with few doublets and unassigned cells, as on the left. A nearly empty cluster or a large unassigned group, as on the right, means something to check.</figcaption>
+          </figure>
+
+          <h3>What a healthy run looks like</h3>
+          <ul>
+            <li><strong>Every cluster holds many singlets.</strong> Their sizes follow how many nuclei each individual gave: close to equal if you pooled equal amounts.</li>
+            <li><strong>Doublets are a small share.</strong> 10x's <a href="https://cdn.10xgenomics.com/image/upload/v1666737555/support-documents/CG000338_ChromiumNextGEM_Multiome_ATAC_GEX_User_Guide_RevF.pdf">Multiome user guide</a> expects about 0.8% multiplets for every 1,000 nuclei recovered: 3.9% at 5,000 nuclei and 7.7% at 10,000. souporcell only sees the doublets that mix two different individuals; with 3 individuals in equal shares, that is about two out of three. Chapter 6 looks for the rest.</li>
+            <li><strong>Few cells are unassigned.</strong></li>
+          </ul>
+
+          <h3>What to check when it does not</h3>
+          <ul>
+            <li><strong>A cluster with very few cells.</strong> Compare <code>k</code> with your experiment notes. souporcell always makes <code>k</code> clusters, so if <code>k</code> is higher than the number of individuals, the extra cluster has to come from somewhere: it may hold only a few cells, or split one individual in two. If <code>k</code> is right, that individual may have given few nuclei.</li>
+            <li><strong>Many unassigned cells.</strong> Their reads covered too few variant sites for souporcell to be sure. This is more likely when cells have little RNA, so compare with the median UMI counts per cell in the web summary (Chapter 3).</li>
+            <li><strong>More doublets than the user guide predicts.</strong> Check the estimated number of cells in the web summary: the more nuclei a library recovers, the more doublets it has.</li>
+          </ul>
+
+          <h3>Cluster numbers are labels</h3>
+          <p>souporcell numbers its clusters in no particular order: cluster 0 is not embryo 1, and a new run can number the same groups differently. Everything downstream refers to these numbers, so once later chapters use a library's <code>clusters.tsv</code>, I leave that file as it is and never run souporcell over it again.</p>
+          <p><code>ambient_rna.txt</code> holds souporcell's estimate of how much of the RNA comes from the ambient soup rather than from the nucleus itself. It is a first look at what CellBender cleans up in Chapter 5.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you need to know which cluster is which individual</summary>
+            <p>souporcell cannot tell you; it only knows which cells share a genotype. Names need information from outside the run: for example, a gene expressed by only one sex, when the pooled individuals differ in sex, or a tissue that only some of them have, which shows up once cells are annotated in Chapter 7. For many questions you do not need names at all: knowing which cells share an individual is enough to treat individuals as replicates, as the pseudobulk comparisons in Chapter 8 do.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="checkpoint">
+          <h2 id="checkpoint"><span class="secnum">4.5</span>Checkpoint</h2>
+          <p>Before moving on, make sure that for every pooled library:</p>
+          <ul>
+            <li>its log ends with <code>done</code>, and its folder holds <code>clusters.tsv</code>;</li>
+            <li><code>k</code> matches the number of individuals you pooled, and every cluster holds a good share of the singlets;</li>
+            <li>doublets are close to the share the user guide predicts, and few cells are unassigned.</li>
+          </ul>
+          <div class="io">
+            <div>
+              <p class="io-title">You now have</p>
+              <ul>
+                <li><code>clusters.tsv</code> for each pooled library (used in Chapter 6)</li>
+              </ul>
+            </div>
+            <div>
+              <p class="io-title">Next</p>
+              <ul>
+                <li>The optional Chapter 5 removes ambient RNA. If you skip it, go straight to Chapter 6, which uses these calls to remove doublets and to record each cell's individual.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="further-reading">
+          <h2 id="further-reading"><span class="secnum">4.6</span>Further reading</h2>
+          <ul class="reading">
+            <li>souporcell on GitHub: <a href="https://github.com/wheaton5/souporcell">the README</a>, with every option and the output files</li>
+            <li>Heaton and others, 2020, Nature Methods: <a href="https://www.nature.com/articles/s41592-020-0820-1">souporcell: robust clustering of single-cell RNA-seq data by genotype without reference genotypes</a></li>
+            <li>10x Genomics: <a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/latest/analysis/outputs/barcoded-bam">the tags in Cell Ranger ARC's RNA BAM file</a></li>
+            <li>10x Genomics user guide CG000338: <a href="https://cdn.10xgenomics.com/image/upload/v1666737555/support-documents/CG000338_ChromiumNextGEM_Multiome_ATAC_GEX_User_Guide_RevF.pdf">Chromium Next GEM Single Cell Multiome ATAC + Gene Expression</a>, with the multiplet rate table</li>
+            <li>Apptainer: <a href="https://apptainer.org/docs/user/latest/bind_paths_and_mounts.html">bind paths and mounts</a></li>
+          </ul>
+        </section>
+
+        <nav class="pager" aria-label="Chapters">
+          <a class="prev" href="../chapters/03-cellranger-arc.html" data-chapter="3">
+            <span class="label">Previous</span>
+            <span class="title">Chapter 3 · Cell Ranger ARC</span>
+          </a>
+          <span class="next planned" data-chapter="5">
+            <span class="label">Next · planned</span>
+            <span class="title">Chapter 5 · Removing ambient RNA (optional)</span>
+          </span>
+        </nav>
+      </article>
+
+      <footer class="site-footer">
+        <p>Stacy Kelly Bendezu Sayas · <a href="https://www.eyeregenerationlab.com/">KDRT's lab</a></p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
