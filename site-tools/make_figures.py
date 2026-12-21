@@ -1358,6 +1358,512 @@ def barcode_rank() -> str:
     )
 
 
+def qc_scatter() -> str:
+    rng = random.Random(SEED + 6)
+    width, height = 720, 384
+    top, bottom = 52, 290
+    kept, removed = chapter_colors(6)["mark"], "#b5b5b5"
+    body = []
+
+    panels = (
+        (78, 338, "RNA: UMIs and genes per cell", (2.0, 5.0), (2.0, 4.5),
+         "UMIs (nCount_RNA)", "Genes (nFeature_RNA)", (2.85, 4.3), (2.6, 3.75)),
+        (438, 698, "Chromatin: fragments and TSS enrichment", (2.0, 5.5), (0.0, 12.0),
+         "Fragments in peaks (nCount_ATAC)", "TSS.enrichment", (2.9, 4.6), (1.5, None)),
+    )
+    for left, right, title, xr, yr, xlab, ylab, xcut, ycut in panels:
+        def px(v: float) -> float:
+            return left + (v - xr[0]) / (xr[1] - xr[0]) * (right - left)
+
+        def py(v: float) -> float:
+            return bottom - (v - yr[0]) / (yr[1] - yr[0]) * (bottom - top)
+
+        body.append(f'<rect x="{left}" y="{top}" width="{right - left}" height="{bottom - top}" '
+                    f'fill="{SURFACE}" stroke="{AXIS}"/>')
+        body.append(text((left + right) / 2, top - 12, title, size=13.5, anchor="middle",
+                         weight=600))
+        body.append(text((left + right) / 2, bottom + 36, xlab, size=11.5, anchor="middle",
+                         fill=INK_2))
+        ylab_x = left - 40
+        body.append(text(ylab_x, (top + bottom) / 2, ylab, size=11.5, anchor="middle",
+                         fill=INK_2,
+                         extra=f'transform="rotate(-90 {ylab_x} {(top + bottom) / 2})"'))
+        if title.startswith("RNA"):
+            ticks_x = [(2, "100"), (3, "1k"), (4, "10k"), (5, "100k")]
+            ticks_y = [(2, "100"), (3, "1k"), (4, "10k")]
+        else:
+            ticks_x = [(2, "100"), (3, "1k"), (4, "10k"), (5, "100k")]
+            ticks_y = [(0, "0"), (4, "4"), (8, "8"), (12, "12")]
+        for v, lab in ticks_x:
+            body.append(text(px(v), bottom + 16, lab, size=11, anchor="middle", fill=INK_2))
+        for v, lab in ticks_y:
+            body.append(text(left - 6, py(v) + 4, lab, size=11, anchor="end", fill=INK_2))
+
+        points = []
+        for _ in range(420):
+            if title.startswith("RNA"):
+                x = rng.gauss(3.55, 0.33)
+                y = 0.78 * x + 0.62 + rng.gauss(0, 0.08)
+            else:
+                x = rng.gauss(3.75, 0.38)
+                y = max(0.1, rng.gauss(6.5, 1.6) - (0.9 if x < 3.1 else 0))
+            points.append((x, y))
+        for _ in range(45):
+            if title.startswith("RNA"):
+                x = rng.gauss(2.55, 0.22)
+                y = 0.78 * x + 0.62 + rng.gauss(0, 0.1)
+            else:
+                x = rng.gauss(3.4, 0.6)
+                y = abs(rng.gauss(0.9, 0.5))
+            points.append((x, y))
+        for _ in range(12):
+            if title.startswith("RNA"):
+                x = rng.gauss(4.45, 0.12)
+            else:
+                x = rng.gauss(4.8, 0.12)
+            y = (0.78 * x + 0.62 + rng.gauss(0, 0.06)) if title.startswith("RNA") else rng.gauss(6, 1.2)
+            points.append((x, y))
+
+        def keep(x: float, y: float) -> bool:
+            ok = xcut[0] < x < xcut[1]
+            if ycut[0] is not None:
+                ok = ok and y > ycut[0]
+            if ycut[1] is not None:
+                ok = ok and y < ycut[1]
+            return ok
+
+        for x, y in points:
+            x = min(max(x, xr[0] + 0.03), xr[1] - 0.03)
+            y = min(max(y, yr[0] + 0.05), yr[1] - 0.05)
+            fill = kept if keep(x, y) else removed
+            body.append(f'<circle cx="{px(x):.1f}" cy="{py(y):.1f}" r="2.4" fill="{fill}" '
+                        'fill-opacity="0.85"/>')
+        for xc in xcut:
+            body.append(f'<path d="M{px(xc):.1f} {top} V{bottom}" stroke="{INK}" '
+                        'stroke-width="1.3" stroke-dasharray="5 4"/>')
+        for yc in ycut:
+            if yc is not None:
+                body.append(f'<path d="M{left} {py(yc):.1f} H{right}" stroke="{INK}" '
+                            'stroke-width="1.3" stroke-dasharray="5 4"/>')
+        if title.startswith("RNA"):
+            body.append(text(px(2.45), py(2.45), "low quality", size=11.5, anchor="middle",
+                             weight=600, halo=True))
+            body.append(text(px(4.62), py(4.25), "possible", size=11.5, anchor="middle",
+                             weight=600, halo=True))
+            body.append(text(px(4.62), py(4.25) + 14, "doublets", size=11.5, anchor="middle",
+                             weight=600, halo=True))
+        else:
+            body.append(text(px(3.75), py(0.55), "low TSS enrichment", size=11.5,
+                             anchor="middle", weight=600, halo=True))
+            body.append(text(px(2.45), py(10.5), "too few", size=11.5, anchor="middle",
+                             weight=600, halo=True))
+            body.append(text(px(2.45), py(10.5) + 14, "fragments", size=11.5,
+                             anchor="middle", weight=600, halo=True))
+
+    body.append(f'<circle cx="232" cy="358" r="4" fill="{kept}"/>')
+    body.append(text(242, 362.5, "kept", size=12))
+    body.append(f'<circle cx="300" cy="358" r="4" fill="{removed}"/>')
+    body.append(text(310, 362.5, "removed", size=12))
+    body.append(f'<path d="M386 358 H408" stroke="{INK}" stroke-width="1.3" '
+                'stroke-dasharray="5 4"/>')
+    body.append(text(414, 362.5, "a threshold", size=12))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock quality control plots",
+        "Two scatter plots of simulated cells. Left, RNA UMIs against genes per cell on "
+        "log scales, with dashed lower and upper thresholds on both: a small group at "
+        "the low end is marked low quality and a few cells at the high end possible "
+        "doublets; both are removed. Right, fragments in peaks on a log scale against "
+        "TSS enrichment, with dashed lower and upper thresholds on fragments and a "
+        "lower threshold on TSS enrichment: cells with too few fragments or low TSS "
+        "enrichment are removed.",
+        body,
+    )
+
+
+def fragment_lengths() -> str:
+    width, height = 720, 320
+    left, right, top, bottom = 70, 690, 40, 250
+    x_max = 800
+    c6 = chapter_colors(6)
+
+    def px(v: float) -> float:
+        return left + v / x_max * (right - left)
+
+    def density(bp: float) -> float:
+        free = 1.0 * math.exp(-((bp - 70) / 32) ** 2)
+        mono = 0.42 * math.exp(-((bp - 200) / 38) ** 2)
+        di = 0.13 * math.exp(-((bp - 390) / 50) ** 2)
+        tri = 0.04 * math.exp(-((bp - 580) / 60) ** 2)
+        floor = 0.03 * math.exp(-bp / 400)
+        rise = 1 - math.exp(-bp / 25)
+        return (free + mono + di + tri + floor) * rise
+
+    y_max = 1.4
+
+    def py(v: float) -> float:
+        return bottom - v / y_max * (bottom - top)
+
+    body = []
+    body.append(f'<rect x="{px(0):.1f}" y="{top}" width="{px(147) - px(0):.1f}" '
+                f'height="{bottom - top}" fill="{c6["tint"]}"/>')
+    body.append(f'<rect x="{px(147):.1f}" y="{top}" width="{px(294) - px(147):.1f}" '
+                f'height="{bottom - top}" fill="#f1f1f1"/>')
+    body.append(f'<rect x="{left}" y="{top}" width="{right - left}" height="{bottom - top}" '
+                f'fill="none" stroke="{AXIS}"/>')
+    for v in range(0, 801, 100):
+        body.append(text(px(v), bottom + 16, str(v), size=11, anchor="middle", fill=INK_2))
+    pts = [f"{px(bp):.1f},{py(density(bp)):.1f}" for bp in range(0, 801, 4)]
+    area = f"M{px(0):.1f},{py(0):.1f} L" + " L".join(pts) + f" L{px(800):.1f},{py(0):.1f} Z"
+    body.append(f'<path d="{area}" fill="{c6["mark"]}" fill-opacity="0.18"/>')
+    body.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{c6["ink"]}" '
+                'stroke-width="2" stroke-linejoin="round"/>')
+    for bp in (147, 294):
+        body.append(f'<path d="M{px(bp):.1f} {top} V{bottom}" stroke="{INK}" '
+                    'stroke-width="1.2" stroke-dasharray="5 4"/>')
+    body.append(text(px(73), top + 18, "nucleosome-free", size=12, anchor="middle",
+                     weight=600, halo=True))
+    body.append(text(px(73), top + 33, "under 147 bp", size=11.5, anchor="middle",
+                     fill=INK_2, halo=True))
+    body.append(text(px(220), top + 18, "one nucleosome", size=12, anchor="middle",
+                     weight=600, halo=True))
+    body.append(text(px(220), top + 33, "147 to 294 bp", size=11.5, anchor="middle",
+                     fill=INK_2, halo=True))
+    body.append(text(px(395), py(0.13) - 10, "two", size=11.5, anchor="middle",
+                     fill=INK_2, halo=True))
+    body.append(text(px(580), py(0.04) - 10, "three", size=11.5, anchor="middle",
+                     fill=INK_2, halo=True))
+    body.append(text((left + right) / 2, bottom + 38, "Fragment length (bp)", size=11.5,
+                     anchor="middle", fill=INK_2))
+    body.append(text(34, (top + bottom) / 2, "Fragments", size=11.5, anchor="middle",
+                     fill=INK_2, extra=f'transform="rotate(-90 34 {(top + bottom) / 2})"'))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock fragment length histogram",
+        "A histogram of simulated ATAC fragment lengths from 0 to 800 bp. The tallest "
+        "peak, below 147 bp, is nucleosome-free fragments; a smaller peak between 147 "
+        "and 294 bp is fragments spanning one nucleosome; two further, smaller bumps "
+        "around 390 and 580 bp span two and three nucleosomes.",
+        body,
+    )
+
+
+def sequential(t: float) -> str:
+    light, dark = hex_to_oklab("#e9f4ee"), hex_to_oklab(chapter_colors(6)["ink"])
+    t = max(0.0, min(1.0, t))
+    return oklab_to_hex(tuple(a + (b - a) * t for a, b in zip(light, dark)))
+
+
+def log_axes(body: list[str], left: float, right: float, top: float, bottom: float,
+             xr: tuple[float, float], yr: tuple[float, float],
+             xticks: list[tuple[float, str]], yticks: list[tuple[float, str]],
+             xlab: str, ylab: str) -> None:
+    def px(v: float) -> float:
+        return left + (v - xr[0]) / (xr[1] - xr[0]) * (right - left)
+
+    def py(v: float) -> float:
+        return bottom - (v - yr[0]) / (yr[1] - yr[0]) * (bottom - top)
+
+    body.append(f'<rect x="{left}" y="{top}" width="{right - left}" height="{bottom - top}" '
+                f'fill="{SURFACE}" stroke="{AXIS}"/>')
+    for v, lab in xticks:
+        body.append(f'<path d="M{px(v):.1f} {top} V{bottom}" stroke="#eeeeee"/>')
+        body.append(text(px(v), bottom + 16, lab, size=11, anchor="middle", fill=INK_2))
+    for v, lab in yticks:
+        body.append(f'<path d="M{left} {py(v):.1f} H{right}" stroke="#eeeeee"/>')
+        body.append(text(left - 6, py(v) + 4, lab, size=11, anchor="end", fill=INK_2))
+    body.append(text((left + right) / 2, bottom + 36, xlab, size=11.5, anchor="middle",
+                     fill=INK_2))
+    ylx = left - 44
+    body.append(text(ylx, (top + bottom) / 2, ylab, size=11.5, anchor="middle", fill=INK_2,
+                     extra=f'transform="rotate(-90 {ylx} {(top + bottom) / 2})"'))
+
+
+def rna_mt_scatter() -> str:
+    rng = random.Random(SEED + 7)
+    width, height = 720, 360
+    left, right, top, bottom = 96, 560, 30, 290
+    xr, yr = (2.0, 5.0), (2.0, 4.3)
+    body: list[str] = []
+    log_axes(body, left, right, top, bottom, xr, yr,
+             [(2, "100"), (3, "1k"), (4, "10k"), (5, "100k")],
+             [(2, "100"), (3, "1k"), (4, "10k")],
+             "UMIs per cell (nCount_RNA)", "Genes per cell (nFeature_RNA)")
+
+    def px(v: float) -> float:
+        return left + (v - xr[0]) / (xr[1] - xr[0]) * (right - left)
+
+    def py(v: float) -> float:
+        return bottom - (v - yr[0]) / (yr[1] - yr[0]) * (bottom - top)
+
+    cells = []
+    for _ in range(520):
+        x = rng.gauss(3.6, 0.32)
+        cells.append((x, 0.78 * x + 0.6 + rng.gauss(0, 0.07), max(0.0, rng.gauss(4, 2.2))))
+    for _ in range(70):
+        x = rng.gauss(2.75, 0.22)
+        cells.append((x, 0.72 * x + 0.62 + rng.gauss(0, 0.1), rng.gauss(24, 6)))
+    cells.sort(key=lambda c: c[2])
+    for x, y, mt in cells:
+        x = min(max(x, xr[0] + 0.03), xr[1] - 0.03)
+        y = min(max(y, yr[0] + 0.03), yr[1] - 0.03)
+        body.append(f'<circle cx="{px(x):.1f}" cy="{py(y):.1f}" r="2.6" '
+                    f'fill="{sequential(mt / 35)}"/>')
+    body.append(text(px(2.75), py(2.25), "few UMIs, high mitochondrial share",
+                     size=11.5, anchor="middle", weight=600, halo=True))
+
+    bar_x, bar_y, bar_h = 600, 70, 150
+    body.append(text(bar_x, bar_y - 14, "percent.mt", size=12, weight=600))
+    for i in range(30):
+        y0 = bar_y + bar_h - (i + 1) * bar_h / 30
+        body.append(f'<rect x="{bar_x}" y="{y0:.1f}" width="16" height="{bar_h / 30 + 0.6:.1f}" '
+                    f'fill="{sequential(i / 29)}"/>')
+    for v, lab in ((0, "0"), (17.5, "17.5"), (35, "35")):
+        yy = bar_y + bar_h - v / 35 * bar_h
+        body.append(text(bar_x + 24, yy + 4, lab, size=11, fill=INK_2))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock RNA scatter coloured by mitochondrial share",
+        "Simulated cells plotted by UMIs against genes on log scales, coloured from light "
+        "to dark by their mitochondrial percentage. The main cloud is light, with a low "
+        "share; a separate group with few UMIs at the lower left is dark, with a high "
+        "share.",
+        body,
+    )
+
+
+def tss_profile() -> str:
+    width, height = 720, 320
+    left, right, top, bottom = 84, 680, 30, 250
+    body: list[str] = []
+    xr, yr = (-1000.0, 1000.0), (0.0, 7.0)
+    log_axes(body, left, right, top, bottom, xr, yr,
+             [(-1000, "-1000"), (-500, "-500"), (0, "TSS"), (500, "500"), (1000, "1000")],
+             [(0, "0"), (2, "2"), (4, "4"), (6, "6")],
+             "Distance from the transcription start site (bp)",
+             "Signal relative to the flanks")
+
+    def px(v: float) -> float:
+        return left + (v - xr[0]) / (xr[1] - xr[0]) * (right - left)
+
+    def py(v: float) -> float:
+        return bottom - (v - yr[0]) / (yr[1] - yr[0]) * (bottom - top)
+
+    c6 = chapter_colors(6)
+    groups = ((5.4, c6["ink"], "upper half of cells"), (2.2, "#9a9a9a", "lower half of cells"))
+    for peak, color, label in groups:
+        pts = []
+        for d in range(-1000, 1001, 10):
+            v = 1 + (peak - 1) * math.exp(-(d / 230) ** 2)
+            pts.append(f"{px(d):.1f},{py(v):.1f}")
+        body.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{color}" '
+                    'stroke-width="2.2" stroke-linejoin="round"/>')
+        body.append(text(px(300), py(peak) + 4, label, size=12, weight=600, halo=True))
+    body.append(f'<path d="M{px(0):.1f} {top} V{bottom}" stroke="{INK_2}" '
+                'stroke-width="1" stroke-dasharray="4 4"/>')
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock TSS enrichment profile",
+        "Average ATAC signal from 1,000 bp before to 1,000 bp after transcription start "
+        "sites, relative to the signal at the flanks, which sits at 1. Two simulated "
+        "groups of cells: the upper half by TSS enrichment peaks at about 5 at the start "
+        "site; the lower half peaks at about 2. Both have a clear peak.",
+        body,
+    )
+
+
+def threshold_histograms() -> str:
+    rng = random.Random(SEED + 8)
+    width, height = 720, 440
+    c6 = chapter_colors(6)
+    panels = (
+        ("nCount_RNA", lambda: 10 ** rng.gauss(3.6, 0.32), (0, 22000), (900, 20000),
+         ((0, "0"), (10000, "10k"), (20000, "20k"))),
+        ("nFeature_RNA", lambda: 10 ** (0.78 * rng.gauss(3.6, 0.32) + 0.6), (0, 7000),
+         (550, 6000), ((0, "0"), (3500, "3.5k"), (7000, "7k"))),
+        ("percent.mt", lambda: abs(rng.gauss(4, 3.5)) + (rng.random() < 0.06) * 18,
+         (0, 35), (None, 20), ((0, "0"), (17.5, "17.5"), (35, "35"))),
+        ("nCount_ATAC", lambda: 10 ** rng.gauss(3.8, 0.35), (0, 45000), (800, 40000),
+         ((0, "0"), (22500, "22.5k"), (45000, "45k"))),
+        ("TSS.enrichment", lambda: max(0.1, rng.gauss(6, 1.7)), (0, 12), (1.5, None),
+         ((0, "0"), (6, "6"), (12, "12"))),
+        ("nucleosome_signal", lambda: max(0.05, rng.gauss(0.55, 0.18)), (0, 1.6),
+         (None, 1.0), ((0, "0"), (0.8, "0.8"), (1.6, "1.6"))),
+    )
+    body: list[str] = []
+    pw, ph, gx, gy = 188, 130, 38, 74
+    for i, (name, draw, xr, cuts, ticks) in enumerate(panels):
+        col, row = i % 3, i // 3
+        left = 56 + col * (pw + gx)
+        top = 40 + row * (ph + gy)
+        bottom = top + ph
+        values = [draw() for _ in range(1500)]
+        bins = 40
+        counts = [0] * bins
+        for v in values:
+            k = int((v - xr[0]) / (xr[1] - xr[0]) * bins)
+            if 0 <= k < bins:
+                counts[k] += 1
+        peak = max(counts)
+        bw = pw / bins
+        body.append(f'<rect x="{left}" y="{top}" width="{pw}" height="{ph}" fill="{SURFACE}" '
+                    f'stroke="{AXIS}"/>')
+        for k, cnt in enumerate(counts):
+            h = cnt / peak * (ph - 8)
+            lo = xr[0] + k / bins * (xr[1] - xr[0])
+            hi = xr[0] + (k + 1) / bins * (xr[1] - xr[0])
+            inside = ((cuts[0] is None or lo >= cuts[0]) and (cuts[1] is None or hi <= cuts[1]))
+            fill = c6["mark"] if inside else "#c4c4c4"
+            body.append(f'<rect x="{left + k * bw + 0.5:.1f}" y="{bottom - h:.1f}" '
+                        f'width="{bw - 1:.1f}" height="{h:.1f}" fill="{fill}"/>')
+        for cut in cuts:
+            if cut is None:
+                continue
+            x = left + (cut - xr[0]) / (xr[1] - xr[0]) * pw
+            body.append(f'<path d="M{x:.1f} {top} V{bottom}" stroke="{INK}" stroke-width="1.4" '
+                        'stroke-dasharray="5 4"/>')
+        body.append(f'<text class="mono" x="{left + pw / 2}" y="{top - 9}" font-size="12" '
+                    f'text-anchor="middle" fill="{INK}" font-weight="600">{escape(name)}</text>')
+        for value, lab in ticks:
+            x = left + (value - xr[0]) / (xr[1] - xr[0]) * pw
+            body.append(text(x, bottom + 15, lab, size=10.5, anchor="middle", fill=INK_2))
+    body.append(f'<rect x="232" y="{height - 40}" width="12" height="12" fill="{c6["mark"]}"/>')
+    body.append(text(250, height - 30, "kept", size=12))
+    body.append(f'<rect x="300" y="{height - 40}" width="12" height="12" fill="#c4c4c4"/>')
+    body.append(text(318, height - 30, "outside a threshold", size=12))
+    body.append(f'<path d="M452 {height - 34} H474" stroke="{INK}" stroke-width="1.4" '
+                'stroke-dasharray="5 4"/>')
+    body.append(text(480, height - 30, "your threshold", size=12))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock histograms of the six QC metrics with thresholds",
+        "Six histograms of simulated cells: RNA UMIs, genes, mitochondrial percentage, "
+        "ATAC fragments in peaks, TSS enrichment and nucleosome signal. Dashed lines mark "
+        "the thresholds; each cuts off a thin tail, and the bulk of every distribution "
+        "lies between them.",
+        body,
+    )
+
+
+def joint_counts() -> str:
+    rng = random.Random(SEED + 9)
+    width, height = 720, 360
+    left, right, top, bottom = 96, 520, 30, 290
+    xr, yr = (2.0, 5.0), (2.0, 5.2)
+    body: list[str] = []
+    log_axes(body, left, right, top, bottom, xr, yr,
+             [(2, "100"), (3, "1k"), (4, "10k"), (5, "100k")],
+             [(2, "100"), (3, "1k"), (4, "10k"), (5, "100k")],
+             "UMIs per cell (nCount_RNA)", "Fragments in peaks (nCount_ATAC)")
+
+    def px(v: float) -> float:
+        return left + (v - xr[0]) / (xr[1] - xr[0]) * (right - left)
+
+    def py(v: float) -> float:
+        return bottom - (v - yr[0]) / (yr[1] - yr[0]) * (bottom - top)
+
+    kept, removed = chapter_colors(6)["mark"], "#b5b5b5"
+    pts = []
+    for _ in range(460):
+        x = rng.gauss(3.6, 0.3)
+        pts.append((x, 0.7 * x + 1.25 + rng.gauss(0, 0.18), True))
+    for _ in range(35):
+        pts.append((rng.gauss(3.5, 0.3), rng.gauss(2.55, 0.15), False))
+    for _ in range(35):
+        pts.append((rng.gauss(2.7, 0.12), rng.gauss(3.8, 0.3), False))
+    for _ in range(10):
+        x = rng.gauss(4.5, 0.1)
+        pts.append((x, 0.7 * x + 1.35 + rng.gauss(0, 0.1), False))
+    for x, y, ok in pts:
+        x = min(max(x, xr[0] + 0.03), xr[1] - 0.03)
+        y = min(max(y, yr[0] + 0.03), yr[1] - 0.03)
+        body.append(f'<circle cx="{px(x):.1f}" cy="{py(y):.1f}" r="2.5" '
+                    f'fill="{kept if ok else removed}" fill-opacity="0.9"/>')
+    notes = ((3.5, 2.28, "good RNA, too few fragments"), (2.7, 4.35, "good chromatin, few UMIs"),
+             (4.55, 4.95, "high on both"))
+    for x, y, label in notes:
+        body.append(text(px(x), py(y), label, size=11.5, anchor="middle", weight=600,
+                         halo=True))
+    body.append(f'<circle cx="566" cy="120" r="4" fill="{kept}"/>')
+    body.append(text(576, 124.5, "passes every threshold", size=12))
+    body.append(f'<circle cx="566" cy="146" r="4" fill="{removed}"/>')
+    body.append(text(576, 150.5, "fails at least one", size=12))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock RNA against chromatin counts",
+        "Simulated cells plotted by RNA UMIs against ATAC fragments in peaks, both on log "
+        "scales. Most cells form a diagonal cloud and pass every threshold. Three groups "
+        "fail: cells with normal RNA but too few fragments, cells with normal chromatin "
+        "but few UMIs, and a few cells high on both.",
+        body,
+    )
+
+
+def junk_umap() -> str:
+    rng = random.Random(SEED + 10)
+    width, height = 720, 360
+    left, right, top, bottom = 40, 520, 30, 320
+    blobs = (
+        (0.25, 0.65, 0.09, 150, 0.6, "1"),
+        (0.55, 0.75, 0.08, 120, 0.5, "2"),
+        (0.45, 0.35, 0.10, 170, 0.7, "3"),
+        (0.75, 0.45, 0.07, 100, 0.4, "4"),
+        (0.85, 0.85, 0.035, 26, 22.0, "5"),
+    )
+    body: list[str] = []
+    body.append(f'<rect x="{left}" y="{top}" width="{right - left}" height="{bottom - top}" '
+                f'fill="{SURFACE}" stroke="{AXIS}"/>')
+    cells = []
+    for cx, cy, sd, n, blood, label in blobs:
+        for _ in range(n):
+            x = cx + rng.gauss(0, sd)
+            y = cy + rng.gauss(0, sd * 0.8)
+            value = max(0.0, rng.gauss(blood, blood * 0.3))
+            cells.append((x, y, value))
+    cells.sort(key=lambda c: c[2])
+    for x, y, value in cells:
+        px = left + x * (right - left)
+        py = bottom - y * (bottom - top)
+        body.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="2.6" '
+                    f'fill="{sequential(0.15 + 0.85 * value / 30)}"/>')
+    for cx, cy, sd, n, blood, label in blobs:
+        px = left + cx * (right - left)
+        py = bottom - (cy + sd * 1.6 + 0.03) * (bottom - top)
+        body.append(text(px, py, f"cluster {label}", size=11.5, anchor="middle", weight=600,
+                         halo=True))
+    body.append(text(left + 0.85 * (right - left) - 70, bottom - 0.85 * (bottom - top) + 4,
+                     "junk?", size=12, anchor="end", weight=700, halo=True))
+    body.append(text((left + right) / 2, bottom + 22, "UMAP 1", size=11.5, anchor="middle",
+                     fill=INK_2))
+    body.append(text(left - 14, (top + bottom) / 2, "UMAP 2", size=11.5, anchor="middle",
+                     fill=INK_2,
+                     extra=f'transform="rotate(-90 {left - 14} {(top + bottom) / 2})"'))
+    bar_x, bar_y, bar_h = 580, 80, 150
+    body.append(text(bar_x, bar_y - 14, "percent.blood", size=12, weight=600))
+    for i in range(30):
+        y0 = bar_y + bar_h - (i + 1) * bar_h / 30
+        body.append(f'<rect x="{bar_x}" y="{y0:.1f}" width="16" height="{bar_h / 30 + 0.6:.1f}" '
+                    f'fill="{sequential(0.15 + 0.85 * i / 29)}"/>')
+    for v, lab in ((0, "0"), (15, "15"), (30, "30")):
+        yy = bar_y + bar_h - v / 30 * bar_h
+        body.append(text(bar_x + 24, yy + 4, lab, size=11, fill=INK_2))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock quick-clustering map coloured by hemoglobin share",
+        "A UMAP of simulated cells in five clusters, coloured from light to dark by the "
+        "share of hemoglobin RNA. Clusters 1 to 4 are light throughout. Cluster 5, small "
+        "and set apart at the upper right, is dark, marked as a possible junk cluster.",
+        body,
+    )
+
+
 FIGURES = {
     "fig-0-1-roadmap.svg": roadmap,
     "fig-0-2-experiment.svg": experiment,
@@ -1373,6 +1879,13 @@ FIGURES = {
     "fig-4-2-summary.svg": souporcell_summary,
     "fig-5-1-ambient.svg": ambient_rna,
     "fig-5-2-barcode-rank.svg": barcode_rank,
+    "fig-6-1-qc-scatter.svg": qc_scatter,
+    "fig-6-2-fragment-lengths.svg": fragment_lengths,
+    "fig-6-3-rna-mt.svg": rna_mt_scatter,
+    "fig-6-4-tss-profile.svg": tss_profile,
+    "fig-6-5-thresholds.svg": threshold_histograms,
+    "fig-6-6-rna-vs-atac.svg": joint_counts,
+    "fig-6-7-junk-umap.svg": junk_umap,
 }
 
 
