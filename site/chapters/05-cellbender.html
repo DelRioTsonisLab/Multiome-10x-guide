@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Removing ambient RNA · From FASTQ to SCENIC+</title>
+  <meta name="description" content="Remove ambient RNA from 10x Multiome gene expression counts with CellBender, check the result, and prepare the corrected counts for Seurat.">
+  <link rel="stylesheet" href="../assets/css/book.css">
+  <script src="../assets/js/book.js" defer></script>
+</head>
+<body data-chapter="5">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="book">
+    <nav class="sidebar" aria-label="Book contents">
+      <a class="book-title" href="../index.html">From FASTQ to SCENIC+</a>
+      <p class="book-subtitle">A beginner's guide to 10x Multiome analysis</p>
+      <div class="toc" id="toc">
+        <p class="toc-part"><span>Part I</span> Getting ready</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="0">
+            <div class="toc-row"><a href="../index.html"><span class="num">0</span><span>Introduction</span></a></div>
+            <ol class="subchapters" id="toc-ch-0">
+              <li><a href="../index.html#about-the-author">0.1 About the author</a></li>
+              <li><a href="../index.html#purpose">0.2 Why this guide exists</a></li>
+              <li><a href="../index.html#before-you-start">0.3 Before you start</a></li>
+              <li><a href="../index.html#how-chapters-connect">0.4 How the chapters connect</a></li>
+              <li><a href="../index.html#where-you-are-headed">0.5 Where you are headed</a></li>
+              <li><a href="../index.html#how-to-read">0.6 How to read this book</a></li>
+              <li><a href="../index.html#further-reading">0.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="1">
+            <div class="toc-row"><a href="../chapters/01-prerequisites-and-installation.html"><span class="num">1</span><span>Prerequisites and installation</span></a></div>
+            <ol class="subchapters" id="toc-ch-1">
+              <li><a href="../chapters/01-prerequisites-and-installation.html#what-you-need">1.1 What you need</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#project-folder">1.2 Set up a project folder</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#package-managers">1.3 Install uv and conda</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellranger-arc">1.4 Install Cell Ranger ARC</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#reference">1.5 Build a reference genome</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#r-environment">1.6 Create the R environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#python-environment">1.7 Create the SCENIC+ environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellbender">1.8 Create the CellBender environment (optional)</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#velocyto">1.9 Create the velocyto environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#souporcell">1.10 Get the souporcell container</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#network-files">1.11 Download the files for the network chapters</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#versions">1.12 Versions used in this guide</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#checkpoint">1.13 Checkpoint</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#further-reading">1.14 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="2">
+            <div class="toc-row"><a href="../chapters/02-the-assay-and-your-data.html"><span class="num">2</span><span>The assay and your data</span></a></div>
+            <ol class="subchapters" id="toc-ch-2">
+              <li><a href="../chapters/02-the-assay-and-your-data.html#what-it-measures">2.1 What the assay measures</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#fastq-in-place">2.2 Put your FASTQ files in place</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-names">2.3 Read the file names</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-contents">2.4 What each file holds</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#libraries-csv">2.5 Write the libraries CSV</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#checkpoint">2.6 Checkpoint</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#further-reading">2.7 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part II</span> From reads to clean cells</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="3">
+            <div class="toc-row"><a href="../chapters/03-cellranger-arc.html"><span class="num">3</span><span>Cell Ranger ARC</span></a></div>
+            <ol class="subchapters" id="toc-ch-3">
+              <li><a href="../chapters/03-cellranger-arc.html#what-it-does">3.1 What Cell Ranger ARC does</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#run">3.2 Run Cell Ranger ARC</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#outputs">3.3 What comes out</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#web-summary">3.4 Read the web summary</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#velocyto">3.5 Count spliced and unspliced reads</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#checkpoint">3.6 Checkpoint</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#further-reading">3.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="4">
+            <div class="toc-row"><a href="../chapters/04-souporcell.html"><span class="num">4</span><span>Splitting pooled samples</span></a></div>
+            <ol class="subchapters" id="toc-ch-4">
+              <li><a href="../chapters/04-souporcell.html#why">4.1 Why split a pooled library</a></li>
+              <li><a href="../chapters/04-souporcell.html#run">4.2 Run souporcell</a></li>
+              <li><a href="../chapters/04-souporcell.html#outputs">4.3 What comes out</a></li>
+              <li><a href="../chapters/04-souporcell.html#results">4.4 Read the results</a></li>
+              <li><a href="../chapters/04-souporcell.html#checkpoint">4.5 Checkpoint</a></li>
+              <li><a href="../chapters/04-souporcell.html#further-reading">4.6 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="5">
+            <div class="toc-row"><a href="../chapters/05-cellbender.html" aria-current="page"><span class="num">5</span><span>Removing ambient RNA</span><span class="tag">optional</span></a></div>
+            <ol class="subchapters" id="toc-ch-5">
+              <li><a href="#what-it-removes">5.1 What ambient RNA is</a></li>
+              <li><a href="#run">5.2 Run CellBender</a></li>
+              <li><a href="#outputs">5.3 What comes out</a></li>
+              <li><a href="#check">5.4 Check the result</a></li>
+              <li><a href="#checkpoint">5.5 Checkpoint</a></li>
+              <li><a href="#further-reading">5.6 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part III</span> Cells and cell types</p>
+        <ol>
+          <li class="toc-planned" data-chapter="6"><span class="planned"><span class="num">6</span><span>Joint quality control</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="7"><span class="planned"><span class="num">7</span><span>Clustering and annotation</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="8"><span class="planned"><span class="num">8</span><span>Side analyses in R</span><span class="tag">optional · planned</span></span></li>
+          <li class="toc-planned" data-chapter="9"><span class="planned"><span class="num">9</span><span>Handing off to Python</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part"><span>Part IV</span> Gene regulatory networks</p>
+        <ol>
+          <li class="toc-planned" data-chapter="10"><span class="planned"><span class="num">10</span><span>Chromatin topics</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="11"><span class="planned"><span class="num">11</span><span>Motif enrichment</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="12"><span class="planned"><span class="num">12</span><span>SCENIC+</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="13"><span class="planned"><span class="num">13</span><span>Interpreting the results</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part">Appendices</p>
+        <ol>
+          <li class="toc-planned"><span class="planned"><span class="num">A</span><span>Glossary</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned"><span class="planned"><span class="num">B</span><span>Troubleshooting</span><span class="tag">planned</span></span></li>
+        </ol>
+      </div>
+    </nav>
+
+    <main id="main" class="content">
+      <article class="chapter">
+        <header class="chapter-header">
+          <p class="eyebrow">Chapter 5 · Part II · From reads to clean cells · Optional</p>
+          <h1><span class="chapter-number" aria-hidden="true">5</span>Removing ambient RNA</h1>
+          <p class="lede">Every droplet catches some free-floating RNA from the sample, not only the nucleus it was meant to hold. In this optional chapter you will use CellBender to estimate that background and remove it from each sample's counts, check that it worked, and prepare the corrected counts for Chapter 6.</p>
+          <nav class="chapter-strip" aria-label="Where this chapter sits in the book">
+            <ol>
+              <li data-chapter="0"><a class="segment" href="../index.html" title="Chapter 0 · Introduction"><span class="visually-hidden">Chapter 0 · Introduction</span></a></li>
+              <li data-chapter="1"><a class="segment" href="../chapters/01-prerequisites-and-installation.html" title="Chapter 1 · Prerequisites and installation"><span class="visually-hidden">Chapter 1 · Prerequisites and installation</span></a></li>
+              <li data-chapter="2"><a class="segment" href="../chapters/02-the-assay-and-your-data.html" title="Chapter 2 · The assay and your data"><span class="visually-hidden">Chapter 2 · The assay and your data</span></a></li>
+              <li data-chapter="3"><a class="segment" href="../chapters/03-cellranger-arc.html" title="Chapter 3 · Cell Ranger ARC"><span class="visually-hidden">Chapter 3 · Cell Ranger ARC</span></a></li>
+              <li data-chapter="4"><a class="segment" href="../chapters/04-souporcell.html" title="Chapter 4 · Splitting pooled samples"><span class="visually-hidden">Chapter 4 · Splitting pooled samples</span></a></li>
+              <li data-chapter="5"><a class="segment" href="../chapters/05-cellbender.html" aria-current="page" title="Chapter 5 · Removing ambient RNA (optional)"><span class="visually-hidden">Chapter 5 · Removing ambient RNA (optional)</span></a></li>
+              <li data-chapter="6" class="is-planned"><span class="segment" title="Chapter 6 · Joint quality control (planned)"><span class="visually-hidden">Chapter 6 · Joint quality control (planned)</span></span></li>
+              <li data-chapter="7" class="is-planned"><span class="segment" title="Chapter 7 · Clustering and annotation (planned)"><span class="visually-hidden">Chapter 7 · Clustering and annotation (planned)</span></span></li>
+              <li data-chapter="8" class="is-planned"><span class="segment" title="Chapter 8 · Side analyses in R (optional, planned)"><span class="visually-hidden">Chapter 8 · Side analyses in R (optional, planned)</span></span></li>
+              <li data-chapter="9" class="is-planned"><span class="segment" title="Chapter 9 · Handing off to Python (planned)"><span class="visually-hidden">Chapter 9 · Handing off to Python (planned)</span></span></li>
+              <li data-chapter="10" class="is-planned"><span class="segment" title="Chapter 10 · Chromatin topics (planned)"><span class="visually-hidden">Chapter 10 · Chromatin topics (planned)</span></span></li>
+              <li data-chapter="11" class="is-planned"><span class="segment" title="Chapter 11 · Motif enrichment (planned)"><span class="visually-hidden">Chapter 11 · Motif enrichment (planned)</span></span></li>
+              <li data-chapter="12" class="is-planned"><span class="segment" title="Chapter 12 · SCENIC+ (planned)"><span class="visually-hidden">Chapter 12 · SCENIC+ (planned)</span></span></li>
+              <li data-chapter="13" class="is-planned"><span class="segment" title="Chapter 13 · Interpreting the results (planned)"><span class="visually-hidden">Chapter 13 · Interpreting the results (planned)</span></span></li>
+            </ol>
+          </nav>
+        </header>
+
+        <div class="io">
+          <div>
+            <p class="io-title">You will need</p>
+            <ul>
+              <li>The raw count matrix and the estimated number of cells of each sample (Chapter 3)</li>
+              <li>The <code>cellbender</code> environment, ideally on a server with an NVIDIA GPU (Chapter 1)</li>
+            </ul>
+          </div>
+          <div>
+            <p class="io-title">You will have</p>
+            <ul>
+              <li>For each sample, a count matrix with the background RNA removed, ready for Seurat, and CellBender's report on how it went</li>
+            </ul>
+          </div>
+        </div>
+
+        <aside class="callout callout-note" aria-label="Note">
+          <p class="callout-title">This chapter is optional</p>
+          <p>CellBender gives you counts with less background RNA, so a gene that is strongly expressed in one cell type no longer shows up faintly in all the others. It needs a GPU to run in reasonable time, and on a sample with little background it has little to remove. If you skip it, Chapter 6 starts from Cell Ranger ARC's filtered matrix, <code>filtered_feature_bc_matrix.h5</code>, instead, and nothing else in the guide changes.</p>
+        </aside>
+
+        <section aria-labelledby="what-it-removes">
+          <h2 id="what-it-removes"><span class="secnum">5.1</span>What ambient RNA is</h2>
+          <p>When nuclei are isolated, some of them break and release their RNA into the liquid. Every droplet then captures a little of this free-floating RNA along with whatever it was meant to hold. This background is called <strong>ambient RNA</strong>. Droplets without a nucleus hold nothing else, which is why the web summary in Chapter 3 reports how much of the data landed "in cells".</p>
+          <p>In the counts, ambient RNA looks like expression. Because it is a mix of all the cells in the sample, the genes of the most common or most active cell types appear at low levels in every other cell, which can blur clusters and add false differences between groups.</p>
+          <p><strong>CellBender</strong> learns what the background looks like from the empty droplets, which hold only background. For every droplet with a nucleus, it then estimates which of the counts came from that background and removes them, keeping the nucleus's own RNA (Figure 5.1). This is why it needs the <strong>raw</strong> matrix, with every barcode, empty droplets included, and not the filtered one.</p>
+          <figure class="fig" id="fig-5-1">
+            <img src="../assets/img/fig-5-1-ambient.svg" width="720" height="330" alt="Three panels. In the droplets: two droplets hold a nucleus with its own RNA plus a few background molecules; two empty droplets hold only background molecules. CellBender learns the background from the empty droplets, then estimates how much of it each nucleus's droplet also caught. After CellBender: the droplets with a nucleus keep the nucleus's own RNA and the background is removed.">
+            <figcaption><span class="fig-num">Figure 5.1</span>What CellBender removes. The empty droplets show what the background is made of; CellBender takes that much background out of each droplet with a nucleus and leaves the nucleus's own RNA.</figcaption>
+          </figure>
+          <p>How much CellBender can do depends on your sample, and you can judge it in advance from the <strong>barcode rank plot</strong> on the Gene Expression tab of the web summary (Figure 5.2). It ranks every barcode by its RNA count: the cells come first, then the curve drops to a flat stretch of empty droplets, the <strong>ambient plateau</strong>. According to CellBender's <a href="https://cellbender.readthedocs.io/en/v0.3.2/usage/index.html">documentation</a>:</p>
+          <ul>
+            <li>if the empty droplets hold very few counts, there is little background, and CellBender may not remove much;</li>
+            <li>if you can see a plateau and its droplets hold 50, 100 or a few hundred counts, CellBender can clean the sample a lot;</li>
+            <li>if there is so much background that you cannot see a plateau at all, CellBender will struggle too, and the problem lies with the sample itself.</li>
+          </ul>
+          <figure class="fig" id="fig-5-2">
+            <img src="../assets/img/fig-5-2-barcode-rank.svg" width="720" height="340" alt="A log-log plot of barcodes ranked by their RNA UMI count. Barcodes up to about rank 6,000 are cells, with thousands of UMIs each, and the curve then drops steeply to a flat plateau of empty droplets with tens of UMIs, which ends around rank 60,000 before a final fall. A dashed line marks expected cells at the end of the cells, about 6,000; another marks total droplets included a little way into the plateau, about 20,000.">
+            <figcaption><span class="fig-num">Figure 5.2</span>A mock barcode rank plot. Look for the steep drop after the cells and the flat ambient plateau after it: its height tells you how much background there is. The dashed lines mark the two numbers CellBender works out from this curve, explained in <a href="#run">5.2</a>.</figcaption>
+          </figure>
+        </section>
+
+        <section aria-labelledby="run">
+          <h2 id="run"><span class="secnum">5.2</span>Run CellBender</h2>
+          <p>First, name the sample and read its estimated number of cells from Cell Ranger ARC's <code>summary.csv</code>, the number you noted in Chapter 3. The <code>awk</code> line finds the column called <code>Estimated number of cells</code> and prints its value:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>PROJECT_DIR=$HOME/multiome
+SAMPLE=sample1
+CELLBENDER_DIR=$PROJECT_DIR/results/cellbender
+SUMMARY=$PROJECT_DIR/results/cellranger-arc/$SAMPLE/outs/summary.csv
+EXPECTED_CELLS=$(awk -F ',' 'NR == 1 { for (i = 1; i &lt;= NF; i++) if ($i == "Estimated number of cells") col = i } NR == 2 { print $col }' "$SUMMARY")
+echo "$EXPECTED_CELLS"
+mkdir -p "$CELLBENDER_DIR"</code></pre>
+          </figure>
+          <p>That number becomes CellBender's <code>--expected-cells</code>: where the cells end in Figure 5.2. Since version 0.3.0 CellBender can work it out by itself, but I gave it Cell Ranger ARC's estimate for each sample; its help says a rough number, within a factor of two, is enough. CellBender also picks <code>--total-droplets-included</code>, how far into the plateau to look, by itself.</p>
+          <p>CellBender trains a model for each sample, which takes a while even on a GPU, so it runs as a script. Save the script below as <code>run_cellbender.sh</code> in <code>$CELLBENDER_DIR</code>, either by downloading it or with <code>nano "$CELLBENDER_DIR/run_cellbender.sh"</code>. It takes the sample name and the expected number of cells:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>file: run_cellbender.sh</span><a class="code-download" href="../pipeline/05-cellbender/run_cellbender.sh" download>Download</a></figcaption>
+            <pre><code>#!/usr/bin/env bash
+set -euo pipefail
+
+SAMPLE=${1:?usage: run_cellbender.sh SAMPLE EXPECTED_CELLS}
+EXPECTED_CELLS=${2:?usage: run_cellbender.sh SAMPLE EXPECTED_CELLS}
+CELLBENDER_ENV=$HOME/multiome/envs/cellbender
+RAW_H5=$HOME/multiome/results/cellranger-arc/$SAMPLE/outs/raw_feature_bc_matrix.h5
+OUT_DIR=$HOME/multiome/results/cellbender/$SAMPLE
+
+mkdir -p "$OUT_DIR"
+cd "$OUT_DIR"
+"$CELLBENDER_ENV/bin/cellbender" remove-background \
+  --input "$RAW_H5" \
+  --output output.h5 \
+  --cuda \
+  --expected-cells "$EXPECTED_CELLS" \
+  --posterior-batch-size <span class="swap">512</span>
+"$CELLBENDER_ENV/bin/ptrepack" --complevel 5 output_filtered.h5:/matrix output_filtered_seurat.h5:/matrix</code></pre>
+          </figure>
+          <p>What each part does:</p>
+          <ul>
+            <li><code>--input</code> is the raw matrix from Chapter 3, and <code>--output</code> the name of the main output file. CellBender names all its other files after it.</li>
+            <li><code>--cuda</code> runs CellBender on the GPU. It uses one GPU per run.</li>
+            <li><code>--expected-cells</code> is the number you read above.</li>
+            <li><code>--posterior-batch-size</code> sets how many cells CellBender handles at once in its last step, which is where it uses the most GPU memory. The default is 128; I used <span class="swap">512</span>, which my GPUs had the memory for and which makes that step faster.</li>
+            <li>The last line rewrites the cells-only output, <code>output_filtered.h5</code>, into <code>output_filtered_seurat.h5</code>. CellBender's files hold extra information that Seurat's reader does not expect; CellBender's <a href="https://cellbender.readthedocs.io/en/v0.3.2/tutorial/index.html">tutorial</a> recommends this <code>ptrepack</code> command, from the PyTables package installed with CellBender, to make a file Seurat can read.</li>
+          </ul>
+          <p>Everything else stays at CellBender's defaults, as I left it: 150 rounds of training (<strong>epochs</strong>), a learning rate of 0.0001, and a target false positive rate of 0.01, explained in <a href="#outputs">5.3</a>. Cell Ranger ARC's raw matrix holds peaks as well as genes, and I let CellBender read both, which is its default. Its troubleshooting page notes that the many peaks make a run much longer, and that leaving them out with <code>--exclude-feature-types Peaks</code> is fine: they are then copied to the output unchanged. Chapter 6 takes the chromatin data from Cell Ranger ARC's own files, so either way works.</p>
+          <p>Now start the run and follow its log:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>cd "$CELLBENDER_DIR"
+nohup bash run_cellbender.sh "$SAMPLE" "$EXPECTED_CELLS" &gt; "$SAMPLE.log" 2&gt;&amp;1 &amp;
+tail -f "$SAMPLE.log"</code></pre>
+          </figure>
+          <p>The log reports each epoch as it trains. While it works, CellBender saves its progress in <code>ckpt.tar.gz</code> in the output folder, so a stopped run can continue (see below). When it finishes, the results are in <code>$CELLBENDER_DIR/sample1/</code>.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you have several samples</summary>
+            <p>With one GPU, run the samples one after another: set <code>SAMPLE</code> to the next one, repeat the first block above to read its expected number of cells, and start it when the previous run has finished. With several GPUs, give each sample its own. <code>CUDA_VISIBLE_DEVICES</code> tells a program which GPU it may use, numbered from 0 as <code>nvidia-smi</code> lists them. This is how I ran mine, one sample per GPU:</p>
+            <figure class="code" data-lang="bash">
+              <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+              <pre><code>cd "$CELLBENDER_DIR"
+gpu=0
+for s in sample1 sample2 sample3; do
+  n=$(awk -F ',' 'NR == 1 { for (i = 1; i &lt;= NF; i++) if ($i == "Estimated number of cells") col = i } NR == 2 { print $col }' "$PROJECT_DIR/results/cellranger-arc/$s/outs/summary.csv")
+  CUDA_VISIBLE_DEVICES=$gpu nohup bash run_cellbender.sh "$s" "$n" &gt; "$s.log" 2&gt;&amp;1 &amp;
+  gpu=$((gpu + 1))
+done</code></pre>
+            </figure>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If the GPU is on a different server</summary>
+            <p>This is how I worked. Set up the <code>cellbender</code> environment there (Chapter 1) with the same folder layout, copy each sample's raw matrix and <code>summary.csv</code> over with the script, run it there, and copy the results back. From your main server, replacing <code>you@gpu-server</code> with how you log in to the GPU server:</p>
+            <figure class="code" data-lang="bash">
+              <figcaption><span class="code-lang">Bash</span><span>terminal on your main server</span></figcaption>
+              <pre><code>ssh you@gpu-server "mkdir -p ~/multiome/results/cellranger-arc/$SAMPLE/outs ~/multiome/results/cellbender"
+scp "$PROJECT_DIR/results/cellranger-arc/$SAMPLE/outs/raw_feature_bc_matrix.h5" "$PROJECT_DIR/results/cellranger-arc/$SAMPLE/outs/summary.csv" "you@gpu-server:~/multiome/results/cellranger-arc/$SAMPLE/outs/"
+scp "$CELLBENDER_DIR/run_cellbender.sh" you@gpu-server:~/multiome/results/cellbender/</code></pre>
+            </figure>
+            <p>On the GPU server, run the first block of this section and the <code>nohup</code> command, as on a single server. When the run has finished, copy the results back:</p>
+            <figure class="code" data-lang="bash">
+              <figcaption><span class="code-lang">Bash</span><span>terminal on your main server</span></figcaption>
+              <pre><code>scp -r "you@gpu-server:~/multiome/results/cellbender/$SAMPLE" "$CELLBENDER_DIR/"</code></pre>
+            </figure>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If your server has no GPU</summary>
+            <p>Remove the <code>--cuda</code> line from the script. CellBender then runs on the CPU, which its documentation warns takes a long time on a full dataset. To speed it up, the documentation suggests analysing fewer features with a higher <code>--projected-ambient-count-threshold</code>, such as 2, and fewer droplets with a smaller <code>--total-droplets-included</code>; leaving out the peaks with <code>--exclude-feature-types Peaks</code> also helps.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If CellBender runs out of GPU memory</summary>
+            <p>Its last step uses the most memory. Lower <code>--posterior-batch-size</code> in the script, to the default 128 or to 64 as CellBender's troubleshooting page suggests, and start the same command again in the same folder: it continues from <code>ckpt.tar.gz</code> instead of training again.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If the run stops partway</summary>
+            <p>Read the end of the log for the reason, fix it, and start the same command again. CellBender finds <code>ckpt.tar.gz</code> in the output folder and continues from it, as long as the input and the settings are the same as before.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="outputs">
+          <h2 id="outputs"><span class="secnum">5.3</span>What comes out</h2>
+          <p>CellBender writes nine files into the sample's folder, and the script adds a tenth. Following the <a href="https://cellbender.readthedocs.io/en/v0.3.2/usage/index.html">documentation</a>:</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th scope="col">File</th><th scope="col">Holds</th><th scope="col">Used in</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>output_filtered_seurat.h5</code></td><td>The counts of the droplets CellBender called cells, background removed, in a form Seurat reads</td><td>Chapter 6</td></tr>
+                <tr><td><code>output_filtered.h5</code></td><td>The same, as CellBender wrote it, with its extra information</td><td>Source of the file above</td></tr>
+                <tr><td><code>output.h5</code></td><td>The counts of every barcode, background removed</td><td>Keep it</td></tr>
+                <tr><td><code>output_report.html</code></td><td>A report with plots, warnings and advice</td><td>This chapter (<a href="#check">5.4</a>)</td></tr>
+                <tr><td><code>output.pdf</code></td><td>Summary plots of the training</td><td>This chapter (<a href="#check">5.4</a>)</td></tr>
+                <tr><td><code>output_metrics.csv</code></td><td>Numbers that describe the run</td><td>This chapter (<a href="#check">5.4</a>)</td></tr>
+                <tr><td><code>output.log</code></td><td>CellBender's log</td><td>This chapter (<a href="#check">5.4</a>)</td></tr>
+                <tr><td><code>output_cell_barcodes.csv</code></td><td>The barcodes called cells</td><td>For reference</td></tr>
+                <tr><td><code>ckpt.tar.gz</code></td><td>The trained model, large</td><td>Re-running with other settings (below)</td></tr>
+                <tr><td><code>output_posterior.h5</code></td><td>Detailed probabilities behind the result</td><td>Not normally used</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The documentation says only <code>output_report.html</code> and <code>output.h5</code> need keeping if you will not run CellBender again; <code>ckpt.tar.gz</code> is the large one to delete when you need space.</p>
+          <p>CellBender also decides which droplets hold cells, from the RNA alone. It gives a high probability to any droplet that does not look like pure background, so it often calls more cells than Cell Ranger ARC did. That is expected: Chapter 6 keeps the cells Cell Ranger ARC called from both RNA and chromatin, and takes only their counts from CellBender's file.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you want to remove more background</summary>
+            <p>The <strong>false positive rate</strong>, <code>--fpr</code>, sets how much real signal CellBender may remove along with the background. Its default, 0.01, is what the documentation calls a fairly conservative setting, appropriate for most analyses; 0.05 or 0.1 remove more background at the cost of some signal. CellBender's help adds that 0 suits a group of samples that will be compared together for differential expression. You do not need to train again. Copy the first results aside, add <code>--fpr 0.05</code> to the <code>cellbender</code> command in the script, and start it again in the same folder: CellBender reuses <code>ckpt.tar.gz</code>, whose match ignores the false positive rate, and only writes the new counts over the old ones.</p>
+            <figure class="code" data-lang="bash">
+              <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+              <pre><code>cp -r "$CELLBENDER_DIR/$SAMPLE" "$CELLBENDER_DIR/${SAMPLE}_fpr001"
+cd "$CELLBENDER_DIR"
+nohup bash run_cellbender.sh "$SAMPLE" "$EXPECTED_CELLS" &gt; "$SAMPLE.log" 2&gt;&amp;1 &amp;</code></pre>
+            </figure>
+          </details>
+        </section>
+
+        <section aria-labelledby="check">
+          <h2 id="check"><span class="secnum">5.4</span>Check the result</h2>
+          <p>Copy the report and the PDF to your own computer, replacing <code>you@your-server</code> with how you log in, and open them:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal on your own computer</span></figcaption>
+            <pre><code>scp "you@your-server:~/multiome/results/cellbender/sample1/output_report.html" .
+scp "you@your-server:~/multiome/results/cellbender/sample1/output.pdf" .</code></pre>
+          </figure>
+          <p>CellBender's documentation suggests these checks:</p>
+          <ul>
+            <li><strong>The report</strong> lists any warnings, with advice on what to change.</li>
+            <li><strong>The learning curve</strong>, the top plot of the PDF, should rise and then level off. Large downward dips mean the training went off track: run it again with half the learning rate. A curve still rising at the end means it needed more epochs, though the documentation advises against going beyond 300.</li>
+            <li><strong>The cell probabilities</strong>, in the middle plot, should be close to either 0 or 1 for almost every droplet.</li>
+            <li><strong>The bottom plot</strong> projects what CellBender learned about each cell's expression. Groups in it usually match cell types, which is a good sign.</li>
+          </ul>
+          <p>Then look at the numbers of the run:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>cat "$CELLBENDER_DIR/$SAMPLE/output_metrics.csv"</code></pre>
+          </figure>
+          <p>Each line is a name and a value. <code>expected_cells</code> and <code>found_cells</code> compare your estimate with the cells CellBender called; <code>fraction_counts_removed_from_cells</code> is the share of the cells' counts it removed as background; <code>fraction_of_analyzed_droplets_that_are_nonempty</code> is how many of the droplets it looked at it called cells; and <code>convergence_indicator</code> summarises how well the training settled.</p>
+          <p>On most of my samples the report said the learning curve looked a little unusual and suggested a lower learning rate. I did not run them again: I kept Cell Ranger ARC's counts for my main analysis and used CellBender's to check genes where background could matter. Chapter 6 shows how to start from either.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you want to run again with a lower learning rate</summary>
+            <p>Move the first results aside so you can compare, add <code>--learning-rate 5e-5</code> (half the default) to the <code>cellbender</code> command in the script, and start it again:</p>
+            <figure class="code" data-lang="bash">
+              <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+              <pre><code>mv "$CELLBENDER_DIR/$SAMPLE" "$CELLBENDER_DIR/${SAMPLE}_first_run"
+cd "$CELLBENDER_DIR"
+nohup bash run_cellbender.sh "$SAMPLE" "$EXPECTED_CELLS" &gt; "$SAMPLE.log" 2&gt;&amp;1 &amp;</code></pre>
+            </figure>
+            <p>The documentation suggests keeping the run whose learning curve looks more like the expected shape.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="checkpoint">
+          <h2 id="checkpoint"><span class="secnum">5.5</span>Checkpoint</h2>
+          <p>Before moving on, make sure that for every sample:</p>
+          <ul>
+            <li>the log ends without an error, and the folder holds <code>output_filtered_seurat.h5</code>;</li>
+            <li>the report raises no warning you have not looked into, the learning curve levels off without large dips, and the cell probabilities sit near 0 or 1;</li>
+            <li><code>found_cells</code> is at least close to Cell Ranger ARC's estimate, and the share of counts removed fits what the ambient plateau suggested: small for a clean sample, larger for one with a lot of background.</li>
+          </ul>
+          <div class="io">
+            <div>
+              <p class="io-title">You now have</p>
+              <ul>
+                <li><code>output_filtered_seurat.h5</code> for each sample (used in Chapter 6)</li>
+                <li>CellBender's report and metrics, to compare with what you see in Chapter 6</li>
+              </ul>
+            </div>
+            <div>
+              <p class="io-title">Next</p>
+              <ul>
+                <li>Chapter 6 brings the RNA and chromatin data of each sample together and keeps the cells that pass quality control on both.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="further-reading">
+          <h2 id="further-reading"><span class="secnum">5.6</span>Further reading</h2>
+          <ul class="reading">
+            <li>CellBender documentation: <a href="https://cellbender.readthedocs.io/en/v0.3.2/usage/index.html">usage, outputs and quality checks</a>, <a href="https://cellbender.readthedocs.io/en/v0.3.2/troubleshooting/index.html">troubleshooting</a> (including ATAC data and GPU memory) and the <a href="https://cellbender.readthedocs.io/en/v0.3.2/tutorial/index.html">tutorial</a>, which covers loading the output in Seurat</li>
+            <li>Fleming and others, 2023, Nature Methods: <a href="https://www.nature.com/articles/s41592-023-01943-7">Unsupervised removal of systematic background noise from droplet-based single-cell experiments using CellBender</a></li>
+          </ul>
+        </section>
+
+        <nav class="pager" aria-label="Chapters">
+          <a class="prev" href="../chapters/04-souporcell.html" data-chapter="4">
+            <span class="label">Previous</span>
+            <span class="title">Chapter 4 · Splitting pooled samples</span>
+          </a>
+          <span class="next planned" data-chapter="6">
+            <span class="label">Next · planned</span>
+            <span class="title">Chapter 6 · Joint quality control</span>
+          </span>
+        </nav>
+      </article>
+
+      <footer class="site-footer">
+        <p>Stacy Kelly Bendezu Sayas · <a href="https://www.eyeregenerationlab.com/">KDRT's lab</a></p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

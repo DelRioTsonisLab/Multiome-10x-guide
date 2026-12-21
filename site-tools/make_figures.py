@@ -1196,6 +1196,168 @@ def souporcell_summary() -> str:
     )
 
 
+def ambient_rna() -> str:
+    rng = random.Random(SEED + 5)
+    width, height = 720, 330
+    own, soup = chapter_colors(5)["mark"], "#9a9a9a"
+    body = ["<defs>", arrow_marker("arrow", EDGE), "</defs>"]
+
+    def droplet(cx: float, cy: float, nucleus: bool, n_own: int, n_soup: int) -> None:
+        body.append(f'<circle cx="{cx}" cy="{cy}" r="34" fill="#f4f8fb" stroke="{AXIS}" '
+                    'stroke-width="1.2"/>')
+        if nucleus:
+            body.append(f'<circle cx="{cx}" cy="{cy}" r="15" fill="{chapter_colors(5)["tint"]}" '
+                        f'stroke="{chapter_colors(5)["soft"]}" stroke-width="1.5"/>')
+        placed: list[tuple[float, float]] = []
+        for kind, n in (("own", n_own), ("soup", n_soup)):
+            count = 0
+            while count < n:
+                a, r = rng.uniform(0, 2 * math.pi), rng.uniform(6 if kind == "own" else 19, 27)
+                if kind == "own" and nucleus:
+                    r = rng.uniform(2, 11)
+                x, y = cx + r * math.cos(a), cy + r * math.sin(a)
+                if all((x - px) ** 2 + (y - py) ** 2 > 30 for px, py in placed):
+                    placed.append((x, y))
+                    if kind == "own":
+                        body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.6" fill="{own}"/>')
+                    else:
+                        body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.3" fill="{SURFACE}" '
+                                    f'stroke="{soup}" stroke-width="1.3"/>')
+                    count += 1
+
+    titles = ((120, "In the droplets"), (360, "CellBender"), (600, "After CellBender"))
+    for x, title in titles:
+        body.append(text(x, 34, title, size=13.5, anchor="middle", weight=600))
+
+    droplet(70, 105, True, 7, 4)
+    droplet(170, 105, True, 6, 4)
+    droplet(70, 200, False, 0, 4)
+    droplet(170, 200, False, 0, 5)
+    body.append(text(120, 154, "droplets with a nucleus", size=11.5, anchor="middle",
+                     fill=INK_2))
+    body.append(text(120, 250, "empty droplets", size=11.5, anchor="middle", fill=INK_2))
+
+    body.append(f'<path d="M222 150 H262" stroke="{EDGE}" stroke-width="1.5" '
+                'marker-end="url(#arrow)"/>')
+    box_x, box_y, box_w, box_h = 270, 72, 180, 156
+    body.append(f'<rect x="{box_x}" y="{box_y}" width="{box_w}" height="{box_h}" rx="12" '
+                f'fill="#fafafa" stroke="#e5e5e5"/>')
+    lines = ("learns the background", "from the empty droplets,", "then estimates how much",
+             "of it each nucleus's", "droplet also caught")
+    for i, line in enumerate(lines):
+        body.append(text(360, box_y + 40 + i * 19, line, size=12, anchor="middle"))
+    body.append(f'<path d="M458 150 H498" stroke="{EDGE}" stroke-width="1.5" '
+                'marker-end="url(#arrow)"/>')
+
+    droplet(552, 150, True, 7, 0)
+    droplet(652, 150, True, 6, 0)
+    body.append(text(600, 202, "the nucleus's own RNA stays;", size=11.5, anchor="middle",
+                     fill=INK_2))
+    body.append(text(600, 218, "the background is removed", size=11.5, anchor="middle",
+                     fill=INK_2))
+
+    lx = 190
+    body.append(f'<circle cx="{lx}" cy="284" r="3.2" fill="{own}"/>')
+    body.append(text(lx + 10, 288.5, "RNA from the nucleus itself", size=12))
+    lx2 = lx + 210
+    body.append(f'<circle cx="{lx2}" cy="284" r="3" fill="{SURFACE}" stroke="{soup}" '
+                'stroke-width="1.4"/>')
+    body.append(text(lx2 + 10, 288.5, "ambient RNA (background)", size=12))
+    body.append(text(width - 12, height - 10, "Schematic - molecule counts are illustrative",
+                     size=11, anchor="end", fill=INK_2, italic=True))
+    return svg(
+        width, height,
+        "What CellBender removes",
+        "Three panels. In the droplets: two droplets hold a nucleus with its own RNA plus "
+        "a few background molecules; two empty droplets hold only background molecules. "
+        "CellBender learns the background from the empty droplets, then estimates how "
+        "much of it each nucleus's droplet also caught. After CellBender: the droplets "
+        "with a nucleus keep the nucleus's own RNA and the background is removed.",
+        body,
+    )
+
+
+def barcode_rank() -> str:
+    width, height = 720, 340
+    left, right, top, bottom = 84, 690, 40, 280
+    x_max, y_max = 6.0, 5.0
+
+    def px(v: float) -> float:
+        return left + v / x_max * (right - left)
+
+    def py(v: float) -> float:
+        return bottom - v / y_max * (bottom - top)
+
+    def curve(log_rank: float) -> float:
+        cells, plateau_end = math.log10(6000), math.log10(60000)
+        if log_rank < cells:
+            return 4.25 - 0.5 * log_rank / cells
+        if log_rank < cells + 0.2:
+            t = (log_rank - cells) / 0.2
+            return 3.75 - t * (3.75 - 1.9)
+        if log_rank < plateau_end:
+            return 1.9 - 0.25 * (log_rank - cells - 0.2) / (plateau_end - cells - 0.2)
+        t = min(1.0, (log_rank - plateau_end) / 0.55)
+        return 1.65 - t * 1.65
+
+    c5 = chapter_colors(5)
+    body = []
+    body.append(f'<rect x="{px(0)}" y="{top}" width="{px(math.log10(6000)) - px(0):.1f}" '
+                f'height="{bottom - top}" fill="{c5["tint"]}"/>')
+    body.append(f'<rect x="{px(math.log10(6000)):.1f}" y="{top}" '
+                f'width="{px(math.log10(60000)) - px(math.log10(6000)):.1f}" '
+                f'height="{bottom - top}" fill="#f3f3f3"/>')
+    for d in range(7):
+        body.append(f'<path d="M{px(d):.1f} {top} V{bottom}" stroke="#e4e4e4"/>')
+        body.append(text(px(d), bottom + 17, ("1", "10", "100", "1k", "10k", "100k", "1M")[d],
+                         size=11, anchor="middle", fill=INK_2))
+    for d in range(6):
+        body.append(f'<path d="M{left} {py(d):.1f} H{right}" stroke="#e4e4e4"/>')
+        body.append(text(left - 7, py(d) + 4, ("1", "10", "100", "1k", "10k", "100k")[d],
+                         size=11, anchor="end", fill=INK_2))
+    body.append(f'<rect x="{left}" y="{top}" width="{right - left}" height="{bottom - top}" '
+                f'fill="none" stroke="{AXIS}"/>')
+    points = []
+    steps = 240
+    for i in range(steps + 1):
+        lr = i / steps * 5.7
+        points.append(f"{px(lr):.1f},{py(curve(lr)):.1f}")
+    body.append(f'<polyline points="{" ".join(points)}" fill="none" stroke="{INK}" '
+                'stroke-width="2" stroke-linejoin="round"/>')
+
+    for value, label, anchor_dx in ((6000, "expected cells", -6),
+                                    (20000, "total droplets included", 6)):
+        x = px(math.log10(value))
+        body.append(f'<path d="M{x:.1f} {top} V{bottom}" stroke="{c5["ink"]}" '
+                    'stroke-width="1.5" stroke-dasharray="5 4"/>')
+        body.append(text(x + anchor_dx, top + 16, label, size=11.5, weight=600,
+                         anchor="end" if anchor_dx < 0 else "start", fill=c5["ink"],
+                         halo=True))
+    body.append(text((px(0) + px(math.log10(6000))) / 2, py(2.6), "cells", size=12.5,
+                     anchor="middle", weight=600, halo=True))
+    mid_plateau = (px(math.log10(6000)) + px(math.log10(60000))) / 2
+    body.append(text(mid_plateau, py(1.15), "empty droplets:", size=12, anchor="middle",
+                     weight=600, halo=True))
+    body.append(text(mid_plateau, py(1.15) + 15, "ambient plateau", size=12,
+                     anchor="middle", weight=600, halo=True))
+    body.append(text((left + right) / 2, bottom + 38, "Barcodes, ranked by RNA UMI count",
+                     size=11.5, anchor="middle", fill=INK_2))
+    body.append(text(26, (top + bottom) / 2, "RNA UMIs", size=11.5, anchor="middle",
+                     fill=INK_2, extra=f'transform="rotate(-90 26 {(top + bottom) / 2})"'))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock barcode rank plot",
+        "A log-log plot of barcodes ranked by their RNA UMI count. Barcodes up to about "
+        "rank 6,000 are cells, with thousands of UMIs each, and the curve then drops "
+        "steeply to a flat plateau of empty droplets with tens of UMIs, which ends "
+        "around rank 60,000 before a final fall. A dashed line marks expected cells at "
+        "the end of the cells, about 6,000; another marks total droplets included a "
+        "little way into the plateau, about 20,000.",
+        body,
+    )
+
+
 FIGURES = {
     "fig-0-1-roadmap.svg": roadmap,
     "fig-0-2-experiment.svg": experiment,
@@ -1209,6 +1371,8 @@ FIGURES = {
     "fig-3-2-cross-sensitivity.svg": cross_sensitivity,
     "fig-4-1-genotypes.svg": genotype_grid,
     "fig-4-2-summary.svg": souporcell_summary,
+    "fig-5-1-ambient.svg": ambient_rna,
+    "fig-5-2-barcode-rank.svg": barcode_rank,
 }
 
 

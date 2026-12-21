@@ -14,7 +14,7 @@ CHAPTERS: dict[int, tuple[str, str | None]] = {
     2: ("The assay and your data", "chapters/02-the-assay-and-your-data.html"),
     3: ("Cell Ranger ARC", "chapters/03-cellranger-arc.html"),
     4: ("Splitting pooled samples", "chapters/04-souporcell.html"),
-    5: ("Removing ambient RNA", None),
+    5: ("Removing ambient RNA", "chapters/05-cellbender.html"),
     6: ("Joint quality control", None),
     7: ("Clustering and annotation", None),
     8: ("Side analyses in R", None),
