@@ -1864,6 +1864,154 @@ def junk_umap() -> str:
     )
 
 
+def violin_path(cx: float, values: list[float], lo: float, hi: float, top: float,
+                bottom: float, half_width: float) -> str:
+    steps = 60
+    bw = (hi - lo) / 18
+    grid = [lo + (hi - lo) * i / steps for i in range(steps + 1)]
+    vmin, vmax = min(values), max(values)
+    dens = []
+    for g in grid:
+        if g < vmin - bw * 0.5 or g > vmax + bw * 0.5:
+            dens.append(0.0)
+            continue
+        dens.append(sum(math.exp(-((g - v) / bw) ** 2 / 2) for v in values))
+    peak = max(dens) or 1.0
+
+    def y(v: float) -> float:
+        return bottom - (v - lo) / (hi - lo) * (bottom - top)
+
+    right = [(cx + d / peak * half_width, y(g)) for g, d in zip(grid, dens)]
+    left = [(cx - d / peak * half_width, y(g)) for g, d in zip(grid, dens)][::-1]
+    pts = right + left
+    return "M" + " L".join(f"{px:.1f},{py:.1f}" for px, py in pts) + " Z"
+
+
+def qc_violins() -> str:
+    rng = random.Random(SEED + 11)
+    width, height = 720, 470
+    c6 = chapter_colors(6)
+    before_col, after_col = "#c9c9c9", c6["mark"]
+    rows = (
+        ("RNA (expression)", (
+            ("nCount_RNA", lambda: rng.gauss(3.6, 0.32) + (rng.random() < 0.04) * 0.9,
+             (2.0, 5.0), (2.9, 4.3), "log10"),
+            ("nFeature_RNA", lambda: 0.78 * rng.gauss(3.6, 0.32) + 0.6 + (rng.random() < 0.04) * 0.6,
+             (2.0, 4.3), (2.65, 3.75), "log10"),
+            ("percent.mt", lambda: abs(rng.gauss(4, 3)) + (rng.random() < 0.07) * 20,
+             (0.0, 35.0), (0.0, 20.0), ""),
+        )),
+        ("Chromatin (TSS and nucleosomes)", (
+            ("nCount_ATAC", lambda: rng.gauss(3.75, 0.35) + (rng.random() < 0.04) * 0.9,
+             (2.0, 5.3), (2.9, 4.6), "log10"),
+            ("TSS.enrichment", lambda: max(0.1, rng.gauss(6, 1.6) - (rng.random() < 0.07) * 5),
+             (0.0, 12.0), (1.5, 12.0), ""),
+            ("nucleosome_signal", lambda: max(0.05, rng.gauss(0.55, 0.16) + (rng.random() < 0.05) * 0.7),
+             (0.0, 1.8), (0.0, 1.0), ""),
+        )),
+    )
+    body: list[str] = []
+    pw, ph, gx = 196, 150, 36
+    for r, (row_title, panels) in enumerate(rows):
+        top0 = 40 + r * 205
+        body.append(text(20, top0 - 14, row_title, size=13.5, weight=600))
+        for i, (name, draw, rng_y, keep, scale) in enumerate(panels):
+            left = 54 + i * (pw + gx)
+            top, bottom = top0 + 8, top0 + 8 + ph
+            values = [draw() for _ in range(700)]
+            kept = [v for v in values if keep[0] < v < keep[1]]
+            body.append(f'<rect x="{left}" y="{top}" width="{pw}" height="{ph}" fill="{SURFACE}" '
+                        f'stroke="{AXIS}"/>')
+            body.append(f'<text class="mono" x="{left + pw / 2}" y="{top - 6}" font-size="11.5" '
+                        f'text-anchor="middle" fill="{INK}" font-weight="600">{escape(name)}</text>')
+            for k, (vals, col, label) in enumerate(((values, before_col, "before"),
+                                                     (kept, after_col, "after"))):
+                cx = left + pw * (0.3 + 0.4 * k)
+                body.append(f'<path d="{violin_path(cx, vals, rng_y[0], rng_y[1], top + 4, bottom - 4, 34)}" '
+                            f'fill="{col}" stroke="{INK_2}" stroke-width="0.6"/>')
+                body.append(text(cx, bottom + 15, label, size=11, anchor="middle", fill=INK_2))
+            def nice(v: float) -> str:
+                if not scale:
+                    return f"{v:g}"
+                raw = 10 ** v
+                digits = int(math.floor(math.log10(raw)))
+                return f"{round(raw, -digits):,.0f}"
+
+            lo_lab, hi_lab = nice(rng_y[0]), nice(rng_y[1])
+            body.append(text(left - 5, bottom - 2, lo_lab, size=10, anchor="end", fill=INK_2))
+            body.append(text(left - 5, top + 9, hi_lab, size=10, anchor="end", fill=INK_2))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock QC violin plots before and after filtering",
+        "Two rows of violin plots of simulated cells. RNA row: UMIs, genes and "
+        "mitochondrial percentage; chromatin row: fragments in peaks, TSS enrichment and "
+        "nucleosome signal. Each panel shows a grey violin before filtering, with long "
+        "thin tails, next to a coloured violin after filtering, whose body is the same but "
+        "whose tails are trimmed.",
+        body,
+    )
+
+
+def pca_qc() -> str:
+    rng = random.Random(SEED + 12)
+    width, height = 720, 360
+    body: list[str] = []
+    panels = ((60, 330, "coloured by individual"), (410, 680, "coloured by UMIs"))
+    cells = []
+    for _ in range(520):
+        pc1 = rng.gauss(0, 1)
+        pc2 = rng.gauss(0, 0.8)
+        umis = 3.6 + 0.32 * pc1 + rng.gauss(0, 0.12)
+        cells.append((pc1, pc2, rng.randrange(3), umis))
+    for left, right, title in panels:
+        top, bottom = 50, 290
+
+        def px(v: float) -> float:
+            return left + (v + 3.2) / 6.4 * (right - left)
+
+        def py(v: float) -> float:
+            return bottom - (v + 2.6) / 5.2 * (bottom - top)
+
+        body.append(f'<rect x="{left}" y="{top}" width="{right - left}" height="{bottom - top}" '
+                    f'fill="{SURFACE}" stroke="{AXIS}"/>')
+        body.append(text((left + right) / 2, top - 12, title, size=13.5, anchor="middle",
+                         weight=600))
+        body.append(text((left + right) / 2, bottom + 20, "PC 1", size=11.5, anchor="middle",
+                         fill=INK_2))
+        body.append(text(left - 12, (top + bottom) / 2, "PC 2", size=11.5, anchor="middle",
+                         fill=INK_2,
+                         extra=f'transform="rotate(-90 {left - 12} {(top + bottom) / 2})"'))
+        for pc1, pc2, ind, umis in cells:
+            pc1 = min(max(pc1, -3.1), 3.1)
+            pc2 = min(max(pc2, -2.5), 2.5)
+            if title.endswith("individual"):
+                fill = SERIES[ind]
+            else:
+                fill = sequential(0.1 + 0.9 * (umis - 2.9) / 1.4)
+            body.append(f'<circle cx="{px(pc1):.1f}" cy="{py(pc2):.1f}" r="2.4" fill="{fill}" '
+                        'fill-opacity="0.85"/>')
+    for k in range(3):
+        x = 120 + k * 90
+        body.append(f'<circle cx="{x}" cy="326" r="4" fill="{SERIES[k]}"/>')
+        body.append(text(x + 9, 330.5, f"cluster{k}", size=12))
+    body.append(text(470, 330.5, "fewer UMIs", size=12, anchor="end", fill=INK_2))
+    for i in range(20):
+        body.append(f'<rect x="{476 + i * 6}" y="320" width="6.5" height="12" '
+                    f'fill="{sequential(0.1 + 0.9 * i / 19)}"/>')
+    body.append(text(602, 330.5, "more UMIs", size=12, fill=INK_2))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock PCA plots for quality control",
+        "Two plots of the same simulated cells on the first two principal components. "
+        "Left, coloured by individual: the three individuals overlap evenly. Right, "
+        "coloured by UMIs: the colour changes smoothly from left to right along PC 1, so "
+        "PC 1 follows each cell's UMI count.",
+        body,
+    )
+
+
 FIGURES = {
     "fig-0-1-roadmap.svg": roadmap,
     "fig-0-2-experiment.svg": experiment,
@@ -1881,11 +2029,13 @@ FIGURES = {
     "fig-5-2-barcode-rank.svg": barcode_rank,
     "fig-6-1-qc-scatter.svg": qc_scatter,
     "fig-6-2-fragment-lengths.svg": fragment_lengths,
-    "fig-6-3-rna-mt.svg": rna_mt_scatter,
-    "fig-6-4-tss-profile.svg": tss_profile,
-    "fig-6-5-thresholds.svg": threshold_histograms,
-    "fig-6-6-rna-vs-atac.svg": joint_counts,
-    "fig-6-7-junk-umap.svg": junk_umap,
+    "fig-6-3-violins.svg": qc_violins,
+    "fig-6-4-rna-mt.svg": rna_mt_scatter,
+    "fig-6-5-tss-profile.svg": tss_profile,
+    "fig-6-6-thresholds.svg": threshold_histograms,
+    "fig-6-7-rna-vs-atac.svg": joint_counts,
+    "fig-6-8-pca.svg": pca_qc,
+    "fig-6-9-junk-umap.svg": junk_umap,
 }
 
 

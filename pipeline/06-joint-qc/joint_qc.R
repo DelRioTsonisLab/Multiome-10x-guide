@@ -67,7 +67,12 @@ obj <- NucleosomeSignal(obj)
 obj <- TSSEnrichment(obj, fast = FALSE)
 
 qc_features <- c("nCount_RNA", "nFeature_RNA", "percent.mt", "nCount_ATAC", "TSS.enrichment", "nucleosome_signal")
-ggsave(file.path(qc_dir, paste0(sample, "_qc_before.png")), VlnPlot(obj, features = qc_features, ncol = 6, pt.size = 0), width = 18, height = 5)
+rna_features <- c("nCount_RNA", "nFeature_RNA", "percent.mt", "percent.rb", "percent.blood")
+atac_features <- c("nCount_ATAC", "nFeature_ATAC", "TSS.enrichment", "nucleosome_signal")
+rna_violins_before <- VlnPlot(obj, features = rna_features, ncol = 5, pt.size = 0)
+atac_violins_before <- VlnPlot(obj, features = atac_features, ncol = 4, pt.size = 0)
+ggsave(file.path(qc_dir, paste0(sample, "_rna_violins.png")), rna_violins_before, width = 20, height = 5)
+ggsave(file.path(qc_dir, paste0(sample, "_atac_violins.png")), atac_violins_before, width = 16, height = 5)
 ggsave(file.path(qc_dir, paste0(sample, "_atac_density.png")), DensityScatter(obj, x = "nCount_ATAC", y = "TSS.enrichment", log_x = TRUE, quantiles = TRUE), width = 6, height = 5)
 ggsave(file.path(qc_dir, paste0(sample, "_fragment_lengths.png")), FragmentHistogram(obj, region = "1-1-2000000"), width = 6, height = 4)
 round(sapply(obj[[qc_features]], quantile, probs = c(0.01, 0.05, 0.5, 0.95, 0.99)), 2)
@@ -146,7 +151,12 @@ cells_before <- ncol(obj)
 obj <- subset(obj, cells = rownames(qc_data)[qc_data$kept])
 c(before = cells_before, after = ncol(obj))
 
-ggsave(file.path(qc_dir, paste0(sample, "_qc_after.png")), VlnPlot(obj, features = qc_features, ncol = 6, pt.size = 0), width = 18, height = 5)
+ggsave(file.path(qc_dir, paste0(sample, "_rna_violins_before_after.png")),
+  rna_violins_before / VlnPlot(obj, features = rna_features, ncol = 5, pt.size = 0),
+  width = 20, height = 9)
+ggsave(file.path(qc_dir, paste0(sample, "_atac_violins_before_after.png")),
+  atac_violins_before / VlnPlot(obj, features = atac_features, ncol = 4, pt.size = 0),
+  width = 16, height = 9)
 
 DefaultAssay(obj) <- "RNA"
 obj <- NormalizeData(obj)
@@ -154,6 +164,13 @@ obj <- FindVariableFeatures(obj, nfeatures = 2000)
 obj <- ScaleData(obj)
 obj <- RunPCA(obj, npcs = 100, verbose = FALSE)
 ggsave(file.path(qc_dir, paste0(sample, "_elbow.png")), ElbowPlot(obj, ndims = 100), width = 7, height = 5)
+
+ggsave(file.path(qc_dir, paste0(sample, "_pca.png")),
+  DimPlot(obj, reduction = "pca", group.by = "individual") +
+    (FeaturePlot(obj, reduction = "pca", features = c("nCount_RNA", "percent.mt", "percent.rb", "percent.blood"), ncol = 4) & scale_colour_viridis_c()),
+  width = 30, height = 6)
+ggsave(file.path(qc_dir, paste0(sample, "_pca_loadings.png")), VizDimLoadings(obj, dims = 1:4, reduction = "pca", ncol = 4), width = 16, height = 6)
+round(cor(Embeddings(obj, reduction = "pca")[, 1:10], obj$nCount_RNA), 2)
 
 obj <- FindNeighbors(obj, dims = 1:50)
 obj <- FindClusters(obj, resolution = 1.5)

@@ -268,7 +268,7 @@ table(obj$individual)</code></pre>
               <pre><code>cells &lt;- colnames(rna_counts)
 obj &lt;- CreateSeuratObject(counts = rna_counts[, cells], project = sample, min.cells = 5)</code></pre>
             </figure>
-            <p>Without souporcell, no doublets are removed at this stage; the upper thresholds on counts below take out the most obvious ones. Skip the plot split by individual in <a href="#metrics">6.4</a> too.</p>
+            <p>Without souporcell, no doublets are removed at this stage; the upper thresholds on counts below take out the most obvious ones. Skip the plot split by individual in <a href="#metrics">6.4</a> too, and leave out the <code>DimPlot</code> coloured by individual in <a href="#junk-clusters">6.6</a>.</p>
           </details>
         </section>
 
@@ -333,11 +333,21 @@ obj[["percent.blood"]] &lt;- PercentageFeatureSet(obj, features = blood_genes, a
 obj &lt;- NucleosomeSignal(obj)
 obj &lt;- TSSEnrichment(obj, fast = FALSE)</code></pre>
           </figure>
-          <p>Now look at all six metrics. The server has no screen, so the plots go into files in <code>results/qc</code>: one violin plot per metric, Signac's density scatter of fragments against TSS enrichment, with lines at its percentiles, and the fragment length histogram for the first 2 Mb of chromosome <span class="swap">1</span>. The last line prints the percentiles of each metric as a table:</p>
+          <p>Now look at the metrics. The server has no screen, so the plots go into files in <code>results/qc</code>. First come two sets of violin plots, one per kind of data, as I made them for every sample:</p>
+          <ul>
+            <li>the <strong>RNA (expression)</strong> set: UMIs, genes, and the mitochondrial, ribosomal and hemoglobin shares;</li>
+            <li>the <strong>chromatin</strong> set: fragments in peaks, <code>nFeature_ATAC</code> (how many peaks have at least one fragment), TSS enrichment and nucleosome signal.</li>
+          </ul>
+          <p>Then Signac's density scatter of fragments against TSS enrichment, with lines at its percentiles, and the fragment length histogram for the first 2 Mb of chromosome <span class="swap">1</span>. The last line prints the percentiles of the six filtering metrics as a table:</p>
           <figure class="code" data-lang="r">
             <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
             <pre><code>qc_features &lt;- c("nCount_RNA", "nFeature_RNA", "percent.mt", "nCount_ATAC", "TSS.enrichment", "nucleosome_signal")
-ggsave(file.path(qc_dir, paste0(sample, "_qc_before.png")), VlnPlot(obj, features = qc_features, ncol = 6, pt.size = 0), width = 18, height = 5)
+rna_features &lt;- c("nCount_RNA", "nFeature_RNA", "percent.mt", "percent.rb", "percent.blood")
+atac_features &lt;- c("nCount_ATAC", "nFeature_ATAC", "TSS.enrichment", "nucleosome_signal")
+rna_violins_before &lt;- VlnPlot(obj, features = rna_features, ncol = 5, pt.size = 0)
+atac_violins_before &lt;- VlnPlot(obj, features = atac_features, ncol = 4, pt.size = 0)
+ggsave(file.path(qc_dir, paste0(sample, "_rna_violins.png")), rna_violins_before, width = 20, height = 5)
+ggsave(file.path(qc_dir, paste0(sample, "_atac_violins.png")), atac_violins_before, width = 16, height = 5)
 ggsave(file.path(qc_dir, paste0(sample, "_atac_density.png")), DensityScatter(obj, x = "nCount_ATAC", y = "TSS.enrichment", log_x = TRUE, quantiles = TRUE), width = 6, height = 5)
 ggsave(file.path(qc_dir, paste0(sample, "_fragment_lengths.png")), FragmentHistogram(obj, region = "<span class="swap">1</span>-1-2000000"), width = 6, height = 4)
 round(sapply(obj[[qc_features]], quantile, probs = c(0.01, 0.05, 0.5, 0.95, 0.99)), 2)</code></pre>
@@ -347,7 +357,11 @@ round(sapply(obj[[qc_features]], quantile, probs = c(0.01, 0.05, 0.5, 0.95, 0.99
             <figcaption><span class="code-lang">Bash</span><span>terminal on your own computer</span></figcaption>
             <pre><code>scp "you@your-server:~/multiome/results/qc/sample1_*.png" .</code></pre>
           </figure>
-          <p>In the violin plots, look for each metric's main body and its tails. The fragment histogram should show the steps of Figure 6.2; if it is a smooth slope with no peak for one nucleosome, the chromatin of that sample was poorly preserved.</p>
+          <p>In each violin, look for the metric's main body and its tails: the body is your typical cell, and the long, thin tails above and below are the cells the thresholds will remove (Figure 6.3). You will draw both sets again after filtering, to compare. The fragment histogram should show the steps of Figure 6.2; if it is a smooth slope with no peak for one nucleosome, the chromatin of that sample was poorly preserved.</p>
+          <figure class="fig" id="fig-6-3">
+            <img src="../assets/img/fig-6-3-violins.svg" width="720" height="470" alt="Two rows of violin plots of simulated cells. RNA row: UMIs, genes and mitochondrial percentage; chromatin row: fragments in peaks, TSS enrichment and nucleosome signal. Each panel shows a grey violin before filtering, with long thin tails, next to a coloured violin after filtering, whose body is the same but whose tails are trimmed.">
+            <figcaption><span class="fig-num">Figure 6.3</span>Mock RNA and chromatin violins, before and after filtering. Look for long, thin tails before; after, the body of each violin should be unchanged and only the tails gone. A body that changes shape means a threshold cut into typical cells.</figcaption>
+          </figure>
 
           <h3>More views of the RNA</h3>
           <p>Before you settle on a mitochondrial threshold, look at this sample's own distribution. This plot draws it with reference lines at 5, 10, 15 and 20%, as I drew it for each sample:</p>
@@ -378,10 +392,10 @@ ggsave(file.path(qc_dir, paste0(sample, "_rna_scatter.png")),
     geom_point(size = 0.4) + scale_x_log10() + scale_y_log10() + scale_colour_viridis_c(),
   width = 6, height = 5)</code></pre>
           </figure>
-          <p><code>obj[[]]</code> is the table of every cell's measurements, which plain <code>ggplot</code> can draw. Healthy cells form a tight diagonal band. Cells that sit low on it and are coloured by a high mitochondrial share are the damaged ones the mitochondrial threshold is for (Figure 6.3).</p>
-          <figure class="fig" id="fig-6-3">
-            <img src="../assets/img/fig-6-3-rna-mt.svg" width="720" height="360" alt="Simulated cells plotted by UMIs against genes on log scales, coloured from light to dark by their mitochondrial percentage. The main cloud is light, with a low share; a separate group with few UMIs at the lower left is dark, with a high share.">
-            <figcaption><span class="fig-num">Figure 6.3</span>A mock RNA scatter coloured by mitochondrial share. Look for a group at the low end of the band with a high share: those are damaged nuclei or nuclei with cytoplasm still attached.</figcaption>
+          <p><code>obj[[]]</code> is the table of every cell's measurements, which plain <code>ggplot</code> can draw. Healthy cells form a tight diagonal band. Cells that sit low on it and are coloured by a high mitochondrial share are the damaged ones the mitochondrial threshold is for (Figure 6.4).</p>
+          <figure class="fig" id="fig-6-4">
+            <img src="../assets/img/fig-6-4-rna-mt.svg" width="720" height="360" alt="Simulated cells plotted by UMIs against genes on log scales, coloured from light to dark by their mitochondrial percentage. The main cloud is light, with a low share; a separate group with few UMIs at the lower left is dark, with a high share.">
+            <figcaption><span class="fig-num">Figure 6.4</span>A mock RNA scatter coloured by mitochondrial share. Look for a group at the low end of the band with a high share: those are damaged nuclei or nuclei with cytoplasm still attached.</figcaption>
           </figure>
           <h3>More views of the chromatin</h3>
           <p>The TSS profile is the average chromatin signal around gene start sites, here for the cells above and below the median TSS enrichment:</p>
@@ -390,10 +404,10 @@ ggsave(file.path(qc_dir, paste0(sample, "_rna_scatter.png")),
             <pre><code>obj$tss_half &lt;- ifelse(obj$TSS.enrichment &gt; median(obj$TSS.enrichment), "upper half", "lower half")
 ggsave(file.path(qc_dir, paste0(sample, "_tss_profile.png")), TSSPlot(obj, group.by = "tss_half"), width = 8, height = 4)</code></pre>
           </figure>
-          <p>Both halves should rise to a clear peak at the start site, the upper half higher (Figure 6.4). A lower half that stays nearly flat means many cells carry little signal at start sites, and the TSS threshold will matter more for this sample.</p>
-          <figure class="fig" id="fig-6-4">
-            <img src="../assets/img/fig-6-4-tss-profile.svg" width="720" height="320" alt="Average ATAC signal from 1,000 bp before to 1,000 bp after transcription start sites, relative to the signal at the flanks, which sits at 1. Two simulated groups of cells: the upper half by TSS enrichment peaks at about 5 at the start site; the lower half peaks at about 2. Both have a clear peak.">
-            <figcaption><span class="fig-num">Figure 6.4</span>A mock TSS profile. Look for a peak at the start site in both halves; the signal far from it sits at 1 by construction, because each cell is measured against its own flanks.</figcaption>
+          <p>Both halves should rise to a clear peak at the start site, the upper half higher (Figure 6.5). A lower half that stays nearly flat means many cells carry little signal at start sites, and the TSS threshold will matter more for this sample.</p>
+          <figure class="fig" id="fig-6-5">
+            <img src="../assets/img/fig-6-5-tss-profile.svg" width="720" height="320" alt="Average ATAC signal from 1,000 bp before to 1,000 bp after transcription start sites, relative to the signal at the flanks, which sits at 1. Two simulated groups of cells: the upper half by TSS enrichment peaks at about 5 at the start site; the lower half peaks at about 2. Both have a clear peak.">
+            <figcaption><span class="fig-num">Figure 6.5</span>A mock TSS profile. Look for a peak at the start site in both halves; the signal far from it sits at 1 by construction, because each cell is measured against its own flanks.</figcaption>
           </figure>
           <p>Last, for a pooled library, the same violin plots split by individual, which shows whether one individual's nuclei are in worse shape than the others':</p>
           <figure class="code" data-lang="r">
@@ -474,10 +488,10 @@ ggsave(file.path(qc_dir, paste0(sample, "_thresholds.png")),
     facet_wrap(~ metric, scales = "free", ncol = 3),
   width = 12, height = 7)</code></pre>
           </figure>
-          <p>Each line should cut off a thin tail, not the body of a distribution (Figure 6.5). If a line cuts into the body, move it and run the last three blocks again.</p>
-          <figure class="fig" id="fig-6-5">
-            <img src="../assets/img/fig-6-5-thresholds.svg" width="720" height="440" alt="Six histograms of simulated cells: RNA UMIs, genes, mitochondrial percentage, ATAC fragments in peaks, TSS enrichment and nucleosome signal. Dashed lines mark the thresholds; each cuts off a thin tail, and the bulk of every distribution lies between them.">
-            <figcaption><span class="fig-num">Figure 6.5</span>Mock histograms with thresholds. Look for every dashed line to sit in a tail, with the bulk of the distribution on the kept side.</figcaption>
+          <p>Each line should cut off a thin tail, not the body of a distribution (Figure 6.6). If a line cuts into the body, move it and run the last three blocks again.</p>
+          <figure class="fig" id="fig-6-6">
+            <img src="../assets/img/fig-6-6-thresholds.svg" width="720" height="440" alt="Six histograms of simulated cells: RNA UMIs, genes, mitochondrial percentage, ATAC fragments in peaks, TSS enrichment and nucleosome signal. Dashed lines mark the thresholds; each cuts off a thin tail, and the bulk of every distribution lies between them.">
+            <figcaption><span class="fig-num">Figure 6.6</span>Mock histograms with thresholds. Look for every dashed line to sit in a tail, with the bulk of the distribution on the kept side.</figcaption>
           </figure>
           <p>Last, the view that only Multiome data gives: each cell's RNA count against its chromatin count, coloured by whether it is kept:</p>
           <figure class="code" data-lang="r">
@@ -487,10 +501,10 @@ ggsave(file.path(qc_dir, paste0(sample, "_thresholds.png")),
     geom_point(size = 0.4) + scale_x_log10() + scale_y_log10(),
   width = 6, height = 5)</code></pre>
           </figure>
-          <p>Most cells follow a diagonal: a nucleus with more RNA usually also gives more fragments. The cells to notice are those that look normal on one axis and fail on the other, the cases a single kind of data would have let through (Figure 6.6).</p>
-          <figure class="fig" id="fig-6-6">
-            <img src="../assets/img/fig-6-6-rna-vs-atac.svg" width="720" height="360" alt="Simulated cells plotted by RNA UMIs against ATAC fragments in peaks, both on log scales. Most cells form a diagonal cloud and pass every threshold. Three groups fail: cells with normal RNA but too few fragments, cells with normal chromatin but few UMIs, and a few cells high on both.">
-            <figcaption><span class="fig-num">Figure 6.6</span>Mock RNA against chromatin counts. Look for the kept cells forming one diagonal cloud, with the removed cells off to one side of it: low on one kind of data, or high on both.</figcaption>
+          <p>Most cells follow a diagonal: a nucleus with more RNA usually also gives more fragments. The cells to notice are those that look normal on one axis and fail on the other, the cases a single kind of data would have let through (Figure 6.7).</p>
+          <figure class="fig" id="fig-6-7">
+            <img src="../assets/img/fig-6-7-rna-vs-atac.svg" width="720" height="360" alt="Simulated cells plotted by RNA UMIs against ATAC fragments in peaks, both on log scales. Most cells form a diagonal cloud and pass every threshold. Three groups fail: cells with normal RNA but too few fragments, cells with normal chromatin but few UMIs, and a few cells high on both.">
+            <figcaption><span class="fig-num">Figure 6.7</span>Mock RNA against chromatin counts. Look for the kept cells forming one diagonal cloud, with the removed cells off to one side of it: low on one kind of data, or high on both.</figcaption>
           </figure>
 
           <h3>Filter</h3>
@@ -501,11 +515,17 @@ ggsave(file.path(qc_dir, paste0(sample, "_thresholds.png")),
 obj &lt;- subset(obj, cells = rownames(qc_data)[qc_data$kept])
 c(before = cells_before, after = ncol(obj))</code></pre>
           </figure>
-          <p>The last line prints how many cells you had and how many remain. Draw the violin plots again for the cells you kept:</p>
+          <p>The last line prints how many cells you had and how many remain. Draw both sets of violins again, with the plots from before filtering above and the ones after below, as in Figure 6.3:</p>
           <figure class="code" data-lang="r">
             <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
-            <pre><code>ggsave(file.path(qc_dir, paste0(sample, "_qc_after.png")), VlnPlot(obj, features = qc_features, ncol = 6, pt.size = 0), width = 18, height = 5)</code></pre>
+            <pre><code>ggsave(file.path(qc_dir, paste0(sample, "_rna_violins_before_after.png")),
+  rna_violins_before / VlnPlot(obj, features = rna_features, ncol = 5, pt.size = 0),
+  width = 20, height = 9)
+ggsave(file.path(qc_dir, paste0(sample, "_atac_violins_before_after.png")),
+  atac_violins_before / VlnPlot(obj, features = atac_features, ncol = 4, pt.size = 0),
+  width = 16, height = 9)</code></pre>
           </figure>
+          <p>The <code>/</code> stacks two plots, one above the other. Compare each pair: the tails should be gone and the bodies unchanged.</p>
           <details class="edge-case">
             <summary><span class="edge-tag">Edge case</span>If you have several samples</summary>
             <p>Choose thresholds for each sample on its own: samples differ in depth and quality, so one set of numbers rarely fits all, and I set mine sample by sample. Then the samples need a common set of peaks before they can be analysed together. The simplest way is the one I used: build one object from the combined output of Cell Ranger ARC's <code>aggr</code> (Chapter 3), whose matrix and fragments file already share one peak set. In it, each barcode ends in <code>-1</code>, <code>-2</code> and so on, in the order of the samples in <code>aggr.csv</code>. Use the paths of the <code>aggr</code> output in the first block, and give souporcell's barcodes for the sample in position <code>k</code> the same ending before matching them, for example for the second sample:</p>
@@ -531,7 +551,27 @@ obj &lt;- ScaleData(obj)
 obj &lt;- RunPCA(obj, npcs = <span class="swap">100</span>, verbose = FALSE)
 ggsave(file.path(qc_dir, paste0(sample, "_elbow.png")), ElbowPlot(obj, ndims = <span class="swap">100</span>), width = 7, height = 5)</code></pre>
           </figure>
-          <p>The <strong>elbow plot</strong> shows how much variation each principal component captures. The curve drops steeply and then flattens; use the components up to where it flattens. I used the first <span class="swap">50</span>:</p>
+          <p><strong>Principal component analysis</strong> (PCA) summarises thousands of genes in a few dozen <strong>principal components</strong> (PCs), each a direction along which cells differ. Before clustering on them, check what the first ones capture. These plots show the cells on the first two PCs coloured by individual and by four QC metrics, the genes that weigh most in the first four PCs, and how strongly each of the first ten PCs follows a cell's UMI count:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>ggsave(file.path(qc_dir, paste0(sample, "_pca.png")),
+  DimPlot(obj, reduction = "pca", group.by = "individual") +
+    (FeaturePlot(obj, reduction = "pca", features = c("nCount_RNA", "percent.mt", "percent.rb", "percent.blood"), ncol = 4) &amp; scale_colour_viridis_c()),
+  width = 30, height = 6)
+ggsave(file.path(qc_dir, paste0(sample, "_pca_loadings.png")), VizDimLoadings(obj, dims = 1:4, reduction = "pca", ncol = 4), width = 16, height = 6)
+round(cor(Embeddings(obj, reduction = "pca")[, 1:10], obj$nCount_RNA), 2)</code></pre>
+          </figure>
+          <p>What to look for (Figure 6.8):</p>
+          <ul>
+            <li><strong>By individual:</strong> individuals from the same condition should overlap. One that sits apart on its own may differ in quality; check it in the violins split by individual.</li>
+            <li><strong>By UMIs:</strong> a colour that changes smoothly along a PC, and a high correlation in the printed table, mean that PC follows how many molecules each cell had rather than biology. Some of that is normal; Chapter 7 deals with it when it normalises the data.</li>
+            <li><strong>By the shares, and in the loadings:</strong> a PC that sets apart a group high in a share, or whose top genes are mitochondrial, ribosomal or hemoglobin genes, points to the junk the clustering below should isolate.</li>
+          </ul>
+          <figure class="fig" id="fig-6-8">
+            <img src="../assets/img/fig-6-8-pca.svg" width="720" height="360" alt="Two plots of the same simulated cells on the first two principal components. Left, coloured by individual: the three individuals overlap evenly. Right, coloured by UMIs: the colour changes smoothly from left to right along PC 1, so PC 1 follows each cell's UMI count.">
+            <figcaption><span class="fig-num">Figure 6.8</span>Mock PCA plots. Look for the individuals mixing evenly, as on the left, and notice when the colour for UMIs runs smoothly along a PC, as along PC 1 on the right: that PC follows depth.</figcaption>
+          </figure>
+          <p>The <strong>elbow plot</strong> you saved shows how much variation each principal component captures. The curve drops steeply and then flattens; use the components up to where it flattens. I used the first <span class="swap">50</span>:</p>
           <figure class="code" data-lang="r">
             <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
             <pre><code>obj &lt;- FindNeighbors(obj, dims = 1:<span class="swap">50</span>)
@@ -543,10 +583,10 @@ ggsave(file.path(qc_dir, paste0(sample, "_qc_umap.png")),
   width = 24, height = 6)
 ggsave(file.path(qc_dir, paste0(sample, "_qc_by_cluster.png")), VlnPlot(obj, features = c("percent.mt", "percent.rb", "percent.blood", "nCount_RNA"), pt.size = 0, ncol = 1), width = 12, height = 12)</code></pre>
           </figure>
-          <p><code>resolution</code> sets how finely the cells are split: higher gives more, smaller clusters, which helps a small junk group stand on its own. The first plot shows the UMAP with cluster numbers, next to the same map coloured by each share; the second, each share per cluster. Look for a cluster where one share is high throughout while the others are low (Figure 6.7). The table gives the same as numbers, with the cluster richest in hemoglobin first:</p>
-          <figure class="fig" id="fig-6-7">
-            <img src="../assets/img/fig-6-7-junk-umap.svg" width="720" height="360" alt="A UMAP of simulated cells in five clusters, coloured from light to dark by the share of hemoglobin RNA. Clusters 1 to 4 are light throughout. Cluster 5, small and set apart at the upper right, is dark, marked as a possible junk cluster.">
-            <figcaption><span class="fig-num">Figure 6.7</span>A mock quick-clustering map coloured by hemoglobin share. Look for a cluster that lights up as a whole while the rest stay low; here cluster 5 is the candidate to remove.</figcaption>
+          <p><code>resolution</code> sets how finely the cells are split: higher gives more, smaller clusters, which helps a small junk group stand on its own. The first plot shows the UMAP with cluster numbers, next to the same map coloured by each share; the second, each share per cluster. Look for a cluster where one share is high throughout while the others are low (Figure 6.9). The table gives the same as numbers, with the cluster richest in hemoglobin first:</p>
+          <figure class="fig" id="fig-6-9">
+            <img src="../assets/img/fig-6-9-junk-umap.svg" width="720" height="360" alt="A UMAP of simulated cells in five clusters, coloured from light to dark by the share of hemoglobin RNA. Clusters 1 to 4 are light throughout. Cluster 5, small and set apart at the upper right, is dark, marked as a possible junk cluster.">
+            <figcaption><span class="fig-num">Figure 6.9</span>A mock quick-clustering map coloured by hemoglobin share. Look for a cluster that lights up as a whole while the rest stay low; here cluster 5 is the candidate to remove.</figcaption>
           </figure>
           <figure class="code" data-lang="r">
             <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
@@ -572,7 +612,8 @@ saveRDS(obj, file.path(qc_dir, paste0(sample, "_qc.rds")))</code></pre>
           <ul>
             <li>the object has an <code>RNA</code> and an <code>ATAC</code> assay, and <code>mt_genes</code> listed the mitochondrial genes;</li>
             <li>the fragment length histogram shows nucleosome steps, and the TSS profile a peak at the start site;</li>
-            <li>in the thresholds plot each line cuts a tail, and the violin plots after filtering show one main body per metric without the long tails;</li>
+            <li>in the thresholds plot each line cuts a tail, and in both sets of violins, RNA and chromatin, the bodies are unchanged after filtering and the long tails gone;</li>
+            <li>you know which of the first PCs follow UMIs or a QC share;</li>
             <li>the share of cells removed is one you can explain from the plots. Each lower limit set at the 1st percentile removes about 1% of cells by design; if most cells are lost, a threshold is too strict, or the sample has a problem that Chapter 3's web summary should also show;</li>
             <li>no cluster in the quick clustering is dominated by the mitochondrial, ribosomal or hemoglobin share, and <code>sample1_qc.rds</code> is in <code>results/qc</code>.</li>
           </ul>
