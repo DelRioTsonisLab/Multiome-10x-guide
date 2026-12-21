@@ -40,11 +40,12 @@
               <li><a href="#r-environment">1.6 Create the R environment</a></li>
               <li><a href="#python-environment">1.7 Create the SCENIC+ environment</a></li>
               <li><a href="#cellbender">1.8 Create the CellBender environment (optional)</a></li>
-              <li><a href="#souporcell">1.9 Get the souporcell container</a></li>
-              <li><a href="#network-files">1.10 Download the files for the network chapters</a></li>
-              <li><a href="#versions">1.11 Versions used in this guide</a></li>
-              <li><a href="#checkpoint">1.12 Checkpoint</a></li>
-              <li><a href="#further-reading">1.13 Further reading</a></li>
+              <li><a href="#velocyto">1.9 Create the velocyto environment</a></li>
+              <li><a href="#souporcell">1.10 Get the souporcell container</a></li>
+              <li><a href="#network-files">1.11 Download the files for the network chapters</a></li>
+              <li><a href="#versions">1.12 Versions used in this guide</a></li>
+              <li><a href="#checkpoint">1.13 Checkpoint</a></li>
+              <li><a href="#further-reading">1.14 Further reading</a></li>
             </ol>
           </li>
           <li class="toc-chapter" data-chapter="2">
@@ -69,8 +70,9 @@
               <li><a href="../chapters/03-cellranger-arc.html#run">3.2 Run Cell Ranger ARC</a></li>
               <li><a href="../chapters/03-cellranger-arc.html#outputs">3.3 What comes out</a></li>
               <li><a href="../chapters/03-cellranger-arc.html#web-summary">3.4 Read the web summary</a></li>
-              <li><a href="../chapters/03-cellranger-arc.html#checkpoint">3.5 Checkpoint</a></li>
-              <li><a href="../chapters/03-cellranger-arc.html#further-reading">3.6 Further reading</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#velocyto">3.5 Count spliced and unspliced reads</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#checkpoint">3.6 Checkpoint</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#further-reading">3.7 Further reading</a></li>
             </ol>
           </li>
           <li class="toc-chapter" data-chapter="4">
@@ -147,7 +149,7 @@
             <ul>
               <li>Cell Ranger ARC, installed and tested</li>
               <li>A Cell Ranger ARC reference for your species</li>
-              <li>The R and SCENIC+ environments and, if you want it, the CellBender one</li>
+              <li>The R, SCENIC+ and velocyto environments and, if you want it, the CellBender one</li>
               <li>The souporcell container</li>
               <li>Motif and gene annotation files for the network chapters</li>
             </ul>
@@ -167,6 +169,7 @@
             <li><strong>Disk space.</strong> FASTQ files, the reference and Cell Ranger outputs are all large. Keep the whole project on a disk with plenty of free space.</li>
             <li><strong>A few standard programs:</strong> <code>curl</code> or <code>wget</code> for downloads (install either one; every download in this guide is shown with both), <code>unzip</code> for the motif collection, <code>git</code> for SCENIC+, and a C compiler (<code>gcc</code>), because one of SCENIC+'s dependencies, MACS2, is built from source when it installs.</li>
             <li><strong>bedtools, Java and GNU awk</strong>, for the network chapters. bedtools pulls DNA sequences out of the genome when Chapter 11 builds its motif database, and Java runs Mallet, the topic-modelling program behind Chapter 10. The awk must be GNU awk (gawk): the motif-database scripts build long stretches of padding that mawk, the default awk on Debian and Ubuntu, cannot, so they fail near chromosome ends. On those systems, install gawk and make it the default with <code>update-alternatives --set awk /usr/bin/gawk</code>.</li>
+            <li><strong>samtools</strong>, for velocyto (Chapter 3), which calls it to sort the RNA reads by cell. velocyto needs version 1.6 or newer.</li>
             <li><strong>Singularity or Apptainer</strong>, for souporcell (Chapter 4). Both run software that comes packaged as a container; <code>singularity --version</code> or <code>apptainer --version</code> shows which one you have.</li>
             <li><strong>An NVIDIA GPU</strong>, only if you run the optional CellBender step (Chapter 5). CellBender can run without one, but far more slowly; I ran it on a separate GPU server. <code>nvidia-smi</code> lists the GPUs a server has.</li>
           </ul>
@@ -182,9 +185,10 @@ git --version
 gcc --version
 bedtools --version
 java -version
-awk --version 2&gt;&amp;1 | head -1</code></pre>
+awk --version 2&gt;&amp;1 | head -1
+samtools --version | head -1</code></pre>
           </figure>
-          <p><code>uname -sm</code> should print <code>Linux</code> followed by the processor type, <code>nproc</code> the number of CPU cores, <code>free -g</code> the memory in gigabytes, and <code>df -h</code> the free space in your home folder. <code>command -v curl wget unzip</code> prints the location of each of these tools you have: you need <code>unzip</code> and at least one of the other two. The last line should start with <code>GNU Awk</code>. If any of these reports "command not found", install it before you go on.</p>
+          <p><code>uname -sm</code> should print <code>Linux</code> followed by the processor type, <code>nproc</code> the number of CPU cores, <code>free -g</code> the memory in gigabytes, and <code>df -h</code> the free space in your home folder. <code>command -v curl wget unzip</code> prints the location of each of these tools you have: you need <code>unzip</code> and at least one of the other two. The awk line should start with <code>GNU Awk</code>, and the last line should show samtools 1.6 or newer. If any of these reports "command not found", install it before you go on.</p>
 
           <h3>Keeping long jobs running</h3>
           <p>A command started in an SSH session stops when you log out or your connection drops. Steps that take hours are therefore written as scripts and started with <code>nohup</code>, which keeps them running after you disconnect and writes their messages to a log file you can check later. You will use this pattern in <a href="#build">1.5</a>.</p>
@@ -655,8 +659,53 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available(), tor
           </details>
         </section>
 
+        <section aria-labelledby="velocyto">
+          <h2 id="velocyto"><span class="secnum">1.9</span>Create the velocyto environment</h2>
+          <p><strong>velocyto</strong> (Chapter 3) sorts the RNA molecules of every cell into <strong>spliced</strong> ones, mature messenger RNA whose introns have been cut out, and <strong>unspliced</strong> ones, which still carry introns. Comparing the two for each gene is the basis of <strong>RNA velocity</strong>: it shows which genes a cell is switching on or off, and so where the cell is heading.</p>
+          <p>velocyto's last release, 0.17.17, came out in 2019 and is published only as source code, so it is built on your server. It needs older versions of numpy and of Cython, the tool that turns its fast parts into C code, so it gets an environment of its own where they cannot clash with anything else. Create it with Python 3.11.8, as I did, and install those build tools first:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>uv venv --python 3.11.8 "$ENVS_DIR/velocyto"
+source "$ENVS_DIR/velocyto/bin/activate"
+uv pip install numpy==1.26.4 cython==0.29.37 setuptools==69.5.1</code></pre>
+          </figure>
+          <p>Then download velocyto's source into your tools folder, remove one file from it, and build it:</p>
+          <div class="code-tabs" data-label="Download tool">
+            <figure class="code" data-lang="bash" data-tab="curl">
+              <figcaption><span class="code-lang">Bash</span><span>terminal, <code>velocyto</code> environment · with curl</span></figcaption>
+              <pre><code>cd "$TOOLS_DIR"
+curl -L -O https://files.pythonhosted.org/packages/source/v/velocyto/velocyto-0.17.17.tar.gz
+tar -xzf velocyto-0.17.17.tar.gz
+rm velocyto-0.17.17/velocyto/speedboosted.c
+uv pip install --no-build-isolation ./velocyto-0.17.17 numpy==1.26.4 pysam==0.24.1</code></pre>
+            </figure>
+            <figure class="code" data-lang="bash" data-tab="wget">
+              <figcaption><span class="code-lang">Bash</span><span>terminal, <code>velocyto</code> environment · with wget</span></figcaption>
+              <pre><code>cd "$TOOLS_DIR"
+wget https://files.pythonhosted.org/packages/source/v/velocyto/velocyto-0.17.17.tar.gz
+tar -xzf velocyto-0.17.17.tar.gz
+rm velocyto-0.17.17/velocyto/speedboosted.c
+uv pip install --no-build-isolation ./velocyto-0.17.17 numpy==1.26.4 pysam==0.24.1</code></pre>
+            </figure>
+          </div>
+          <p>Each of these lines is there for a reason:</p>
+          <ul>
+            <li><code>speedboosted.c</code> is C code that an old Cython generated when velocyto was released. It relies on a Python header, <code>longintrepr.h</code>, that Python 3.11 no longer has, so the build fails on it. With the file gone, the build writes it again with the Cython you installed above.</li>
+            <li><code>--no-build-isolation</code> makes uv build velocyto with the numpy, Cython and setuptools already in the environment, instead of fetching the newest ones, which velocyto's code predates.</li>
+            <li>Naming <code>numpy==1.26.4</code> again stops uv from upgrading it while it installs velocyto's other dependencies: velocyto's compiled part is built against numpy 1.26 and cannot run under numpy 2.</li>
+            <li><code>pysam</code>, which velocyto uses to read BAM files, is pinned to the version I used.</li>
+          </ul>
+          <p>Check that velocyto runs:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal, <code>velocyto</code> environment</span></figcaption>
+            <pre><code>velocyto --version
+python -c "import numpy; print(numpy.__version__)"</code></pre>
+          </figure>
+          <p>The first line should report version <code>0.17.17</code>, and the second print <code>1.26.4</code>. velocyto also calls <code>samtools</code> from your system, which you checked in <a href="#what-you-need">1.1</a>.</p>
+        </section>
+
         <section aria-labelledby="souporcell">
-          <h2 id="souporcell"><span class="secnum">1.9</span>Get the souporcell container</h2>
+          <h2 id="souporcell"><span class="secnum">1.10</span>Get the souporcell container</h2>
           <p><strong>souporcell</strong> (Chapter 4) sorts the cells of a pooled library back to the individual each came from. It is distributed as a <strong>container image</strong>: a single file that bundles the program with everything it needs, run through Singularity or Apptainer. Download the image into your tools folder, as the souporcell README describes:</p>
           <figure class="code" data-lang="bash">
             <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
@@ -681,7 +730,7 @@ singularity exec souporcell_release.sif souporcell_pipeline.py -h</code></pre>
         </section>
 
         <section aria-labelledby="network-files">
-          <h2 id="network-files"><span class="secnum">1.10</span>Download the files for the network chapters</h2>
+          <h2 id="network-files"><span class="secnum">1.11</span>Download the files for the network chapters</h2>
           <p>Chapters 10 to 12 need a few reference files that do not depend on your data, so let's fetch them now and have everything ready: the size of every chromosome, where each gene starts, and collections of transcription-factor motifs. I used to prepare these at the start of every project; this is the same setup as plain commands.</p>
 
           <h3>Chromosome sizes</h3>
@@ -701,18 +750,42 @@ head -3 chrom_sizes.tsv</code></pre>
 3	110642502</code></pre>
           </figure>
 
-          <h3>Where each gene starts</h3>
-          <p>pycisTopic also needs the <strong>transcription start site</strong> (TSS) of every gene: the position where its transcript begins, which is where open chromatin is most expected. Its own command downloads them from Ensembl's BioMart service. Ask the Ensembl archive for the same release as your genome, so the positions match your files; <span class="swap">jul2023</span> is the archive for release <span class="swap">110</span>, and <a href="https://www.ensembl.org/info/website/archives/index.html">Ensembl's archive list</a> gives the address for other releases.</p>
+          <h3>Where each gene sits and starts</h3>
+          <p>SCENIC+ (Chapter 12) links open regions to the genes around them, so it needs a <strong>gene annotation</strong> table: for every gene, where it starts and ends, which strand it is on, its name, and the <strong>transcription start sites</strong> (TSS) of its transcripts, the positions where transcription begins. I took this table from Ensembl's <strong>BioMart</strong> service, which answers questions about any Ensembl release. Ask the Ensembl archive for the same release as your genome, so the positions match your files: <span class="swap">jul2023</span> is the archive for release <span class="swap">110</span>, and <a href="https://www.ensembl.org/info/website/archives/index.html">Ensembl's archive list</a> gives the address for other releases.</p>
+          <p>The query runs in Python, with the <code>pybiomart</code> package that SCENIC+ installed into its environment. Activate the environment and start Python:</p>
           <figure class="code" data-lang="bash">
-            <figcaption><span class="code-lang">Bash</span><span>terminal, <code>scenicplus</code> environment</span></figcaption>
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
             <pre><code>source "$ENVS_DIR/scenicplus/bin/activate"
-pycistopic tss get_tss \
-  --output "$REF_DIR/tss.bed" \
-  --name "<span class="swap">ggallus_gene_ensembl</span>" \
-  --server "http://<span class="swap">jul2023</span>.archive.ensembl.org"
-head -3 "$REF_DIR/tss.bed"</code></pre>
+python</code></pre>
           </figure>
-          <p><code>--name</code> is your species' BioMart dataset; <code>pycistopic tss gene_annotation_list</code> lists them all. By default the command keeps protein-coding transcripts only, the same choice I made, and leaves chromosome names in Ensembl's style, so they match your FASTA and <code>chrom_sizes.tsv</code>.</p>
+          <p>Then paste this into Python. Edit the red values first: the archive address, and your species' BioMart dataset, usually the first letter of the genus and the species name followed by <code>_gene_ensembl</code>, such as <code>mmusculus_gene_ensembl</code> for mouse. If you are unsure, <code>print(server["ENSEMBL_MART_ENSEMBL"].list_datasets())</code> lists them all once <code>server</code> is set.</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>Python session, <code>scenicplus</code> environment</span></figcaption>
+            <pre><code>from pathlib import Path
+import pybiomart
+
+server = pybiomart.Server(host="http://<span class="swap">jul2023</span>.archive.ensembl.org", use_cache=False)
+dataset = server["ENSEMBL_MART_ENSEMBL"]["<span class="swap">ggallus_gene_ensembl</span>"]
+annot = dataset.query(attributes=[
+    "chromosome_name", "start_position", "end_position", "strand",
+    "external_gene_name", "transcription_start_site", "transcript_biotype",
+])
+annot.columns = ["Chromosome", "Start", "End", "Strand",
+                 "Gene", "Transcription_Start_Site", "Transcript_type"]
+annot = annot.dropna(subset=["Gene"])
+annot = annot[annot["Transcript_type"] == "protein_coding"]
+annot["Strand"] = annot["Strand"].map({1: "+", -1: "-"})
+annot.to_csv(Path.home() / "multiome" / "reference" / "genome_annotation.tsv",
+             sep="\t", index=False)
+print(annot.head(3))</code></pre>
+          </figure>
+          <p>Type <code>exit()</code> to leave Python. The file <code>genome_annotation.tsv</code> in your reference folder now holds one row per protein-coding transcript, with the gene's position, strand and name and where that transcript starts. What each step does:</p>
+          <ul>
+            <li>The query asks BioMart for seven fields per transcript; the next line gives them the column names SCENIC+ expects.</li>
+            <li><code>dropna</code> removes transcripts whose gene has no name in Ensembl, which some chicken genes lack: a row without a name cannot be matched to a gene in your expression data.</li>
+            <li>Keeping <code>protein_coding</code> transcripts only, and writing the strand as <code>+</code> or <code>-</code>, gives the same table SCENIC+'s own <code>download_genome_annotations</code> command makes from BioMart.</li>
+          </ul>
+          <p>Chromosome names stay in Ensembl's style (<code>1</code>, <code>Z</code>, <code>MT</code>), so they match your FASTA, <code>chrom_sizes.tsv</code> and everything Cell Ranger ARC writes.</p>
 
           <h3>Motif collections</h3>
           <p>A <strong>motif</strong> is the short DNA pattern a transcription factor binds. Chapter 11 searches your open regions for motifs, and SCENIC+ (Chapter 12) links each motif back to the factors that bind it. Two downloads cover this:</p>
@@ -758,7 +831,7 @@ ls <span class="swap">v10nr_clust_public</span></code></pre>
         </section>
 
         <section aria-labelledby="versions">
-          <h2 id="versions"><span class="secnum">1.11</span>Versions used in this guide</h2>
+          <h2 id="versions"><span class="secnum">1.12</span>Versions used in this guide</h2>
           <p>Tools change between releases, and commands that work in one version can fail in the next. This table is the one place the guide records versions. It was checked on 16 December 2026.</p>
           <div class="table-wrap">
             <table class="versions">
@@ -786,6 +859,10 @@ ls <span class="swap">v10nr_clust_public</span></code></pre>
                 <tr><td>Python, for CellBender</td><td><span class="swap">3.10</span></td><td>What I used.</td></tr>
                 <tr><td>PyTorch</td><td><span class="swap">CUDA 12.1 build</span></td><td>What I used, to match my GPU server.</td></tr>
                 <tr><td>CellBender</td><td><span class="swap">0.3.2</span></td><td>What I used; 0.4.0 was the newest release.</td></tr>
+                <tr><td>Python, for velocyto</td><td>3.11.8</td><td>What I used.</td></tr>
+                <tr><td>velocyto</td><td>0.17.17</td><td>The last release, from 2019.</td></tr>
+                <tr><td>numpy, Cython, setuptools, pysam (velocyto)</td><td>1.26.4, 0.29.37, 69.5.1, 0.24.1</td><td>What I used; numpy must stay below 2.</td></tr>
+                <tr><td>samtools</td><td><span class="swap">1.19.2</span></td><td>On my server; velocyto needs 1.6 or newer.</td></tr>
                 <tr><td>Ensembl BioMart</td><td><span class="swap">jul2023</span> archive, release <span class="swap">110</span></td><td>Matches my genome files.</td></tr>
                 <tr><td>Motif collection</td><td><span class="swap">v10nr_clust_public</span></td><td>What I used; the Aerts lab also offers v11_public.</td></tr>
                 <tr><td>JASPAR</td><td><span class="swap">2024</span> CORE vertebrates</td><td>What I used; 2026 was the newest release.</td></tr>
@@ -794,11 +871,11 @@ ls <span class="swap">v10nr_clust_public</span></code></pre>
               </tbody>
             </table>
           </div>
-          <p>uv and conda pick the newest matching versions on the day you install, so yours may be newer where the table does not pin them. The version checks at the end of <a href="#r-environment">1.6</a>, <a href="#python-environment">1.7</a> and <a href="#cellbender">1.8</a> tell you what you actually have; note them down alongside your results.</p>
+          <p>uv and conda pick the newest matching versions on the day you install, so yours may be newer where the table does not pin them. The version checks at the end of <a href="#r-environment">1.6</a>, <a href="#python-environment">1.7</a>, <a href="#cellbender">1.8</a> and <a href="#velocyto">1.9</a> tell you what you actually have; note them down alongside your results.</p>
         </section>
 
         <section aria-labelledby="checkpoint">
-          <h2 id="checkpoint"><span class="secnum">1.12</span>Checkpoint</h2>
+          <h2 id="checkpoint"><span class="secnum">1.13</span>Checkpoint</h2>
           <p>Before moving on, make sure each of these is true:</p>
           <ul>
             <li><code>which cellranger-arc</code> prints a path, and <code>cellranger-arc testrun</code> finished without errors.</li>
@@ -807,8 +884,9 @@ ls <span class="swap">v10nr_clust_public</span></code></pre>
             <li>In the <code>scenicplus</code> environment, SCENIC+, pycisTopic and MACS2 print their versions, and <code>which cbust</code> prints a path.</li>
             <li><code>create_cisTarget_databases</code> and <code>Mallet-202108</code> are in your tools folder.</li>
             <li>If you set up CellBender, <code>cellbender --version</code> works in its environment and PyTorch reports a GPU.</li>
+            <li>In the <code>velocyto</code> environment, <code>velocyto --version</code> reports 0.17.17 and numpy is 1.26.4, and <code>samtools --version</code> works.</li>
             <li><code>souporcell_release.sif</code> is in your tools folder and prints souporcell's help.</li>
-            <li><code>chrom_sizes.tsv</code> and <code>tss.bed</code> are in your reference folder, and <code>motifs/</code> there holds the motif collection and the JASPAR file.</li>
+            <li><code>chrom_sizes.tsv</code> and <code>genome_annotation.tsv</code> are in your reference folder, and <code>motifs/</code> there holds the motif collection and the JASPAR file.</li>
           </ul>
           <p>If an install fails, read the last lines of its output: the cause is almost always stated there, typically a missing system program (such as <code>gcc</code>), too little disk space, or a dropped download that needs restarting.</p>
           <div class="io">
@@ -817,6 +895,7 @@ ls <span class="swap">v10nr_clust_public</span></code></pre>
               <ul>
                 <li>Cell Ranger ARC on your <code>PATH</code> (used in Chapter 3)</li>
                 <li>A reference at <code>$REF_DIR/<span class="swap">GRCg7b</span></code> (used in Chapters 3 and 4)</li>
+                <li>The <code>velocyto</code> environment (used in Chapter 3)</li>
                 <li>The souporcell image (used in Chapter 4)</li>
                 <li>The <code>cellbender</code> environment, if you set it up (used in the optional Chapter 5)</li>
                 <li>The <code>multiome-r</code> environment (used in Chapters 6 to 9)</li>
@@ -835,7 +914,7 @@ ls <span class="swap">v10nr_clust_public</span></code></pre>
         </section>
 
         <section aria-labelledby="further-reading">
-          <h2 id="further-reading"><span class="secnum">1.13</span>Further reading</h2>
+          <h2 id="further-reading"><span class="secnum">1.14</span>Further reading</h2>
           <ul class="reading">
             <li><a href="https://docs.astral.sh/uv/">uv documentation</a>, including its <a href="https://docs.astral.sh/uv/guides/integration/pytorch/">guide to installing PyTorch</a></li>
             <li><a href="https://github.com/conda-forge/miniforge">Miniforge</a> installers and README</li>
@@ -847,6 +926,7 @@ ls <span class="swap">v10nr_clust_public</span></code></pre>
             <li><a href="https://bioconda.github.io/">Bioconda</a></li>
             <li><a href="https://scenicplus.readthedocs.io/en/latest/install.html">Installing SCENIC+</a> and <a href="https://pycistopic.readthedocs.io/en/latest/installation.html">installing pycisTopic</a></li>
             <li><a href="https://cellbender.readthedocs.io/en/latest/installation/index.html">Installing CellBender</a></li>
+            <li><a href="http://velocyto.org/velocyto.py/install/index.html">Installing velocyto</a> and its <a href="https://github.com/velocyto-team/velocyto.py">source code</a></li>
             <li>The Aerts lab's <a href="https://resources.aertslab.org/cistarget/motif_collections/">motif collections</a> and the <a href="https://jaspar.elixir.no/">JASPAR</a> database</li>
             <li><a href="https://github.com/wheaton5/souporcell">souporcell README</a></li>
           </ul>

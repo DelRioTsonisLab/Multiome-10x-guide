@@ -966,8 +966,8 @@ def outputs_map() -> str:
         ("summary.csv", [5]),
         ("raw_feature_bc_matrix.h5", [5]),
         ("filtered_feature_bc_matrix.h5", [6, 9]),
-        ("filtered_feature_bc_matrix/", [4]),
-        ("gex_possorted_bam.bam", [4]),
+        ("filtered_feature_bc_matrix/", [3, 4]),
+        ("gex_possorted_bam.bam", [3, 4]),
         ("atac_fragments.tsv.gz", [6, 10]),
     )
     for i, (name, chapters) in enumerate(rows):
@@ -987,7 +987,8 @@ def outputs_map() -> str:
         "summary.csv and raw_feature_bc_matrix.h5, used in chapter 5; "
         "filtered_feature_bc_matrix.h5, used in chapters 6 and 9; the "
         "filtered_feature_bc_matrix folder and gex_possorted_bam.bam, used in "
-        "chapter 4; and atac_fragments.tsv.gz, used in chapters 6 and 10.",
+        "chapters 3 and 4; and "
+        "atac_fragments.tsv.gz, used in chapters 6 and 10.",
         body,
     )
 

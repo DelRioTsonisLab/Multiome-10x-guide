@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 352" width="720" height="352" role="img">
 <title>What goes into Cell Ranger ARC and where its outputs go</title>
-<desc>Three inputs, FASTQ files and the libraries CSV from chapter 2 and the reference from chapter 1, feed cellranger-arc count in chapter 3. Its outs folder holds, among other files: web_summary.html, read in chapter 3; summary.csv and raw_feature_bc_matrix.h5, used in chapter 5; filtered_feature_bc_matrix.h5, used in chapters 6 and 9; the filtered_feature_bc_matrix folder and gex_possorted_bam.bam, used in chapter 4; and atac_fragments.tsv.gz, used in chapters 6 and 10.</desc>
+<desc>Three inputs, FASTQ files and the libraries CSV from chapter 2 and the reference from chapter 1, feed cellranger-arc count in chapter 3. Its outs folder holds, among other files: web_summary.html, read in chapter 3; summary.csv and raw_feature_bc_matrix.h5, used in chapter 5; filtered_feature_bc_matrix.h5, used in chapters 6 and 9; the filtered_feature_bc_matrix folder and gex_possorted_bam.bam, used in chapters 3 and 4; and atac_fragments.tsv.gz, used in chapters 6 and 10.</desc>
 <style>text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }</style>
 <rect width="720" height="352" fill="#ffffff"/>
 <defs>
@@ -45,9 +45,11 @@
 <path d="M382 208 H688" stroke="#ececec" stroke-width="1"/>
 <text class="mono" x="382" y="233" font-size="12.5" fill="#191919">filtered_feature_bc_matrix/</text>
 <rect x="664" y="219" width="24" height="20" rx="5" fill="#006678"/><text x="676.0" y="233.5" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="700">4</text>
+<rect x="634" y="219" width="24" height="20" rx="5" fill="#02628a"/><text x="646.0" y="233.5" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="700">3</text>
 <path d="M382 246 H688" stroke="#ececec" stroke-width="1"/>
 <text class="mono" x="382" y="271" font-size="12.5" fill="#191919">gex_possorted_bam.bam</text>
 <rect x="664" y="257" width="24" height="20" rx="5" fill="#006678"/><text x="676.0" y="271.5" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="700">4</text>
+<rect x="634" y="257" width="24" height="20" rx="5" fill="#02628a"/><text x="646.0" y="271.5" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="700">3</text>
 <path d="M382 284 H688" stroke="#ececec" stroke-width="1"/>
 <text class="mono" x="382" y="309" font-size="12.5" fill="#191919">atac_fragments.tsv.gz</text>
 <rect x="664" y="295" width="24" height="20" rx="5" fill="#8a4603"/><text x="676.0" y="309.5" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="700">10</text>
