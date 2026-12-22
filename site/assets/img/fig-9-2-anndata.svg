@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" width="720" height="320" role="img">
+<title>The parts of the AnnData object</title>
+<desc>An AnnData object drawn as a grid, X, holding log-normalised expression with one row per cell and one column per gene. Behind it sits raw, the counts SCENIC+ reads. To the left, obs holds one row per cell with sample_id, celltype, cluster, individual and the UMAP coordinates; above, var holds one row per gene; below, obsm X_umap holds the WNN map from R.</desc>
+<style>text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }</style>
+<rect width="720" height="320" fill="#ffffff"/>
+<rect x="314" y="82" width="250" height="150" fill="#f2f2f2" stroke="#8a8a8a"/>
+<text class="mono" x="574" y="98" font-size="12" fill="#191919">raw</text>
+<text x="574.0" y="114.0" font-size="11" fill="#666666">the counts,</text>
+<text x="574.0" y="128.0" font-size="11" fill="#666666">read by SCENIC+</text>
+<rect x="300" y="96" width="250" height="150" fill="#fcf3e7" stroke="#ba7f0d" stroke-width="1.5"/>
+<path d="M341.7 96 V246" stroke="#f0dabe"/>
+<path d="M383.3 96 V246" stroke="#f0dabe"/>
+<path d="M425.0 96 V246" stroke="#f0dabe"/>
+<path d="M466.7 96 V246" stroke="#f0dabe"/>
+<path d="M508.3 96 V246" stroke="#f0dabe"/>
+<path d="M300 126.0 H550" stroke="#f0dabe"/>
+<path d="M300 156.0 H550" stroke="#f0dabe"/>
+<path d="M300 186.0 H550" stroke="#f0dabe"/>
+<path d="M300 216.0 H550" stroke="#f0dabe"/>
+<text class="mono" x="425.0" y="167.0" font-size="14" text-anchor="middle" font-weight="700" fill="#7b5100">X</text>
+<text x="425.0" y="185.0" font-size="11.5" fill="#191919" text-anchor="middle" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">log-normalised expression</text>
+<text x="425.0" y="200.0" font-size="11" fill="#666666" text-anchor="middle" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">cells x genes</text>
+<rect x="300" y="30" width="250" height="34" fill="#ffffff" stroke="#8a8a8a"/>
+<text class="mono" x="308" y="51" font-size="12" fill="#191919">var</text>
+<text x="340.0" y="51.0" font-size="11" fill="#666666">one row per gene: gene_ids, ...</text>
+<rect x="40" y="96" width="236" height="150" fill="#ffffff" stroke="#8a8a8a"/>
+<text class="mono" x="50" y="116" font-size="12" fill="#191919">obs</text>
+<text x="82.0" y="116.0" font-size="11" fill="#666666">one row per cell:</text>
+<text class="mono" x="58" y="140" font-size="11.5" fill="#191919">sample_id</text>
+<text class="mono" x="58" y="160" font-size="11.5" fill="#191919">celltype</text>
+<text class="mono" x="58" y="180" font-size="11.5" fill="#191919">cluster</text>
+<text class="mono" x="58" y="200" font-size="11.5" fill="#191919">individual</text>
+<text class="mono" x="58" y="220" font-size="11.5" fill="#191919">umap_1, umap_2</text>
+<rect x="300" y="266" width="250" height="34" fill="#ffffff" stroke="#8a8a8a"/>
+<text class="mono" x="308" y="287" font-size="12" fill="#191919">obsm["X_umap"]</text>
+<text x="418.0" y="287.0" font-size="11" fill="#666666">the WNN map from R</text>
+<text x="158.0" y="264.0" font-size="11" fill="#666666" text-anchor="middle">its rows are the rows of X</text>
+</svg>

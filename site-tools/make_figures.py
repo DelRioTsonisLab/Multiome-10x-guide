@@ -2929,6 +2929,113 @@ def upset_mock() -> str:
     )
 
 
+def file_chip(x: float, y: float, w: float, name: str, note: str) -> list[str]:
+    return [
+        f'<rect x="{x}" y="{y}" width="{w}" height="40" rx="6" fill="{SURFACE}" '
+        f'stroke="{EDGE}"/>',
+        f'<text class="mono" x="{x + 10}" y="{y + 17}" font-size="11.5" fill="{INK}">'
+        f"{escape(name)}</text>",
+        text(x + 10, y + 32, note, size=10.5, fill=INK_2),
+    ]
+
+
+def handoff_map() -> str:
+    width, height = 720, 290
+    c9 = chapter_colors(9)
+    body: list[str] = [arrow_marker("arrow9", INK_2)]
+    body += chapter_box(16, 72, 196, 56, "Chapter 7 · Annotation", "cells and labels", 7)
+    body += chapter_box(16, 206, 196, 56, "Chapter 3 · Cell Ranger ARC",
+                        "the cells' counts", 3)
+    body.append(f'<rect x="248" y="14" width="232" height="262" rx="10" fill="{c9["tint"]}" '
+                f'stroke="{c9["soft"]}"/>')
+    body.append(text(364, 36, "Chapter 9 · Hand-off", size=13.5, anchor="middle", weight=700,
+                     fill=c9["ink"]))
+    body.append(text(262, 58, "in R", size=11.5, weight=600, fill=INK_2))
+    body += file_chip(262, 66, 204, "sample1_barcodes.txt", "one barcode per line")
+    body += file_chip(262, 116, 204, "sample1_cell_metadata.csv", "barcode, sample, cell type...")
+    body.append(f'<path d="M262 178 H466" stroke="{c9["soft"]}" stroke-dasharray="5 4"/>')
+    body.append(text(262, 198, "in Python", size=11.5, weight=600, fill=INK_2))
+    body += file_chip(262, 214, 204, "sample1_rna.h5ad", "counts, labels and map")
+    body += chapter_box(510, 66, 196, 56, "Chapter 10 · Topics", "barcodes, cell types", 10)
+    body += chapter_box(510, 206, 196, 56, "Chapter 12 · SCENIC+", "RNA, cell types", 12)
+
+    def arrow(d: str, dashed: bool = False) -> None:
+        dash = ' stroke-dasharray="5 4"' if dashed else ""
+        body.append(f'<path d="{d}" fill="none" stroke="{INK_2}" stroke-width="1.5"{dash} '
+                    'marker-end="url(#arrow9)"/>')
+
+    arrow("M212 100 C236 100 236 86 258 86")
+    arrow("M212 100 C236 100 236 136 258 136")
+    arrow("M212 234 H258")
+    arrow("M364 156 V210", dashed=True)
+    arrow("M466 86 C488 86 488 94 506 94")
+    arrow("M466 136 C488 136 488 100 506 100")
+    arrow("M466 234 H506")
+    body.append(text(370, 186, "joined", size=10.5, fill=INK_2))
+    return svg(
+        width, height,
+        "How the hand-off connects R and Python",
+        "Chapter 7's annotated object feeds two files written in R: sample1_barcodes.txt, one "
+        "barcode per line, and sample1_cell_metadata.csv, with each cell's barcode, sample and "
+        "cell type. In Python, Cell Ranger ARC's counts from Chapter 3 are joined with the "
+        "metadata into sample1_rna.h5ad. The barcodes and metadata go on to Chapter 10, "
+        "chromatin topics; the h5ad file goes to Chapter 12, SCENIC+.",
+        body,
+    )
+
+
+def anndata_anatomy() -> str:
+    width, height = 720, 320
+    c9 = chapter_colors(9)
+    body: list[str] = []
+    mx, my, mw, mh = 300, 96, 250, 150
+    body.append(f'<rect x="{mx + 14}" y="{my - 14}" width="{mw}" height="{mh}" fill="{NEUTRAL_FILL}" '
+                f'stroke="{EDGE}"/>')
+    body.append(f'<text class="mono" x="{mx + mw + 24}" y="{my + 2}" font-size="12" fill="{INK}">'
+                "raw</text>")
+    body.append(text(mx + mw + 24, my + 18, "the counts,", size=11, fill=INK_2))
+    body.append(text(mx + mw + 24, my + 32, "read by SCENIC+", size=11, fill=INK_2))
+    body.append(f'<rect x="{mx}" y="{my}" width="{mw}" height="{mh}" fill="{c9["tint"]}" '
+                f'stroke="{c9["mark"]}" stroke-width="1.5"/>')
+    for i in range(1, 6):
+        body.append(f'<path d="M{mx + i * mw / 6:.1f} {my} V{my + mh}" stroke="{c9["soft"]}"/>')
+    for i in range(1, 5):
+        body.append(f'<path d="M{mx} {my + i * mh / 5:.1f} H{mx + mw}" stroke="{c9["soft"]}"/>')
+    body.append(f'<text class="mono" x="{mx + mw / 2}" y="{my + mh / 2 - 4}" font-size="14" '
+                f'text-anchor="middle" font-weight="700" fill="{c9["ink"]}">X</text>')
+    body.append(text(mx + mw / 2, my + mh / 2 + 14, "log-normalised expression", size=11.5,
+                     anchor="middle", halo=True))
+    body.append(text(mx + mw / 2, my + mh / 2 + 29, "cells x genes", size=11, anchor="middle",
+                     fill=INK_2, halo=True))
+    body.append(f'<rect x="{mx}" y="30" width="{mw}" height="34" fill="{SURFACE}" stroke="{EDGE}"/>')
+    body.append(f'<text class="mono" x="{mx + 8}" y="51" font-size="12" fill="{INK}">var</text>')
+    body.append(text(mx + 40, 51, "one row per gene: gene_ids, ...", size=11, fill=INK_2))
+    body.append(f'<rect x="40" y="{my}" width="236" height="{mh}" fill="{SURFACE}" '
+                f'stroke="{EDGE}"/>')
+    body.append(f'<text class="mono" x="50" y="{my + 20}" font-size="12" fill="{INK}">obs</text>')
+    body.append(text(82, my + 20, "one row per cell:", size=11, fill=INK_2))
+    for k, col in enumerate(("sample_id", "celltype", "cluster", "individual", "umap_1, umap_2")):
+        body.append(f'<text class="mono" x="58" y="{my + 44 + k * 20}" font-size="11.5" '
+                    f'fill="{INK}">{col}</text>')
+    body.append(f'<rect x="{mx}" y="{my + mh + 20}" width="{mw}" height="34" fill="{SURFACE}" '
+                f'stroke="{EDGE}"/>')
+    body.append(f'<text class="mono" x="{mx + 8}" y="{my + mh + 41}" font-size="12" '
+                f'fill="{INK}">obsm["X_umap"]</text>')
+    body.append(text(mx + 118, my + mh + 41, "the WNN map from R", size=11, fill=INK_2))
+    body.append(text(158, my + mh + 18, "its rows are the rows of X", size=11, anchor="middle",
+                     fill=INK_2))
+    return svg(
+        width, height,
+        "The parts of the AnnData object",
+        "An AnnData object drawn as a grid, X, holding log-normalised expression with one row "
+        "per cell and one column per gene. Behind it sits raw, the counts SCENIC+ reads. To the "
+        "left, obs holds one row per cell with sample_id, celltype, cluster, individual and "
+        "the UMAP coordinates; above, var holds one row per gene; below, obsm X_umap holds the "
+        "WNN map from R.",
+        body,
+    )
+
+
 FIGURES = {
     "fig-0-1-roadmap.svg": roadmap,
     "fig-0-2-experiment.svg": experiment,
@@ -2972,6 +3079,8 @@ FIGURES = {
     "fig-8-6-phase-portrait.svg": phase_portrait_mock,
     "fig-8-7-cellchat.svg": cellchat_mock,
     "fig-8-8-upset.svg": upset_mock,
+    "fig-9-1-handoff.svg": handoff_map,
+    "fig-9-2-anndata.svg": anndata_anatomy,
 }
 
 

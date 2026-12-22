@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Handing off to Python · From FASTQ to SCENIC+</title>
+  <meta name="description" content="Pass annotated 10x Multiome cells from R to Python through plain files, and build the AnnData object SCENIC+ needs from Cell Ranger ARC's own counts.">
+  <link rel="stylesheet" href="../assets/css/book.css">
+  <script src="../assets/js/book.js" defer></script>
+</head>
+<body data-chapter="9">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="book">
+    <nav class="sidebar" aria-label="Book contents">
+      <a class="book-title" href="../index.html">From FASTQ to SCENIC+</a>
+      <p class="book-subtitle">A beginner's guide to 10x Multiome analysis</p>
+      <div class="toc" id="toc">
+        <p class="toc-part"><span>Part I</span> Getting ready</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="0">
+            <div class="toc-row"><a href="../index.html"><span class="num">0</span><span>Introduction</span></a></div>
+            <ol class="subchapters" id="toc-ch-0">
+              <li><a href="../index.html#about-the-author">0.1 About the author</a></li>
+              <li><a href="../index.html#purpose">0.2 Why this guide exists</a></li>
+              <li><a href="../index.html#before-you-start">0.3 Before you start</a></li>
+              <li><a href="../index.html#how-chapters-connect">0.4 How the chapters connect</a></li>
+              <li><a href="../index.html#where-you-are-headed">0.5 Where you are headed</a></li>
+              <li><a href="../index.html#how-to-read">0.6 How to read this book</a></li>
+              <li><a href="../index.html#further-reading">0.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="1">
+            <div class="toc-row"><a href="../chapters/01-prerequisites-and-installation.html"><span class="num">1</span><span>Prerequisites and installation</span></a></div>
+            <ol class="subchapters" id="toc-ch-1">
+              <li><a href="../chapters/01-prerequisites-and-installation.html#what-you-need">1.1 What you need</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#project-folder">1.2 Set up a project folder</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#package-managers">1.3 Install uv and conda</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellranger-arc">1.4 Install Cell Ranger ARC</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#reference">1.5 Build a reference genome</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#r-environment">1.6 Create the R environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#python-environment">1.7 Create the SCENIC+ environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellbender">1.8 Create the CellBender environment (optional)</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#velocyto">1.9 Create the velocyto environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#souporcell">1.10 Get the souporcell container</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#network-files">1.11 Download the files for the network chapters</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#versions">1.12 Versions used in this guide</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#checkpoint">1.13 Checkpoint</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#further-reading">1.14 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="2">
+            <div class="toc-row"><a href="../chapters/02-the-assay-and-your-data.html"><span class="num">2</span><span>The assay and your data</span></a></div>
+            <ol class="subchapters" id="toc-ch-2">
+              <li><a href="../chapters/02-the-assay-and-your-data.html#what-it-measures">2.1 What the assay measures</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#fastq-in-place">2.2 Put your FASTQ files in place</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-names">2.3 Read the file names</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-contents">2.4 What each file holds</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#libraries-csv">2.5 Write the libraries CSV</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#checkpoint">2.6 Checkpoint</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#further-reading">2.7 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part II</span> From reads to clean cells</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="3">
+            <div class="toc-row"><a href="../chapters/03-cellranger-arc.html"><span class="num">3</span><span>Cell Ranger ARC</span></a></div>
+            <ol class="subchapters" id="toc-ch-3">
+              <li><a href="../chapters/03-cellranger-arc.html#what-it-does">3.1 What Cell Ranger ARC does</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#run">3.2 Run Cell Ranger ARC</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#outputs">3.3 What comes out</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#web-summary">3.4 Read the web summary</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#velocyto">3.5 Count spliced and unspliced reads</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#checkpoint">3.6 Checkpoint</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#further-reading">3.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="4">
+            <div class="toc-row"><a href="../chapters/04-souporcell.html"><span class="num">4</span><span>Splitting pooled samples</span></a></div>
+            <ol class="subchapters" id="toc-ch-4">
+              <li><a href="../chapters/04-souporcell.html#why">4.1 Why split a pooled library</a></li>
+              <li><a href="../chapters/04-souporcell.html#run">4.2 Run souporcell</a></li>
+              <li><a href="../chapters/04-souporcell.html#outputs">4.3 What comes out</a></li>
+              <li><a href="../chapters/04-souporcell.html#results">4.4 Read the results</a></li>
+              <li><a href="../chapters/04-souporcell.html#checkpoint">4.5 Checkpoint</a></li>
+              <li><a href="../chapters/04-souporcell.html#further-reading">4.6 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="5">
+            <div class="toc-row"><a href="../chapters/05-cellbender.html"><span class="num">5</span><span>Removing ambient RNA</span><span class="tag">optional</span></a></div>
+            <ol class="subchapters" id="toc-ch-5">
+              <li><a href="../chapters/05-cellbender.html#what-it-removes">5.1 What ambient RNA is</a></li>
+              <li><a href="../chapters/05-cellbender.html#run">5.2 Run CellBender</a></li>
+              <li><a href="../chapters/05-cellbender.html#outputs">5.3 What comes out</a></li>
+              <li><a href="../chapters/05-cellbender.html#check">5.4 Check the result</a></li>
+              <li><a href="../chapters/05-cellbender.html#checkpoint">5.5 Checkpoint</a></li>
+              <li><a href="../chapters/05-cellbender.html#further-reading">5.6 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part III</span> Cells and cell types</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="6">
+            <div class="toc-row"><a href="../chapters/06-quality-control.html"><span class="num">6</span><span>Quality control</span></a></div>
+            <ol class="subchapters" id="toc-ch-6">
+              <li><a href="../chapters/06-quality-control.html#what-qc-checks">6.1 What quality control looks for</a></li>
+              <li><a href="../chapters/06-quality-control.html#load">6.2 Load the data into R</a></li>
+              <li><a href="../chapters/06-quality-control.html#rna-qc">6.3 RNA quality control with Seurat</a></li>
+              <li><a href="../chapters/06-quality-control.html#junk-clusters">6.4 Look for junk clusters</a></li>
+              <li><a href="../chapters/06-quality-control.html#atac-qc">6.5 Chromatin quality control with Signac</a></li>
+              <li><a href="../chapters/06-quality-control.html#checkpoint">6.6 Checkpoint</a></li>
+              <li><a href="../chapters/06-quality-control.html#further-reading">6.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="7">
+            <div class="toc-row"><a href="../chapters/07-clustering-and-annotation.html"><span class="num">7</span><span>Clustering and annotation</span></a></div>
+            <ol class="subchapters" id="toc-ch-7">
+              <li><a href="../chapters/07-clustering-and-annotation.html#what-this-chapter-does">7.1 What this chapter does</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#rna">7.2 Reduce the RNA</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#chromatin">7.3 Reduce the chromatin</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#wnn">7.4 Combine them with WNN</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#clusters">7.5 Cluster the cells</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#evidence">7.6 Collect evidence for each cluster</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#name">7.7 Name the cell types</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#checkpoint">7.8 Checkpoint</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#further-reading">7.9 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="8">
+            <div class="toc-row"><a href="../chapters/08-side-analyses.html"><span class="num">8</span><span>Side analyses in R</span><span class="tag">optional</span></a></div>
+            <ol class="subchapters" id="toc-ch-8">
+              <li><a href="../chapters/08-side-analyses.html#what-this-chapter-does">8.1 What this chapter does</a></li>
+              <li><a href="../chapters/08-side-analyses.html#peaks">8.2 Call peaks for each cell type</a></li>
+              <li><a href="../chapters/08-side-analyses.html#genes">8.3 Genes that differ between cell types</a></li>
+              <li><a href="../chapters/08-side-analyses.html#chromatin">8.4 Chromatin that differs between cell types</a></li>
+              <li><a href="../chapters/08-side-analyses.html#links">8.5 Link peaks to genes</a></li>
+              <li><a href="../chapters/08-side-analyses.html#motifs">8.6 Motif activity with chromVAR</a></li>
+              <li><a href="../chapters/08-side-analyses.html#trajectories">8.7 Trajectories</a></li>
+              <li><a href="../chapters/08-side-analyses.html#velocity">8.8 Spliced and unspliced RNA</a></li>
+              <li><a href="../chapters/08-side-analyses.html#communication">8.9 Cell-cell communication with CellChat</a></li>
+              <li><a href="../chapters/08-side-analyses.html#overlaps">8.10 How the gene lists overlap</a></li>
+              <li><a href="../chapters/08-side-analyses.html#checkpoint">8.11 Checkpoint</a></li>
+              <li><a href="../chapters/08-side-analyses.html#further-reading">8.12 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="9">
+            <div class="toc-row"><a href="../chapters/09-handing-off-to-python.html" aria-current="page"><span class="num">9</span><span>Handing off to Python</span></a></div>
+            <ol class="subchapters" id="toc-ch-9">
+              <li><a href="#why-files">9.1 Why the hand-off uses plain files</a></li>
+              <li><a href="#export">9.2 Write the cells and their labels from R</a></li>
+              <li><a href="#build">9.3 Build the RNA data in Python</a></li>
+              <li><a href="#check">9.4 Check that both sides agree</a></li>
+              <li><a href="#checkpoint">9.5 Checkpoint</a></li>
+              <li><a href="#further-reading">9.6 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part IV</span> Gene regulatory networks</p>
+        <ol>
+          <li class="toc-planned" data-chapter="10"><span class="planned"><span class="num">10</span><span>Chromatin topics</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="11"><span class="planned"><span class="num">11</span><span>Motif enrichment</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="12"><span class="planned"><span class="num">12</span><span>SCENIC+</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="13"><span class="planned"><span class="num">13</span><span>Interpreting the results</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part">Appendices</p>
+        <ol>
+          <li class="toc-planned"><span class="planned"><span class="num">A</span><span>Glossary</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned"><span class="planned"><span class="num">B</span><span>Troubleshooting</span><span class="tag">planned</span></span></li>
+        </ol>
+      </div>
+    </nav>
+
+    <main id="main" class="content">
+      <article class="chapter">
+        <header class="chapter-header">
+          <p class="eyebrow">Chapter 9 · Part III · Cells and cell types</p>
+          <h1><span class="chapter-number" aria-hidden="true">9</span>Handing off to Python</h1>
+          <p class="lede">This is the one place where the analysis moves from R to Python. In this short chapter you will write the cells and their labels from R into two plain files, then build the RNA data for SCENIC+ in Python from Cell Ranger ARC's own counts, so that every Python chapter starts from exactly the cells and names you chose in R.</p>
+          <nav class="chapter-strip" aria-label="Where this chapter sits in the book">
+            <ol>
+              <li data-chapter="0"><a class="segment" href="../index.html" title="Chapter 0 · Introduction"><span class="visually-hidden">Chapter 0 · Introduction</span></a></li>
+              <li data-chapter="1"><a class="segment" href="../chapters/01-prerequisites-and-installation.html" title="Chapter 1 · Prerequisites and installation"><span class="visually-hidden">Chapter 1 · Prerequisites and installation</span></a></li>
+              <li data-chapter="2"><a class="segment" href="../chapters/02-the-assay-and-your-data.html" title="Chapter 2 · The assay and your data"><span class="visually-hidden">Chapter 2 · The assay and your data</span></a></li>
+              <li data-chapter="3"><a class="segment" href="../chapters/03-cellranger-arc.html" title="Chapter 3 · Cell Ranger ARC"><span class="visually-hidden">Chapter 3 · Cell Ranger ARC</span></a></li>
+              <li data-chapter="4"><a class="segment" href="../chapters/04-souporcell.html" title="Chapter 4 · Splitting pooled samples"><span class="visually-hidden">Chapter 4 · Splitting pooled samples</span></a></li>
+              <li data-chapter="5"><a class="segment" href="../chapters/05-cellbender.html" title="Chapter 5 · Removing ambient RNA (optional)"><span class="visually-hidden">Chapter 5 · Removing ambient RNA (optional)</span></a></li>
+              <li data-chapter="6"><a class="segment" href="../chapters/06-quality-control.html" title="Chapter 6 · Quality control"><span class="visually-hidden">Chapter 6 · Quality control</span></a></li>
+              <li data-chapter="7"><a class="segment" href="../chapters/07-clustering-and-annotation.html" title="Chapter 7 · Clustering and annotation"><span class="visually-hidden">Chapter 7 · Clustering and annotation</span></a></li>
+              <li data-chapter="8"><a class="segment" href="../chapters/08-side-analyses.html" title="Chapter 8 · Side analyses in R (optional)"><span class="visually-hidden">Chapter 8 · Side analyses in R (optional)</span></a></li>
+              <li data-chapter="9"><a class="segment" href="../chapters/09-handing-off-to-python.html" aria-current="page" title="Chapter 9 · Handing off to Python"><span class="visually-hidden">Chapter 9 · Handing off to Python</span></a></li>
+              <li data-chapter="10" class="is-planned"><span class="segment" title="Chapter 10 · Chromatin topics (planned)"><span class="visually-hidden">Chapter 10 · Chromatin topics (planned)</span></span></li>
+              <li data-chapter="11" class="is-planned"><span class="segment" title="Chapter 11 · Motif enrichment (planned)"><span class="visually-hidden">Chapter 11 · Motif enrichment (planned)</span></span></li>
+              <li data-chapter="12" class="is-planned"><span class="segment" title="Chapter 12 · SCENIC+ (planned)"><span class="visually-hidden">Chapter 12 · SCENIC+ (planned)</span></span></li>
+              <li data-chapter="13" class="is-planned"><span class="segment" title="Chapter 13 · Interpreting the results (planned)"><span class="visually-hidden">Chapter 13 · Interpreting the results (planned)</span></span></li>
+            </ol>
+          </nav>
+        </header>
+
+        <div class="io">
+          <div>
+            <p class="io-title">You will need</p>
+            <ul>
+              <li><code>sample1_annotated.rds</code>, the annotated Seurat object (Chapter 7)</li>
+              <li><code>filtered_feature_bc_matrix.h5</code>, Cell Ranger ARC's counts for the cells it called (Chapter 3)</li>
+              <li>The <code>multiome-r</code> and <code>scenicplus</code> environments (Chapter 1)</li>
+            </ul>
+          </div>
+          <div>
+            <p class="io-title">You will have</p>
+            <ul>
+              <li><code>sample1_barcodes.txt</code> and <code>sample1_cell_metadata.csv</code>: the cells and their labels, as plain files</li>
+              <li><code>sample1_rna.h5ad</code>: the RNA counts and labels of those cells, as an AnnData object for SCENIC+</li>
+            </ul>
+          </div>
+        </div>
+
+        <section aria-labelledby="why-files">
+          <h2 id="why-files"><span class="secnum">9.1</span>Why the hand-off uses plain files</h2>
+          <p>R and Python keep single-cell data in different containers. In R it is the Seurat object you have built since Chapter 6; in Python it is an <strong>AnnData</strong> object, the format scanpy, pycisTopic and SCENIC+ all read. Converters that turn one into the other exist, but they depend on the exact versions of the packages on both sides, and when a version changes they can fail, or quietly drop or mislabel parts of the data, in ways that are hard to notice.</p>
+          <p>Python does not need the Seurat object, only what you decided in R: which cells passed quality control, and what each one is. Those fit in two plain files. The counts themselves Python reads from Cell Ranger ARC's own file, the same one Chapter 6 started from, and joins the labels to them (Figure 9.1). Passing cells between steps as a plain table keyed by barcode is also how I moved cells between the steps of my own analysis.</p>
+          <figure class="fig" id="fig-9-1">
+            <img src="../assets/img/fig-9-1-handoff.svg" width="720" height="290" alt="Chapter 7's annotated object feeds two files written in R: sample1_barcodes.txt, one barcode per line, and sample1_cell_metadata.csv, with each cell's barcode, sample and cell type. In Python, Cell Ranger ARC's counts from Chapter 3 are joined with the metadata into sample1_rna.h5ad. The barcodes and metadata go on to Chapter 10, chromatin topics; the h5ad file goes to Chapter 12, SCENIC+.">
+            <figcaption><span class="fig-num">Figure 9.1</span>How the hand-off connects R and Python. Notice that no R object crosses over: only a list of barcodes and a table of labels do, and Python takes the counts from Cell Ranger ARC directly.</figcaption>
+          </figure>
+          <p>The barcode is what ties everything together. Cell Ranger ARC gives each cell one barcode for both its RNA and its chromatin, so the same list names the cells in the counts used here and in the fragments file that Chapter 10 reads, as Chapter 6 already relied on.</p>
+        </section>
+
+        <section aria-labelledby="export">
+          <h2 id="export"><span class="secnum">9.2</span>Write the cells and their labels from R</h2>
+          <p>Start R in the <code>multiome-r</code> environment as in Chapter 6 (<code>conda activate multiome-r</code>, then <code>R</code>). This section's R code is also in one file, <a href="../pipeline/09-handing-off-to-python/export_cells.R" download>export_cells.R</a>. Load the annotated object from Chapter 7:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session, <code>multiome-r</code> environment</span></figcaption>
+            <pre><code>library(Seurat)
+
+project_dir &lt;- file.path(Sys.getenv("HOME"), "multiome")
+sample &lt;- "sample1"
+handoff_dir &lt;- file.path(project_dir, "results", "handoff")
+dir.create(handoff_dir, recursive = TRUE, showWarnings = FALSE)
+obj &lt;- readRDS(file.path(project_dir, "results", "annotation", paste0(sample, "_annotated.rds")))
+obj</code></pre>
+          </figure>
+          <p>Printing <code>obj</code> shows how many cells it holds; every one of them will be handed over. Now build the table of labels, one row per cell:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>umap &lt;- Embeddings(obj, reduction = "umap_wnn")
+cell_metadata &lt;- data.frame(
+  barcode = colnames(obj),
+  sample_id = sample,
+  celltype = obj$celltype,
+  cluster = as.character(obj$seurat_clusters),
+  individual = obj$individual,
+  umap_1 = umap[, 1],
+  umap_2 = umap[, 2]
+)
+head(cell_metadata)
+table(cell_metadata$celltype)</code></pre>
+          </figure>
+          <p>Each column has a job later on:</p>
+          <ul>
+            <li><code>barcode</code>: the cell's barcode, exactly as Cell Ranger ARC wrote it, such as <code>AAACAGCCAAACATAG-1</code>. Python uses it to find the cell's counts.</li>
+            <li><code>sample_id</code>: which sample's files the cell comes from. pycisTopic (Chapter 10) uses it to find the right fragments file, and expects this column name.</li>
+            <li><code>celltype</code>: your label from Chapter 7. pycisTopic groups cells by it, and the later chapters compare cell types with it.</li>
+            <li><code>cluster</code> and <code>individual</code>: the WNN cluster and souporcell's individual, kept so you can check results against them.</li>
+            <li><code>umap_1</code> and <code>umap_2</code>: each cell's position on the WNN map from Chapter 7, so that Python draws the same map instead of computing a new one.</li>
+          </ul>
+          <p><code>head</code> prints the first rows, and <code>table</code> counts cells per cell type; note these counts, to compare with Python's in <a href="#build">9.3</a>. Cells you left <code>unassigned</code> in Chapter 7 travel with that label: they passed quality control, so they stay, and the label keeps them apart from your named cell types. Now write the two files:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>write.csv(cell_metadata, file.path(handoff_dir, paste0(sample, "_cell_metadata.csv")), row.names = FALSE)
+writeLines(cell_metadata$barcode, file.path(handoff_dir, paste0(sample, "_barcodes.txt")))</code></pre>
+          </figure>
+          <p><code>sample1_cell_metadata.csv</code> is the table, without R's row names; <code>sample1_barcodes.txt</code> lists the same barcodes, one per line, the form Chapter 10 reads them in. Both are in <code>results/handoff</code>. Quit R with <code>q(save = "no")</code>.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If your library holds a single individual</summary>
+            <p>Your object has no <code>individual</code> column: remove the line <code>individual = obj$individual,</code> from the <code>data.frame</code> block before running it. Without it, R stops with an error that the arguments imply differing numbers of rows.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you have several samples</summary>
+            <p>If you built one object from Cell Ranger ARC's <code>aggr</code> output, as Chapter 6 describes, its barcodes already carry the endings <code>-1</code>, <code>-2</code> and so on, and the counts and fragments of all samples sit in one combined set of files. Treat that set as one sample: replace the <code>sample_id</code> line with these two lines, so that every cell names the combined files and still records its own sample:</p>
+            <figure class="code" data-lang="r">
+              <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+              <pre><code>  sample_id = "all_samples",
+  sample = obj$orig.ident,</code></pre>
+            </figure>
+            <p>This is how I handled my aggregated samples: one name for the whole combined dataset, with each cell's own sample in a column of its own. In Python, in <a href="#build">9.3</a>, point <code>arc_outs</code> at the <code>aggr</code> output, <code>project_dir / "results" / "cellranger-arc" / "all_samples" / "outs"</code>, whose matrix carries the same barcode endings.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="build">
+          <h2 id="build"><span class="secnum">9.3</span>Build the RNA data in Python</h2>
+          <p>Now switch environments: leave the R one and activate the <code>scenicplus</code> environment from Chapter 1, which also holds scanpy, the Python package for single-cell RNA, then start Python:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>conda deactivate
+PROJECT_DIR=$HOME/multiome
+source "$PROJECT_DIR/envs/scenicplus/bin/activate"
+python</code></pre>
+          </figure>
+          <p>This section's Python code is also in one file, <a href="../pipeline/09-handing-off-to-python/build_anndata.py" download>build_anndata.py</a>. First, read the table you wrote in R and Cell Ranger ARC's counts:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>Python session, <code>scenicplus</code> environment</span></figcaption>
+            <pre><code>from pathlib import Path
+
+import pandas as pd
+import scanpy as sc
+
+project_dir = Path.home() / "multiome"
+sample = "sample1"
+handoff_dir = project_dir / "results" / "handoff"
+arc_outs = project_dir / "results" / "cellranger-arc" / sample / "outs"
+cell_metadata = pd.read_csv(handoff_dir / f"{sample}_cell_metadata.csv", index_col="barcode")
+adata = sc.read_10x_h5(arc_outs / "filtered_feature_bc_matrix.h5")
+adata.var_names_make_unique()
+adata</code></pre>
+          </figure>
+          <p><code>read_10x_h5</code> reads the same file Chapter 6 read in R and keeps only the gene counts, leaving out the peak counts in it. Some genes share a name; <code>var_names_make_unique</code> adds <code>-1</code>, <code>-2</code> and so on to the repeats, where R added <code>.1</code>, so a few rare names differ between the two sides. Printing <code>adata</code> shows its size: every cell Cell Ranger ARC called, by every gene. Next, keep only your cells and attach their labels:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>Python session</span></figcaption>
+            <pre><code>adata = adata[cell_metadata.index].copy()
+adata.obs = cell_metadata.loc[adata.obs_names]
+adata.obsm["X_umap"] = adata.obs[["umap_1", "umap_2"]].to_numpy()
+adata</code></pre>
+          </figure>
+          <p>Selecting by the table's barcodes keeps the cells you handed over, in the same order, and drops those removed in Chapter 6. An AnnData object has named parts (Figure 9.2): <code>obs</code> holds one row per cell, here your table; <code>var</code> one row per gene; <code>obsm</code> holds maps such as UMAPs, and <code>X_umap</code> is the name scanpy looks for when it draws one. Printing <code>adata</code> again shows fewer cells and your columns under <code>obs</code>.</p>
+          <figure class="fig" id="fig-9-2">
+            <img src="../assets/img/fig-9-2-anndata.svg" width="720" height="320" alt="An AnnData object drawn as a grid, X, holding log-normalised expression with one row per cell and one column per gene. Behind it sits raw, the counts SCENIC+ reads. To the left, obs holds one row per cell with sample_id, celltype, cluster, individual and the UMAP coordinates; above, var holds one row per gene; below, obsm X_umap holds the WNN map from R.">
+            <figcaption><span class="fig-num">Figure 9.2</span>The parts of the AnnData object you are building. Notice the two copies of the expression data: <code>X</code> for plots and other analysis, and <code>raw</code>, untouched counts, which is what SCENIC+ reads.</figcaption>
+          </figure>
+          <p>Last, the two versions of the expression data:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>Python session</span></figcaption>
+            <pre><code>adata.raw = adata.copy()
+sc.pp.normalize_total(adata, target_sum=1e4)
+sc.pp.log1p(adata)
+print(adata.raw.X.max(), adata.X.max())
+print(adata.obs["celltype"].value_counts())</code></pre>
+          </figure>
+          <p>SCENIC+ reads gene expression from the <code>raw</code> part, and its own tutorial says to keep the counts there, neither normalised nor scaled. The first line stores a copy of the counts in <code>raw</code>, as I did; <code>.copy()</code> matters, because without it the normalisation on the next lines would change the counts in <code>raw</code> as well. <code>X</code> is then normalised the way Seurat's <code>NormalizeData</code> did in Chapter 7: each cell's counts scaled to 10,000 in total, then log-transformed. The first print shows the largest value in each: a whole number for <code>raw</code>, the counts, and a small one, below about 10, for <code>X</code>. The second counts cells per cell type, which should match R's <code>table</code> exactly. Now draw the map and save the object:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>Python session</span></figcaption>
+            <pre><code>fig = sc.pl.umap(adata, color="celltype", return_fig=True)
+fig.savefig(handoff_dir / f"{sample}_umap_python.png", dpi=150, bbox_inches="tight")
+adata.write(handoff_dir / f"{sample}_rna.h5ad")</code></pre>
+          </figure>
+          <p><code>sc.pl.umap</code> draws the WNN map from <code>X_umap</code>, coloured by cell type, and the next line saves it. <code>adata.write</code> saves the object as <code>sample1_rna.h5ad</code>, the file SCENIC+ reads in Chapter 12. Type <code>exit()</code> to leave Python.</p>
+          <aside class="callout callout-note" aria-label="Note">
+            <p class="callout-title">Cell Ranger ARC's counts, even after CellBender</p>
+            <p>Python reads Cell Ranger ARC's counts even if Chapter 6 started from CellBender's. I kept Cell Ranger ARC's counts as the main ones and used CellBender's as a check; the cells and their labels are the same either way, because they come from your table.</p>
+          </aside>
+        </section>
+
+        <section aria-labelledby="check">
+          <h2 id="check"><span class="secnum">9.4</span>Check that both sides agree</h2>
+          <p>Copy the new plot to your own computer as in Chapter 6, together with Chapter 7's map of cell types:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal on your own computer</span></figcaption>
+            <pre><code>scp "you@your-server:~/multiome/results/handoff/sample1_umap_python.png" "you@your-server:~/multiome/results/annotation/sample1_celltypes.png" .</code></pre>
+          </figure>
+          <p>The Python map should show the same shape as the left panel of <code>sample1_celltypes.png</code>, with the same cell types in the same places; only the colours may differ, because R and Python choose them differently. Then compare the numbers: Python's count of cells per cell type should be exactly R's, and the total number of cells the same as in R's printout of <code>obj</code>.</p>
+          <p>If they match, the hand-off is complete: Chapters 10 to 13 work in Python only, from these files.</p>
+        </section>
+
+        <section aria-labelledby="checkpoint">
+          <h2 id="checkpoint"><span class="secnum">9.5</span>Checkpoint</h2>
+          <p>Before moving on, make sure that:</p>
+          <ul>
+            <li><code>results/handoff</code> holds <code>sample1_barcodes.txt</code>, <code>sample1_cell_metadata.csv</code> and <code>sample1_rna.h5ad</code>;</li>
+            <li>the number of cells, and of cells per cell type, is the same in R and in Python;</li>
+            <li>the largest value in <code>adata.raw.X</code> is a whole number, and in <code>adata.X</code> a small one;</li>
+            <li>the Python map matches Chapter 7's WNN map.</li>
+          </ul>
+          <p>Signs that something went wrong, and what to do:</p>
+          <ul>
+            <li><strong>Python stops with a <code>KeyError</code> naming barcodes when selecting the cells:</strong> those barcodes are not in the matrix Python read. Check that <code>sample</code> and <code>arc_outs</code> point at the same run as Chapter 6, or, with several samples, at the <code>aggr</code> output.</li>
+            <li><strong>The largest value in <code>raw</code> is not a whole number:</strong> <code>raw</code> was filled after normalising, or without <code>.copy()</code>. Run the blocks of <a href="#build">9.3</a> again from the start.</li>
+            <li><strong>The map looks different from Chapter 7's:</strong> the coordinates were taken from another map. Check that the R block used <code>reduction = "umap_wnn"</code>.</li>
+          </ul>
+          <div class="io">
+            <div>
+              <p class="io-title">You now have</p>
+              <ul>
+                <li><code>sample1_barcodes.txt</code> and <code>sample1_cell_metadata.csv</code> (used in Chapters 10 and 12)</li>
+                <li><code>sample1_rna.h5ad</code>, the RNA counts and labels of your cells (used in Chapter 12)</li>
+              </ul>
+            </div>
+            <div>
+              <p class="io-title">Next</p>
+              <ul>
+                <li>Chapter 10 turns to the chromatin: from the fragments file and these labels, pycisTopic finds regulatory topics.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="further-reading">
+          <h2 id="further-reading"><span class="secnum">9.6</span>Further reading</h2>
+          <ul class="reading">
+            <li>anndata: <a href="https://anndata.readthedocs.io/en/latest/">documentation</a>, which explains <code>X</code>, <code>obs</code>, <code>var</code>, <code>obsm</code> and <code>raw</code></li>
+            <li>scanpy: <a href="https://scanpy.scverse.org/en/stable/api/io.html">reading files</a>, including 10x <code>.h5</code> files, and <a href="https://scanpy.scverse.org/en/stable/api/generated/scanpy.pp.normalize_total.html">normalising counts</a></li>
+            <li>SCENIC+: <a href="https://scenicplus.readthedocs.io/en/latest/human_cerebellum_scRNA_pp.html">preparing the scRNA-seq side of multiome data</a>, which keeps the counts in <code>raw</code></li>
+          </ul>
+        </section>
+
+        <nav class="pager" aria-label="Chapters">
+          <a class="prev" href="../chapters/08-side-analyses.html" data-chapter="8">
+            <span class="label">Previous</span>
+            <span class="title">Chapter 8 · Side analyses in R (optional)</span>
+          </a>
+          <span class="next planned" data-chapter="10">
+            <span class="label">Next · planned</span>
+            <span class="title">Chapter 10 · Chromatin topics</span>
+          </span>
+        </nav>
+      </article>
+
+      <footer class="site-footer">
+        <p>Stacy Kelly Bendezu Sayas · <a href="https://www.eyeregenerationlab.com/">KDRT's lab</a></p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

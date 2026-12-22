@@ -18,7 +18,7 @@ CHAPTERS: dict[int, tuple[str, str | None]] = {
     6: ("Quality control", "chapters/06-quality-control.html"),
     7: ("Clustering and annotation", "chapters/07-clustering-and-annotation.html"),
     8: ("Side analyses in R", "chapters/08-side-analyses.html"),
-    9: ("Handing off to Python", None),
+    9: ("Handing off to Python", "chapters/09-handing-off-to-python.html"),
     10: ("Chromatin topics", None),
     11: ("Motif enrichment", None),
     12: ("SCENIC+", None),

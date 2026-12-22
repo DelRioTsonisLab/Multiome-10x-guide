@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 290" width="720" height="290" role="img">
+<title>How the hand-off connects R and Python</title>
+<desc>Chapter 7's annotated object feeds two files written in R: sample1_barcodes.txt, one barcode per line, and sample1_cell_metadata.csv, with each cell's barcode, sample and cell type. In Python, Cell Ranger ARC's counts from Chapter 3 are joined with the metadata into sample1_rna.h5ad. The barcodes and metadata go on to Chapter 10, chromatin topics; the h5ad file goes to Chapter 12, SCENIC+.</desc>
+<style>text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }</style>
+<rect width="720" height="290" fill="#ffffff"/>
+<marker id="arrow9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker>
+<rect x="16" y="72" width="196" height="56" rx="9" fill="#edf8ee" stroke="#cbe7ce" stroke-width="1"/>
+<rect x="23" y="81" width="4" height="38" rx="2" fill="#46a359"/>
+<text x="36" y="93" font-size="13.5" font-weight="600" fill="#191919"><tspan fill="#026e2a" font-weight="750">Chapter 7</tspan> · Annotation</text>
+<text x="36.0" y="110.0" font-size="12" fill="#666666">cells and labels</text>
+<rect x="16" y="206" width="196" height="56" rx="9" fill="#ecf6fd" stroke="#c2e4f8" stroke-width="1"/>
+<rect x="23" y="215" width="4" height="38" rx="2" fill="#0097d2"/>
+<text x="36" y="227" font-size="13.5" font-weight="600" fill="#191919"><tspan fill="#02628a" font-weight="750">Chapter 3</tspan> · Cell Ranger ARC</text>
+<text x="36.0" y="244.0" font-size="12" fill="#666666">the cells' counts</text>
+<rect x="248" y="14" width="232" height="262" rx="10" fill="#fcf3e7" stroke="#f0dabe"/>
+<text x="364.0" y="36.0" font-size="13.5" fill="#7b5100" text-anchor="middle" font-weight="700">Chapter 9 · Hand-off</text>
+<text x="262.0" y="58.0" font-size="11.5" fill="#666666" font-weight="600">in R</text>
+<rect x="262" y="66" width="204" height="40" rx="6" fill="#ffffff" stroke="#8a8a8a"/>
+<text class="mono" x="272" y="83" font-size="11.5" fill="#191919">sample1_barcodes.txt</text>
+<text x="272.0" y="98.0" font-size="10.5" fill="#666666">one barcode per line</text>
+<rect x="262" y="116" width="204" height="40" rx="6" fill="#ffffff" stroke="#8a8a8a"/>
+<text class="mono" x="272" y="133" font-size="11.5" fill="#191919">sample1_cell_metadata.csv</text>
+<text x="272.0" y="148.0" font-size="10.5" fill="#666666">barcode, sample, cell type...</text>
+<path d="M262 178 H466" stroke="#f0dabe" stroke-dasharray="5 4"/>
+<text x="262.0" y="198.0" font-size="11.5" fill="#666666" font-weight="600">in Python</text>
+<rect x="262" y="214" width="204" height="40" rx="6" fill="#ffffff" stroke="#8a8a8a"/>
+<text class="mono" x="272" y="231" font-size="11.5" fill="#191919">sample1_rna.h5ad</text>
+<text x="272.0" y="246.0" font-size="10.5" fill="#666666">counts, labels and map</text>
+<rect x="510" y="66" width="196" height="56" rx="9" fill="#fff2e9" stroke="#f7d7c2" stroke-width="1"/>
+<rect x="517" y="75" width="4" height="38" rx="2" fill="#cb7229"/>
+<text x="530" y="87" font-size="13.5" font-weight="600" fill="#191919"><tspan fill="#8a4603" font-weight="750">Chapter 10</tspan> · Topics</text>
+<text x="530.0" y="104.0" font-size="12" fill="#666666">barcodes, cell types</text>
+<rect x="510" y="206" width="196" height="56" rx="9" fill="#fef1f1" stroke="#fbd3d3" stroke-width="1"/>
+<rect x="517" y="215" width="4" height="38" rx="2" fill="#d3646b"/>
+<text x="530" y="227" font-size="13.5" font-weight="600" fill="#191919"><tspan fill="#98333d" font-weight="750">Chapter 12</tspan> · SCENIC+</text>
+<text x="530.0" y="244.0" font-size="12" fill="#666666">RNA, cell types</text>
+<path d="M212 100 C236 100 236 86 258 86" fill="none" stroke="#666666" stroke-width="1.5" marker-end="url(#arrow9)"/>
+<path d="M212 100 C236 100 236 136 258 136" fill="none" stroke="#666666" stroke-width="1.5" marker-end="url(#arrow9)"/>
+<path d="M212 234 H258" fill="none" stroke="#666666" stroke-width="1.5" marker-end="url(#arrow9)"/>
+<path d="M364 156 V210" fill="none" stroke="#666666" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow9)"/>
+<path d="M466 86 C488 86 488 94 506 94" fill="none" stroke="#666666" stroke-width="1.5" marker-end="url(#arrow9)"/>
+<path d="M466 136 C488 136 488 100 506 100" fill="none" stroke="#666666" stroke-width="1.5" marker-end="url(#arrow9)"/>
+<path d="M466 234 H506" fill="none" stroke="#666666" stroke-width="1.5" marker-end="url(#arrow9)"/>
+<text x="370.0" y="186.0" font-size="10.5" fill="#666666">joined</text>
+</svg>
