@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Motif enrichment · From FASTQ to SCENIC+</title>
+  <meta name="description" content="Build a custom cisTarget motif database for your genome from the consensus peaks, check it, and learn how SCENIC+ uses it to find the transcription-factor motifs enriched in each topic and cell type.">
+  <link rel="stylesheet" href="../assets/css/book.css">
+  <script src="../assets/js/book.js" defer></script>
+</head>
+<body data-chapter="11">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="book">
+    <nav class="sidebar" aria-label="Book contents">
+      <a class="book-title" href="../index.html">From FASTQ to SCENIC+</a>
+      <p class="book-subtitle">A beginner's guide to 10x Multiome analysis</p>
+      <div class="toc" id="toc">
+        <p class="toc-part"><span>Part I</span> Getting ready</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="0">
+            <div class="toc-row"><a href="../index.html"><span class="num">0</span><span>Introduction</span></a></div>
+            <ol class="subchapters" id="toc-ch-0">
+              <li><a href="../index.html#about-the-author">0.1 About the author</a></li>
+              <li><a href="../index.html#purpose">0.2 Why this guide exists</a></li>
+              <li><a href="../index.html#before-you-start">0.3 Before you start</a></li>
+              <li><a href="../index.html#how-chapters-connect">0.4 How the chapters connect</a></li>
+              <li><a href="../index.html#where-you-are-headed">0.5 Where you are headed</a></li>
+              <li><a href="../index.html#how-to-read">0.6 How to read this book</a></li>
+              <li><a href="../index.html#further-reading">0.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="1">
+            <div class="toc-row"><a href="../chapters/01-prerequisites-and-installation.html"><span class="num">1</span><span>Prerequisites and installation</span></a></div>
+            <ol class="subchapters" id="toc-ch-1">
+              <li><a href="../chapters/01-prerequisites-and-installation.html#what-you-need">1.1 What you need</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#project-folder">1.2 Set up a project folder</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#package-managers">1.3 Install uv and conda</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellranger-arc">1.4 Install Cell Ranger ARC</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#reference">1.5 Build a reference genome</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#r-environment">1.6 Create the R environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#python-environment">1.7 Create the SCENIC+ environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellbender">1.8 Create the CellBender environment (optional)</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#velocyto">1.9 Create the velocyto environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#souporcell">1.10 Get the souporcell container</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#network-files">1.11 Download the files for the network chapters</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#versions">1.12 Versions used in this guide</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#checkpoint">1.13 Checkpoint</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#further-reading">1.14 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="2">
+            <div class="toc-row"><a href="../chapters/02-the-assay-and-your-data.html"><span class="num">2</span><span>The assay and your data</span></a></div>
+            <ol class="subchapters" id="toc-ch-2">
+              <li><a href="../chapters/02-the-assay-and-your-data.html#what-it-measures">2.1 What the assay measures</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#fastq-in-place">2.2 Put your FASTQ files in place</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-names">2.3 Read the file names</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-contents">2.4 What each file holds</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#libraries-csv">2.5 Write the libraries CSV</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#checkpoint">2.6 Checkpoint</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#further-reading">2.7 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part II</span> From reads to clean cells</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="3">
+            <div class="toc-row"><a href="../chapters/03-cellranger-arc.html"><span class="num">3</span><span>Cell Ranger ARC</span></a></div>
+            <ol class="subchapters" id="toc-ch-3">
+              <li><a href="../chapters/03-cellranger-arc.html#what-it-does">3.1 What Cell Ranger ARC does</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#run">3.2 Run Cell Ranger ARC</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#outputs">3.3 What comes out</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#web-summary">3.4 Read the web summary</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#velocyto">3.5 Count spliced and unspliced reads</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#checkpoint">3.6 Checkpoint</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#further-reading">3.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="4">
+            <div class="toc-row"><a href="../chapters/04-souporcell.html"><span class="num">4</span><span>Splitting pooled samples</span></a></div>
+            <ol class="subchapters" id="toc-ch-4">
+              <li><a href="../chapters/04-souporcell.html#why">4.1 Why split a pooled library</a></li>
+              <li><a href="../chapters/04-souporcell.html#run">4.2 Run souporcell</a></li>
+              <li><a href="../chapters/04-souporcell.html#outputs">4.3 What comes out</a></li>
+              <li><a href="../chapters/04-souporcell.html#results">4.4 Read the results</a></li>
+              <li><a href="../chapters/04-souporcell.html#checkpoint">4.5 Checkpoint</a></li>
+              <li><a href="../chapters/04-souporcell.html#further-reading">4.6 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="5">
+            <div class="toc-row"><a href="../chapters/05-cellbender.html"><span class="num">5</span><span>Removing ambient RNA</span><span class="tag">optional</span></a></div>
+            <ol class="subchapters" id="toc-ch-5">
+              <li><a href="../chapters/05-cellbender.html#what-it-removes">5.1 What ambient RNA is</a></li>
+              <li><a href="../chapters/05-cellbender.html#run">5.2 Run CellBender</a></li>
+              <li><a href="../chapters/05-cellbender.html#outputs">5.3 What comes out</a></li>
+              <li><a href="../chapters/05-cellbender.html#check">5.4 Check the result</a></li>
+              <li><a href="../chapters/05-cellbender.html#checkpoint">5.5 Checkpoint</a></li>
+              <li><a href="../chapters/05-cellbender.html#further-reading">5.6 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part III</span> Cells and cell types</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="6">
+            <div class="toc-row"><a href="../chapters/06-quality-control.html"><span class="num">6</span><span>Quality control</span></a></div>
+            <ol class="subchapters" id="toc-ch-6">
+              <li><a href="../chapters/06-quality-control.html#what-qc-checks">6.1 What quality control looks for</a></li>
+              <li><a href="../chapters/06-quality-control.html#load">6.2 Load the data into R</a></li>
+              <li><a href="../chapters/06-quality-control.html#rna-qc">6.3 RNA quality control with Seurat</a></li>
+              <li><a href="../chapters/06-quality-control.html#junk-clusters">6.4 Look for junk clusters</a></li>
+              <li><a href="../chapters/06-quality-control.html#atac-qc">6.5 Chromatin quality control with Signac</a></li>
+              <li><a href="../chapters/06-quality-control.html#checkpoint">6.6 Checkpoint</a></li>
+              <li><a href="../chapters/06-quality-control.html#further-reading">6.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="7">
+            <div class="toc-row"><a href="../chapters/07-clustering-and-annotation.html"><span class="num">7</span><span>Clustering and annotation</span></a></div>
+            <ol class="subchapters" id="toc-ch-7">
+              <li><a href="../chapters/07-clustering-and-annotation.html#what-this-chapter-does">7.1 What this chapter does</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#rna">7.2 Reduce the RNA</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#chromatin">7.3 Reduce the chromatin</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#wnn">7.4 Combine them with WNN</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#clusters">7.5 Cluster the cells</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#evidence">7.6 Collect evidence for each cluster</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#name">7.7 Name the cell types</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#checkpoint">7.8 Checkpoint</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#further-reading">7.9 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="8">
+            <div class="toc-row"><a href="../chapters/08-side-analyses.html"><span class="num">8</span><span>Side analyses in R</span><span class="tag">optional</span></a></div>
+            <ol class="subchapters" id="toc-ch-8">
+              <li><a href="../chapters/08-side-analyses.html#what-this-chapter-does">8.1 What this chapter does</a></li>
+              <li><a href="../chapters/08-side-analyses.html#peaks">8.2 Call peaks for each cell type</a></li>
+              <li><a href="../chapters/08-side-analyses.html#genes">8.3 Genes that differ between cell types</a></li>
+              <li><a href="../chapters/08-side-analyses.html#chromatin">8.4 Chromatin that differs between cell types</a></li>
+              <li><a href="../chapters/08-side-analyses.html#links">8.5 Link peaks to genes</a></li>
+              <li><a href="../chapters/08-side-analyses.html#motifs">8.6 Motif activity with chromVAR</a></li>
+              <li><a href="../chapters/08-side-analyses.html#trajectories">8.7 Trajectories</a></li>
+              <li><a href="../chapters/08-side-analyses.html#velocity">8.8 Spliced and unspliced RNA</a></li>
+              <li><a href="../chapters/08-side-analyses.html#communication">8.9 Cell-cell communication with CellChat</a></li>
+              <li><a href="../chapters/08-side-analyses.html#overlaps">8.10 How the gene lists overlap</a></li>
+              <li><a href="../chapters/08-side-analyses.html#checkpoint">8.11 Checkpoint</a></li>
+              <li><a href="../chapters/08-side-analyses.html#further-reading">8.12 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="9">
+            <div class="toc-row"><a href="../chapters/09-handing-off-to-python.html"><span class="num">9</span><span>Handing off to Python</span></a></div>
+            <ol class="subchapters" id="toc-ch-9">
+              <li><a href="../chapters/09-handing-off-to-python.html#why-files">9.1 Why the hand-off uses plain files</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#export">9.2 Write the cells and their labels from R</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#build">9.3 Build the RNA data in Python</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#check">9.4 Check that both sides agree</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#checkpoint">9.5 Checkpoint</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#further-reading">9.6 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part IV</span> Gene regulatory networks</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="10">
+            <div class="toc-row"><a href="../chapters/10-chromatin-topics.html"><span class="num">10</span><span>Chromatin topics</span></a></div>
+            <ol class="subchapters" id="toc-ch-10">
+              <li><a href="../chapters/10-chromatin-topics.html#what-topics-are">10.1 What topic modelling finds</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#peaks">10.2 Call peaks for each cell type</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#object">10.3 Count fragments in the consensus peaks</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#topics">10.4 Find topics with Mallet</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#choose">10.5 Choose a model and look at the topics</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#region-sets">10.6 Write the region sets</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#checkpoint">10.7 Checkpoint</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#further-reading">10.8 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="11">
+            <div class="toc-row"><a href="../chapters/11-motif-enrichment.html" aria-current="page"><span class="num">11</span><span>Motif enrichment</span></a></div>
+            <ol class="subchapters" id="toc-ch-11">
+              <li><a href="#what-it-asks">11.1 What motif enrichment asks</a></li>
+              <li><a href="#collection">11.2 The motif collection</a></li>
+              <li><a href="#build">11.3 Build the motif database</a></li>
+              <li><a href="#check">11.4 Check the database</a></li>
+              <li><a href="#scenicplus">11.5 How SCENIC+ will use the database</a></li>
+              <li><a href="#checkpoint">11.6 Checkpoint</a></li>
+              <li><a href="#further-reading">11.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-planned" data-chapter="12"><span class="planned"><span class="num">12</span><span>SCENIC+</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="13"><span class="planned"><span class="num">13</span><span>Interpreting the results</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part">Appendices</p>
+        <ol>
+          <li class="toc-planned"><span class="planned"><span class="num">A</span><span>Glossary</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned"><span class="planned"><span class="num">B</span><span>Troubleshooting</span><span class="tag">planned</span></span></li>
+        </ol>
+      </div>
+    </nav>
+
+    <main id="main" class="content">
+      <article class="chapter">
+        <header class="chapter-header">
+          <p class="eyebrow">Chapter 11 · Part IV · Gene regulatory networks</p>
+          <h1><span class="chapter-number" aria-hidden="true">11</span>Motif enrichment</h1>
+          <p class="lede">A topic tells you which regions open together; a motif tells you which transcription factor may be opening them. In this chapter you will build a motif database for your own genome, which scores every consensus region for thousands of transcription-factor motifs, check it, and see how SCENIC+ uses it in Chapter 12 to find the motifs enriched in each topic and cell type.</p>
+          <nav class="chapter-strip" aria-label="Where this chapter sits in the book">
+            <ol>
+              <li data-chapter="0"><a class="segment" href="../index.html" title="Chapter 0 · Introduction"><span class="visually-hidden">Chapter 0 · Introduction</span></a></li>
+              <li data-chapter="1"><a class="segment" href="../chapters/01-prerequisites-and-installation.html" title="Chapter 1 · Prerequisites and installation"><span class="visually-hidden">Chapter 1 · Prerequisites and installation</span></a></li>
+              <li data-chapter="2"><a class="segment" href="../chapters/02-the-assay-and-your-data.html" title="Chapter 2 · The assay and your data"><span class="visually-hidden">Chapter 2 · The assay and your data</span></a></li>
+              <li data-chapter="3"><a class="segment" href="../chapters/03-cellranger-arc.html" title="Chapter 3 · Cell Ranger ARC"><span class="visually-hidden">Chapter 3 · Cell Ranger ARC</span></a></li>
+              <li data-chapter="4"><a class="segment" href="../chapters/04-souporcell.html" title="Chapter 4 · Splitting pooled samples"><span class="visually-hidden">Chapter 4 · Splitting pooled samples</span></a></li>
+              <li data-chapter="5"><a class="segment" href="../chapters/05-cellbender.html" title="Chapter 5 · Removing ambient RNA (optional)"><span class="visually-hidden">Chapter 5 · Removing ambient RNA (optional)</span></a></li>
+              <li data-chapter="6"><a class="segment" href="../chapters/06-quality-control.html" title="Chapter 6 · Quality control"><span class="visually-hidden">Chapter 6 · Quality control</span></a></li>
+              <li data-chapter="7"><a class="segment" href="../chapters/07-clustering-and-annotation.html" title="Chapter 7 · Clustering and annotation"><span class="visually-hidden">Chapter 7 · Clustering and annotation</span></a></li>
+              <li data-chapter="8"><a class="segment" href="../chapters/08-side-analyses.html" title="Chapter 8 · Side analyses in R (optional)"><span class="visually-hidden">Chapter 8 · Side analyses in R (optional)</span></a></li>
+              <li data-chapter="9"><a class="segment" href="../chapters/09-handing-off-to-python.html" title="Chapter 9 · Handing off to Python"><span class="visually-hidden">Chapter 9 · Handing off to Python</span></a></li>
+              <li data-chapter="10"><a class="segment" href="../chapters/10-chromatin-topics.html" title="Chapter 10 · Chromatin topics"><span class="visually-hidden">Chapter 10 · Chromatin topics</span></a></li>
+              <li data-chapter="11"><a class="segment" href="../chapters/11-motif-enrichment.html" aria-current="page" title="Chapter 11 · Motif enrichment"><span class="visually-hidden">Chapter 11 · Motif enrichment</span></a></li>
+              <li data-chapter="12" class="is-planned"><span class="segment" title="Chapter 12 · SCENIC+ (planned)"><span class="visually-hidden">Chapter 12 · SCENIC+ (planned)</span></span></li>
+              <li data-chapter="13" class="is-planned"><span class="segment" title="Chapter 13 · Interpreting the results (planned)"><span class="visually-hidden">Chapter 13 · Interpreting the results (planned)</span></span></li>
+            </ol>
+          </nav>
+        </header>
+
+        <div class="io">
+          <div>
+            <p class="io-title">You will need</p>
+            <ul>
+              <li><code>sample1_consensus_regions.bed</code> and <code>region_sets/</code> (Chapter 10)</li>
+              <li><code>sample1_rna.h5ad</code>, for one check (Chapter 9)</li>
+              <li>The genome FASTA in the Cell Ranger ARC reference, <code>chrom_sizes.tsv</code>, the motif collection, the <code>create_cisTarget_databases</code> scripts and Cluster-Buster (Chapter 1)</li>
+            </ul>
+          </div>
+          <div>
+            <p class="io-title">You will have</p>
+            <ul>
+              <li><code>sample1.regions_vs_motifs.rankings.feather</code> and <code>sample1.regions_vs_motifs.scores.feather</code>: the motif database for your consensus regions, in its two forms</li>
+              <li>A check that the database covers every region set, and how many motifs link to transcription factors in your data</li>
+            </ul>
+          </div>
+        </div>
+
+        <section aria-labelledby="what-it-asks">
+          <h2 id="what-it-asks"><span class="secnum">11.1</span>What motif enrichment asks</h2>
+          <p>A transcription factor binds DNA at its <strong>motif</strong>, a short sequence pattern. If the regions of a topic, or those more open in one cell type, contain a motif much more often than other regions, the factor that binds it is a good candidate for opening or using those regions. That is the question motif enrichment asks of every region set from Chapter 10, and SCENIC+ asks it in two ways:</p>
+          <ul>
+            <li><strong>cisTarget</strong> ranks all regions by how well they match a motif, best first, and checks whether the regions of a set sit near the top of that ranking.</li>
+            <li><strong>DEM</strong>, for differentially enriched motifs, compares the motif scores of the regions in a set with those of background regions.</li>
+          </ul>
+          <p>Both need every region scored for every motif in advance: a <strong>cisTarget database</strong> (Figure 11.1). The Aerts lab, who make SCENIC+, publish ready-made databases for the human, mouse and fly genomes only, and even then their tutorial recommends building your own from your consensus peaks, because a ready-made one rarely covers all of your regions. For chicken, or any other species, building your own is the only way, and this chapter does that.</p>
+          <figure class="fig" id="fig-11-1">
+            <img src="../assets/img/fig-11-1-motif-database.svg" width="720" height="320" alt="Left, three regions, each a coloured core with grey padding on both sides that serves only as background, and three motifs. Cluster-Buster scores every region for every motif. Right, the scores database, a grid of regions by motifs with one score each, used by DEM; below it the rankings database, where each motif's scores are turned into ranks of the regions, used by cisTarget.">
+            <figcaption><span class="fig-num">Figure 11.1</span>How a motif database is built. Notice that it comes in two forms from the same scores: the scores themselves, which DEM compares, and for each motif a ranking of the regions, which cisTarget uses.</figcaption>
+          </figure>
+          <p>The enrichment itself runs inside the SCENIC+ workflow in Chapter 12, which is how SCENIC+'s documentation organises it and how I ran it: you give the workflow the database, the region sets and a table linking motifs to factors, and it runs both tests. This chapter builds and checks what the workflow needs, and explains what it will do with it. Open a terminal and set up a folder for this chapter:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>PROJECT_DIR=$HOME/multiome
+MOTIFS_DIR=$PROJECT_DIR/results/motifs
+mkdir -p "$MOTIFS_DIR"
+cd "$MOTIFS_DIR"
+source "$PROJECT_DIR/envs/scenicplus/bin/activate"</code></pre>
+          </figure>
+        </section>
+
+        <section aria-labelledby="collection">
+          <h2 id="collection"><span class="secnum">11.2</span>The motif collection</h2>
+          <p>The motifs come from the Aerts lab's collection, <span class="swap">v10nr_clust_public</span>, which you downloaded and unpacked in Chapter 1 into <code>reference/motifs</code>. It has two parts.</p>
+          <p><code>singletons/</code> holds one file per motif, gathered from many sources, among them JASPAR, CIS-BP and HOCOMOCO, each file named after its source and the motif's identifier there. A motif file is a small table in the format Cluster-Buster reads: a line with the motif's name, then one row per position of the motif, with how often each of the four bases, A, C, G and T, was seen there in sequences the factor binds. This is a short JASPAR motif from the collection:</p>
+          <figure class="code output" data-lang="text">
+            <figcaption><span class="code-lang">Output</span><span>file: singletons/jaspar__MA0006.1.cb</span></figcaption>
+            <pre><code>&gt;jaspar__MA0006.1
+3	8	2	11
+0	0	23	1
+0	23	0	1
+0	0	23	1
+0	0	0	24
+0	0	24	0</code></pre>
+          </figure>
+          <p>Read it row by row: the second position is almost always G, the third almost always C, and so on, so this factor prefers sequences like <code>GCGTG</code> after a variable first base.</p>
+          <p><code>snapshots/</code> holds the <strong>motif-to-factor tables</strong>, one per species' gene names: human (<code>hgnc</code>), mouse (<code>mgi</code>), fly (<code>flybase</code>) and chicken. Each row links a motif to a transcription factor, and says how: the factor was measured binding the motif directly, the motif is similar to one the factor binds, or the factor is the equivalent of one that binds it in another species. I used the human table, for the reasons Chapter 1 gives; SCENIC+ uses this table in Chapter 12, and this chapter's check counts how many of its factors are genes in your data.</p>
+          <aside class="callout callout-note" aria-label="Note">
+            <p class="callout-title">Why not a separate JASPAR collection</p>
+            <p>I first built a database from JASPAR's own collection. SCENIC+ could not use it: JASPAR's motif names, such as <code>MA0006.1</code>, are not the names the motif-to-factor tables use, such as <code>jaspar__MA0006.1</code>, so no motif in it could be linked to a factor. The Aerts collection already includes JASPAR's motifs under the names its tables use, so it is the one to build from.</p>
+          </aside>
+        </section>
+
+        <section aria-labelledby="build">
+          <h2 id="build"><span class="secnum">11.3</span>Build the motif database</h2>
+          <p>The database is built in two steps, with the Aerts lab's <code>create_cisTarget_databases</code> scripts from Chapter 1. First, the DNA sequence of every consensus region from Chapter 10, read from the genome FASTA in your Cell Ranger ARC reference. Then Cluster-Buster, the program Chapter 1 put in the <code>scenicplus</code> environment, scores every sequence for every motif. It scores clusters of motif matches, so a region with several weaker matches can score as high as one with a single strong one. This is one of the longest steps in the guide, so it is a script you start and leave running. Save it as <code>make_motif_db.sh</code> in <code>$MOTIFS_DIR</code>; it takes the sample name as its argument:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>file: make_motif_db.sh</span><a class="code-download" href="../pipeline/11-motif-enrichment/make_motif_db.sh" download>Download</a></figcaption>
+            <pre><code>#!/usr/bin/env bash
+set -euo pipefail
+
+SAMPLE=${1:?usage: make_motif_db.sh SAMPLE}
+CTX_SCRIPTS=$HOME/multiome/tools/create_cisTarget_databases
+ENV_BIN=$HOME/multiome/envs/scenicplus/bin
+GENOME_FASTA=$HOME/multiome/reference/<span class="swap">GRCg7b</span>/fasta/genome.fa
+CHROM_SIZES=$HOME/multiome/reference/chrom_sizes.tsv
+CONSENSUS_BED=$HOME/multiome/results/topics/${SAMPLE}_consensus_regions.bed
+MOTIFS=$HOME/multiome/reference/motifs/<span class="swap">v10nr_clust_public</span>/singletons
+OUT_DIR=$HOME/multiome/results/motifs
+BG_PADDING=10000
+THREADS=<span class="swap">32</span>
+
+export PATH="$ENV_BIN:$PATH"
+mkdir -p "$OUT_DIR"
+cd "$OUT_DIR"
+"$CTX_SCRIPTS/create_fasta_with_padded_bg_from_bed.sh" \
+  "$GENOME_FASTA" \
+  "$CHROM_SIZES" \
+  "$CONSENSUS_BED" \
+  "${SAMPLE}_regions_padded.fa" \
+  "$BG_PADDING" \
+  yes
+ls "$MOTIFS" &gt; motifs.txt
+"$CTX_SCRIPTS/create_cistarget_motif_databases.py" \
+  -f "${SAMPLE}_regions_padded.fa" \
+  -M "$MOTIFS" \
+  -m motifs.txt \
+  -o "$OUT_DIR/$SAMPLE" \
+  --bgpadding "$BG_PADDING" \
+  -t "$THREADS"</code></pre>
+          </figure>
+          <p>What each part does:</p>
+          <ul>
+            <li><code>export PATH</code> puts the <code>scenicplus</code> environment first, so the database script runs with its Python and finds Cluster-Buster there.</li>
+            <li><code>create_fasta_with_padded_bg_from_bed.sh</code> writes the sequence of every region to a FASTA file, extended by <code>BG_PADDING</code> bases on each side. Cluster-Buster scores only the region itself and uses the extra sequence as its <strong>background</strong>, a sample of the surrounding DNA, so that a short region is judged against its own genomic context. I used 10,000 bases; SCENIC+'s tutorial uses 1,000 and notes that the padding does not change results much. <code>yes</code> names each sequence after its region, as <code>chromosome:start-end</code>, the same names pycisTopic gave the regions in Chapter 10. It needs bedtools and GNU awk, both from Chapter 1.</li>
+            <li><code>ls "$MOTIFS" &gt; motifs.txt</code> lists every motif file of the collection, as SCENIC+'s tutorial does, so every motif is scored.</li>
+            <li><code>create_cistarget_motif_databases.py</code> runs Cluster-Buster for every motif on every region, with <code>THREADS</code> motifs at a time, the number I used, and writes the results with <code>$SAMPLE</code> as their prefix.</li>
+          </ul>
+          <p>Start it and follow its log:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>nohup bash make_motif_db.sh sample1 &gt; make_motif_db.log 2&gt;&amp;1 &amp;
+tail -f make_motif_db.log</code></pre>
+          </figure>
+          <p>The log reports every motif as Cluster-Buster's scores for it are added, with a count such as <code>(250 of 10249)</code>, so you can see how far it has got, then the writing of each database. When it finishes, <code>$MOTIFS_DIR</code> holds three database files. SCENIC+ uses two of them: <code>sample1.regions_vs_motifs.scores.feather</code>, the scores, for DEM, and <code>sample1.regions_vs_motifs.rankings.feather</code>, the rankings, for cisTarget. The third, <code>sample1.motifs_vs_regions.scores.feather</code>, holds the same scores the other way round. <code>.feather</code> is a compact file format for large tables. The padded FASTA, which is large, can be deleted once the databases exist.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If the FASTA step stops with an <code>awk</code> error about a string that is too long</summary>
+            <p>Your default <code>awk</code> is not GNU awk. The padding step builds long stretches of <code>N</code> near chromosome ends, which other versions of awk cannot. Install gawk and make it the default as Chapter 1 describes, then start the script again.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you have several samples</summary>
+            <p>Start the script with <code>all_samples</code> in place of <code>sample1</code>, the name your combined samples have carried since Chapter 6, so that it reads Chapter 10's consensus regions of the combined data.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="check">
+          <h2 id="check"><span class="secnum">11.4</span>Check the database</h2>
+          <p>Three things decide whether the database will serve SCENIC+: it must hold every motif, it must cover every region of every region set from Chapter 10, since a region missing from it gets no motif score at all, and its motifs must link to transcription factors that are genes in your data. This script checks all three without loading the whole database. Save it as <code>check_motif_db.py</code>; the red <code>hgnc</code> is the human table I used:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>file: check_motif_db.py</span><a class="code-download" href="../pipeline/11-motif-enrichment/check_motif_db.py" download>Download</a></figcaption>
+            <pre><code>from pathlib import Path
+
+import anndata
+import pandas as pd
+import pyarrow as pa
+import pyarrow.feather as feather
+
+project_dir = Path.home() / "multiome"
+sample = "sample1"
+rankings = project_dir / "results" / "motifs" / f"{sample}.regions_vs_motifs.rankings.feather"
+annotation_file = (project_dir / "reference" / "motifs" / "v10nr_clust_public" / "snapshots"
+                   / "motifs-v10-nr.<span class="swap">hgnc</span>-m0.00001-o0.0.tbl")
+
+db_regions = set(pa.ipc.open_file(pa.memory_map(str(rankings))).schema.names) - {"motifs"}
+db_motifs = feather.read_table(rankings, columns=["motifs"]).column("motifs").to_pylist()
+print(len(db_regions), "regions and", len(db_motifs), "motifs in the database")
+
+missing = 0
+for bed in sorted((project_dir / "results" / "topics" / "region_sets").glob("*/*.bed")):
+    if bed.stat().st_size == 0:
+        continue
+    regions = pd.read_csv(bed, sep="\t", header=None, dtype={0: str})
+    names = regions[0] + ":" + regions[1].astype(str) + "-" + regions[2].astype(str)
+    missing += len(set(names) - db_regions)
+print(missing, "regions of the region sets are missing from the database")
+
+annotation = pd.read_table(annotation_file)
+annotated = annotation[annotation["#motif_id"].isin(db_motifs)]
+factors = set(annotated["gene_name"])
+genes = set(anndata.read_h5ad(project_dir / "results" / "handoff" / f"{sample}_rna.h5ad",
+                              backed="r").var_names)
+print(annotated["#motif_id"].nunique(), "motifs are linked to", len(factors),
+      "transcription factors;", len(factors &amp; genes), "of them are genes in your RNA data")</code></pre>
+          </figure>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal, <code>scenicplus</code> environment</span></figcaption>
+            <pre><code>python check_motif_db.py</code></pre>
+          </figure>
+          <p>It prints three lines:</p>
+          <ul>
+            <li>The number of regions should equal the number of lines in your consensus regions file, which <code>wc -l "$PROJECT_DIR/results/topics/sample1_consensus_regions.bed"</code> prints, and the number of motifs the number of files in <code>singletons/</code>. In the rankings database each region is a column, so the script reads the regions from the file's header alone and the motifs from a single column.</li>
+            <li>The number of region-set regions missing from the database should be 0. Both were made from the same consensus regions, under the same names, so anything else means the database was built from another regions file.</li>
+            <li>The last line counts the motifs of your database that the table links to a transcription factor, those factors, and how many of them are genes in the RNA data from Chapter 9. Only motifs linked to a factor that is in your data can become part of a network in Chapter 12. With my chicken data, 930 of the table's factor names matched a gene, as Chapter 1 reported.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="scenicplus">
+          <h2 id="scenicplus"><span class="secnum">11.5</span>How SCENIC+ will use the database</h2>
+          <p>In Chapter 12, the SCENIC+ workflow runs both tests on every region set in <code>region_sets/</code>. Knowing what they do helps you read its reports.</p>
+          <p><strong>cisTarget</strong> takes one motif at a time and walks down that motif's ranking of all regions, best match first, counting how many regions of the set it has met so far. The result is a <strong>recovery curve</strong> (Figure 11.2). Its area over the top-ranked regions, by default the best 0.5%, is the motif's <strong>AUC</strong>. The <strong>normalized enrichment score</strong> (<strong>NES</strong>) compares that area with the areas of all motifs: how many standard deviations above their average it lies. By default a motif counts as enriched in the set when its NES is at least 3.</p>
+          <figure class="fig" id="fig-11-2">
+            <img src="../assets/img/fig-11-2-recovery-curve.svg" width="720" height="320" alt="Regions ranked by a motif's score, best first, on the horizontal axis, against how many regions of a region set have been found so far. The curve of an enriched motif, motif A, rises steeply at the start, well above the dashed average curve of all motifs and its grey band. The shaded area under motif A's curve up to the AUC threshold is its AUC; how far it lies above the average, in standard deviations, is the NES.">
+            <figcaption><span class="fig-num">Figure 11.2</span>A mock cisTarget recovery curve. Look at the start of the curve: an enriched motif finds many of the set's regions among its best-ranked matches, so its curve climbs far above the average of all motifs. Only the leftmost part of the ranking counts, which the plot enlarges.</figcaption>
+          </figure>
+          <p><strong>DEM</strong> takes the scores instead. For each motif, it compares the scores of the set's regions with those of background regions by a Wilcoxon test and a log2 fold change (Figure 11.3); by default a motif counts as enriched when its adjusted p-value is at most 0.05 and its scores are at least twice as high, a log2 fold change of 1.</p>
+          <figure class="fig" id="fig-11-3">
+            <img src="../assets/img/fig-11-3-dem.svg" width="720" height="300" alt="Two violins of one motif's scores: on the left, the regions of a topic, with a median high on the scale; on the right, background regions, with a lower median. Higher scores in the topic mean the motif is differentially enriched there, tested with a log2 fold change and a Wilcoxon test.">
+            <figcaption><span class="fig-num">Figure 11.3</span>A mock DEM comparison. Look at how far apart the two distributions sit: the further the set's scores lie above the background's, the stronger the enrichment.</figcaption>
+          </figure>
+          <p>For every enriched motif, SCENIC+ then looks up its factors in the motif-to-factor table and keeps the regions of the set that carry the motif: a <strong>cistrome</strong>, the regions a factor may bind. Chapter 12 joins each cistrome to the factor's expression and to the genes near its regions, which turns it into a network.</p>
+        </section>
+
+        <section aria-labelledby="checkpoint">
+          <h2 id="checkpoint"><span class="secnum">11.6</span>Checkpoint</h2>
+          <p>Before moving on, make sure that:</p>
+          <ul>
+            <li><code>$MOTIFS_DIR</code> holds <code>sample1.regions_vs_motifs.rankings.feather</code> and <code>sample1.regions_vs_motifs.scores.feather</code>;</li>
+            <li>the database has as many regions as your consensus regions file and as many motifs as <code>singletons/</code> has files;</li>
+            <li>no region of the region sets is missing from it;</li>
+            <li>a good share of the table's factors are genes in your data.</li>
+          </ul>
+          <p>Signs that something went wrong, and what to do:</p>
+          <ul>
+            <li><strong>The script stops because <code>cbust</code> is not found:</strong> Cluster-Buster is not in the environment's <code>bin</code> folder. Repeat its download in Chapter 1, or on an ARM server its compilation.</li>
+            <li><strong>Region-set regions are missing from the database:</strong> the database was built from another consensus regions file, for example of another sample. Check <code>CONSENSUS_BED</code> and start the script again.</li>
+            <li><strong>Few factors match genes in your data:</strong> your genome's gene names differ from the table's. With mouse data, use the <code>mgi</code> table; with chicken, the human table worked for me, and the collection also has a chicken table to compare.</li>
+          </ul>
+          <div class="io">
+            <div>
+              <p class="io-title">You now have</p>
+              <ul>
+                <li><code>sample1.regions_vs_motifs.rankings.feather</code> and <code>sample1.regions_vs_motifs.scores.feather</code>, the motif database for your regions (used in Chapter 12)</li>
+                <li>The motif-to-factor table you will give SCENIC+ (used in Chapter 12)</li>
+              </ul>
+            </div>
+            <div>
+              <p class="io-title">Next</p>
+              <ul>
+                <li>Chapter 12 runs SCENIC+: motif enrichment with this database, then the links from factors to regions to genes that make up the networks.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="further-reading">
+          <h2 id="further-reading"><span class="secnum">11.7</span>Further reading</h2>
+          <ul class="reading">
+            <li>SCENIC+: <a href="https://scenicplus.readthedocs.io/en/latest/human_cerebellum_ctx_db.html">creating a custom cisTarget database</a>, the tutorial this chapter follows</li>
+            <li><a href="https://github.com/aertslab/create_cisTarget_databases">create_cisTarget_databases</a>, with the details of every script; the Aerts lab's <a href="https://resources.aertslab.org/cistarget/">cisTarget resources</a>, with the motif collections and ready-made databases</li>
+            <li>pycistarget: <a href="https://pycistarget.readthedocs.io/en/latest/">documentation</a> of the cisTarget and DEM tests SCENIC+ runs</li>
+            <li>Frith and others, 2003, Nucleic Acids Research: <a href="https://doi.org/10.1093/nar/gkg540">Cluster-Buster: finding dense clusters of motifs in DNA sequences</a>; <a href="https://github.com/weng-lab/cluster-buster">project page</a></li>
+            <li>Aibar and others, 2017, Nature Methods: <a href="https://doi.org/10.1038/nmeth.4463">SCENIC: single-cell regulatory network inference and clustering</a>, which introduced the recovery-curve test used here</li>
+          </ul>
+        </section>
+
+        <nav class="pager" aria-label="Chapters">
+          <a class="prev" href="../chapters/10-chromatin-topics.html" data-chapter="10">
+            <span class="label">Previous</span>
+            <span class="title">Chapter 10 · Chromatin topics</span>
+          </a>
+          <span class="next planned" data-chapter="12">
+            <span class="label">Next · planned</span>
+            <span class="title">Chapter 12 · SCENIC+</span>
+          </span>
+        </nav>
+      </article>
+
+      <footer class="site-footer">
+        <p>Stacy Kelly Bendezu Sayas · <a href="https://www.eyeregenerationlab.com/">KDRT's lab</a></p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

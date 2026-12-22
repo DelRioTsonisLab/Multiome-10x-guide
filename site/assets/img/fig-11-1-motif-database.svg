@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" width="720" height="320" role="img">
+<title>How a motif database is built</title>
+<desc>Left, three regions, each a coloured core with grey padding on both sides that serves only as background, and three motifs. Cluster-Buster scores every region for every motif. Right, the scores database, a grid of regions by motifs with one score each, used by DEM; below it the rankings database, where each motif's scores are turned into ranks of the regions, used by cisTarget.</desc>
+<style>text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }</style>
+<rect width="720" height="320" fill="#ffffff"/>
+<marker id="arrow11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker>
+<text x="20.0" y="34.0" font-size="13.5" fill="#191919" font-weight="600">Regions, with padding</text>
+<rect x="20" y="52" width="200" height="16" fill="#f2f2f2" stroke="#c2c2c2"/>
+<rect x="95" y="52" width="50" height="16" fill="#d3694f"/>
+<text class="mono" x="228" y="64" font-size="11" fill="#191919">region1</text>
+<rect x="20" y="86" width="200" height="16" fill="#f2f2f2" stroke="#c2c2c2"/>
+<rect x="95" y="86" width="50" height="16" fill="#d3694f"/>
+<text class="mono" x="228" y="98" font-size="11" fill="#191919">region2</text>
+<rect x="20" y="120" width="200" height="16" fill="#f2f2f2" stroke="#c2c2c2"/>
+<rect x="95" y="120" width="50" height="16" fill="#d3694f"/>
+<text class="mono" x="228" y="132" font-size="11" fill="#191919">region3</text>
+<text x="20.0" y="170.0" font-size="11" fill="#666666">grey: background only</text>
+<text x="20.0" y="205.0" font-size="13.5" fill="#191919" font-weight="600">Motifs</text>
+<rect x="20" y="220" width="80" height="34" rx="5" fill="#ffffff" stroke="#8a8a8a"/>
+<rect x="28" y="224" width="13" height="24" fill="#257de0" fill-opacity="0.8"/>
+<rect x="45" y="242" width="13" height="6" fill="#00b894" fill-opacity="0.8"/>
+<rect x="62" y="240" width="13" height="8" fill="#f47230" fill-opacity="0.8"/>
+<rect x="79" y="228" width="13" height="20" fill="#6a4ce2" fill-opacity="0.8"/>
+<text class="mono" x="60" y="270" font-size="11" text-anchor="middle" fill="#191919">motif1</text>
+<rect x="112" y="220" width="80" height="34" rx="5" fill="#ffffff" stroke="#8a8a8a"/>
+<rect x="120" y="242" width="13" height="6" fill="#257de0" fill-opacity="0.8"/>
+<rect x="137" y="222" width="13" height="26" fill="#00b894" fill-opacity="0.8"/>
+<rect x="154" y="226" width="13" height="22" fill="#f47230" fill-opacity="0.8"/>
+<rect x="171" y="244" width="13" height="4" fill="#6a4ce2" fill-opacity="0.8"/>
+<text class="mono" x="152" y="270" font-size="11" text-anchor="middle" fill="#191919">motif2</text>
+<rect x="204" y="220" width="80" height="34" rx="5" fill="#ffffff" stroke="#8a8a8a"/>
+<rect x="212" y="234" width="13" height="14" fill="#257de0" fill-opacity="0.8"/>
+<rect x="229" y="240" width="13" height="8" fill="#00b894" fill-opacity="0.8"/>
+<rect x="246" y="222" width="13" height="26" fill="#f47230" fill-opacity="0.8"/>
+<rect x="263" y="236" width="13" height="12" fill="#6a4ce2" fill-opacity="0.8"/>
+<text class="mono" x="244" y="270" font-size="11" text-anchor="middle" fill="#191919">motif3</text>
+<path d="M300 150 H360" stroke="#666666" stroke-width="1.6" marker-end="url(#arrow11)"/>
+<text x="330.0" y="126.0" font-size="11" fill="#666666" text-anchor="middle">Cluster-Buster</text>
+<text x="330.0" y="140.0" font-size="11" fill="#666666" text-anchor="middle">scores each pair</text>
+<text x="523.0" y="34.0" font-size="13.5" fill="#191919" text-anchor="middle" font-weight="600">Scores database</text>
+<text x="523.0" y="52.0" font-size="11" fill="#666666" text-anchor="middle">(used by DEM)</text>
+<text class="mono" x="461.0" y="64" font-size="10.5" text-anchor="middle" fill="#666666">motif1</text>
+<text class="mono" x="523.0" y="64" font-size="10.5" text-anchor="middle" fill="#666666">motif2</text>
+<text class="mono" x="585.0" y="64" font-size="10.5" text-anchor="middle" fill="#666666">motif3</text>
+<text class="mono" x="422" y="91" font-size="10.5" text-anchor="end" fill="#666666">region1</text>
+<rect x="430" y="70" width="60" height="32" fill="#2b7b3e"/>
+<text x="461.0" y="91.0" font-size="11.5" fill="#ffffff" text-anchor="middle">8.1</text>
+<rect x="492" y="70" width="60" height="32" fill="#e4f0e6"/>
+<text x="523.0" y="91.0" font-size="11.5" fill="#191919" text-anchor="middle">0.4</text>
+<rect x="554" y="70" width="60" height="32" fill="#bad4bd"/>
+<text x="585.0" y="91.0" font-size="11.5" fill="#191919" text-anchor="middle">2.2</text>
+<text class="mono" x="422" y="125" font-size="10.5" text-anchor="end" fill="#666666">region2</text>
+<rect x="430" y="104" width="60" height="32" fill="#d9e8da"/>
+<text x="461.0" y="125.0" font-size="11.5" fill="#191919" text-anchor="middle">0.9</text>
+<rect x="492" y="104" width="60" height="32" fill="#50905b"/>
+<text x="523.0" y="125.0" font-size="11.5" fill="#ffffff" text-anchor="middle">6.7</text>
+<rect x="554" y="104" width="60" height="32" fill="#cadfcd"/>
+<text x="585.0" y="125.0" font-size="11.5" fill="#191919" text-anchor="middle">1.5</text>
+<text class="mono" x="422" y="159" font-size="10.5" text-anchor="end" fill="#666666">region3</text>
+<rect x="430" y="138" width="60" height="32" fill="#a0c3a4"/>
+<text x="461.0" y="159.0" font-size="11.5" fill="#191919" text-anchor="middle">3.3</text>
+<rect x="492" y="138" width="60" height="32" fill="#e9f3ea"/>
+<text x="523.0" y="159.0" font-size="11.5" fill="#191919" text-anchor="middle">0.2</text>
+<rect x="554" y="138" width="60" height="32" fill="#317e42"/>
+<text x="585.0" y="159.0" font-size="11.5" fill="#ffffff" text-anchor="middle">7.9</text>
+<text x="523.0" y="196.0" font-size="13.5" fill="#191919" text-anchor="middle" font-weight="600">Rankings database</text>
+<text x="523.0" y="212.0" font-size="11" fill="#666666" text-anchor="middle">(used by cisTarget)</text>
+<rect x="430" y="222" width="60" height="24" fill="#f2f2f2"/>
+<text x="461.0" y="239.0" font-size="11" fill="#191919" text-anchor="middle">rank 1</text>
+<rect x="492" y="222" width="60" height="24" fill="#f2f2f2"/>
+<text x="523.0" y="239.0" font-size="11" fill="#191919" text-anchor="middle">rank 2</text>
+<rect x="554" y="222" width="60" height="24" fill="#f2f2f2"/>
+<text x="585.0" y="239.0" font-size="11" fill="#191919" text-anchor="middle">rank 2</text>
+<rect x="430" y="248" width="60" height="24" fill="#f2f2f2"/>
+<text x="461.0" y="265.0" font-size="11" fill="#191919" text-anchor="middle">rank 3</text>
+<rect x="492" y="248" width="60" height="24" fill="#f2f2f2"/>
+<text x="523.0" y="265.0" font-size="11" fill="#191919" text-anchor="middle">rank 1</text>
+<rect x="554" y="248" width="60" height="24" fill="#f2f2f2"/>
+<text x="585.0" y="265.0" font-size="11" fill="#191919" text-anchor="middle">rank 3</text>
+<rect x="430" y="274" width="60" height="24" fill="#f2f2f2"/>
+<text x="461.0" y="291.0" font-size="11" fill="#191919" text-anchor="middle">rank 2</text>
+<rect x="492" y="274" width="60" height="24" fill="#f2f2f2"/>
+<text x="523.0" y="291.0" font-size="11" fill="#191919" text-anchor="middle">rank 3</text>
+<rect x="554" y="274" width="60" height="24" fill="#f2f2f2"/>
+<text x="585.0" y="291.0" font-size="11" fill="#191919" text-anchor="middle">rank 1</text>
+</svg>

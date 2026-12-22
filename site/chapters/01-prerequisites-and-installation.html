@@ -170,7 +170,18 @@
               <li><a href="../chapters/10-chromatin-topics.html#further-reading">10.8 Further reading</a></li>
             </ol>
           </li>
-          <li class="toc-planned" data-chapter="11"><span class="planned"><span class="num">11</span><span>Motif enrichment</span><span class="tag">planned</span></span></li>
+          <li class="toc-chapter" data-chapter="11">
+            <div class="toc-row"><a href="../chapters/11-motif-enrichment.html"><span class="num">11</span><span>Motif enrichment</span></a></div>
+            <ol class="subchapters" id="toc-ch-11">
+              <li><a href="../chapters/11-motif-enrichment.html#what-it-asks">11.1 What motif enrichment asks</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#collection">11.2 The motif collection</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#build">11.3 Build the motif database</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#check">11.4 Check the database</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#scenicplus">11.5 How SCENIC+ will use the database</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#checkpoint">11.6 Checkpoint</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#further-reading">11.7 Further reading</a></li>
+            </ol>
+          </li>
           <li class="toc-planned" data-chapter="12"><span class="planned"><span class="num">12</span><span>SCENIC+</span><span class="tag">planned</span></span></li>
           <li class="toc-planned" data-chapter="13"><span class="planned"><span class="num">13</span><span>Interpreting the results</span><span class="tag">planned</span></span></li>
         </ol>
@@ -201,7 +212,7 @@
               <li data-chapter="8"><a class="segment" href="../chapters/08-side-analyses.html" title="Chapter 8 · Side analyses in R (optional)"><span class="visually-hidden">Chapter 8 · Side analyses in R (optional)</span></a></li>
               <li data-chapter="9"><a class="segment" href="../chapters/09-handing-off-to-python.html" title="Chapter 9 · Handing off to Python"><span class="visually-hidden">Chapter 9 · Handing off to Python</span></a></li>
               <li data-chapter="10"><a class="segment" href="../chapters/10-chromatin-topics.html" title="Chapter 10 · Chromatin topics"><span class="visually-hidden">Chapter 10 · Chromatin topics</span></a></li>
-              <li data-chapter="11" class="is-planned"><span class="segment" title="Chapter 11 · Motif enrichment (planned)"><span class="visually-hidden">Chapter 11 · Motif enrichment (planned)</span></span></li>
+              <li data-chapter="11"><a class="segment" href="../chapters/11-motif-enrichment.html" title="Chapter 11 · Motif enrichment"><span class="visually-hidden">Chapter 11 · Motif enrichment</span></a></li>
               <li data-chapter="12" class="is-planned"><span class="segment" title="Chapter 12 · SCENIC+ (planned)"><span class="visually-hidden">Chapter 12 · SCENIC+ (planned)</span></span></li>
               <li data-chapter="13" class="is-planned"><span class="segment" title="Chapter 13 · Interpreting the results (planned)"><span class="visually-hidden">Chapter 13 · Interpreting the results (planned)</span></span></li>
             </ol>
@@ -871,11 +882,7 @@ print(annot.head(3))</code></pre>
           <p>Chromosome names stay in Ensembl's style (<code>1</code>, <code>Z</code>, <code>MT</code>), so they match your FASTA, <code>chrom_sizes.tsv</code> and everything Cell Ranger ARC writes.</p>
 
           <h3>Motif collections</h3>
-          <p>A <strong>motif</strong> is the short DNA pattern a transcription factor binds. Chapter 11 searches your open regions for motifs, and SCENIC+ (Chapter 12) links each motif back to the factors that bind it. Two downloads cover this:</p>
-          <ul>
-            <li>the Aerts lab's motif collection, <span class="swap">v10nr_clust_public</span>, which holds one file per motif plus tables that link each motif to transcription factors;</li>
-            <li>the JASPAR vertebrate collection, <span class="swap">2024</span> release, a second, curated set of motifs that Chapter 11 shows how to add.</li>
-          </ul>
+          <p>A <strong>motif</strong> is the short DNA pattern a transcription factor binds. Chapter 11 scores your open regions for motifs, and SCENIC+ (Chapter 12) links each motif back to the factors that bind it. Both use the Aerts lab's motif collection, <span class="swap">v10nr_clust_public</span>, which holds one file per motif, gathered from many sources including JASPAR, plus tables that link each motif to transcription factors:</p>
           <div class="code-tabs" data-label="Download tool">
             <figure class="code" data-lang="bash" data-tab="curl">
               <figcaption><span class="code-lang">Bash</span><span>terminal · with curl</span></figcaption>
@@ -883,7 +890,6 @@ print(annot.head(3))</code></pre>
 mkdir -p "$MOTIF_DIR"
 cd "$MOTIF_DIR"
 curl -L -O https://resources.aertslab.org/cistarget/motif_collections/<span class="swap">v10nr_clust_public</span>/<span class="swap">v10nr_clust_public</span>.zip
-curl -L -O https://jaspar.elixir.no/download/data/<span class="swap">2024</span>/CORE/<span class="swap">JASPAR2024_CORE_vertebrates_redundant_pfms_jaspar.txt</span>
 unzip -q <span class="swap">v10nr_clust_public</span>.zip
 ls <span class="swap">v10nr_clust_public</span></code></pre>
             </figure>
@@ -893,7 +899,6 @@ ls <span class="swap">v10nr_clust_public</span></code></pre>
 mkdir -p "$MOTIF_DIR"
 cd "$MOTIF_DIR"
 wget https://resources.aertslab.org/cistarget/motif_collections/<span class="swap">v10nr_clust_public</span>/<span class="swap">v10nr_clust_public</span>.zip
-wget https://jaspar.elixir.no/download/data/<span class="swap">2024</span>/CORE/<span class="swap">JASPAR2024_CORE_vertebrates_redundant_pfms_jaspar.txt</span>
 unzip -q <span class="swap">v10nr_clust_public</span>.zip
 ls <span class="swap">v10nr_clust_public</span></code></pre>
             </figure>
@@ -952,7 +957,7 @@ ls <span class="swap">v10nr_clust_public</span></code></pre>
                 <tr><td>samtools</td><td><span class="swap">1.19.2</span></td><td>On my server; velocyto needs 1.6 or newer.</td></tr>
                 <tr><td>Ensembl BioMart</td><td><span class="swap">jul2023</span> archive, release <span class="swap">110</span></td><td>Matches my genome files.</td></tr>
                 <tr><td>Motif collection</td><td><span class="swap">v10nr_clust_public</span></td><td>What I used; the Aerts lab also offers v11_public.</td></tr>
-                <tr><td>JASPAR</td><td><span class="swap">2024</span> CORE vertebrates</td><td>What I used; 2026 was the newest release.</td></tr>
+                <tr><td>JASPAR</td><td><span class="swap">2024</span> CORE vertebrates</td><td>What I used, through the R package in Chapter 8; 2026 was the newest release.</td></tr>
                 <tr><td>souporcell</td><td><span class="swap">release image, v2.1</span></td><td>The version label on my image.</td></tr>
                 <tr><td>Singularity</td><td><span class="swap">SingularityCE 3.11.0</span></td><td>On my server; souporcell needs Singularity 3.0 or newer, or Apptainer 1.0 or newer.</td></tr>
               </tbody>
@@ -973,7 +978,7 @@ ls <span class="swap">v10nr_clust_public</span></code></pre>
             <li>If you set up CellBender, <code>cellbender --version</code> works in its environment and PyTorch reports a GPU.</li>
             <li>In the <code>velocyto</code> environment, <code>velocyto --version</code> reports 0.17.17 and numpy is 1.26.4, and <code>samtools --version</code> works.</li>
             <li><code>souporcell_release.sif</code> is in your tools folder and prints souporcell's help.</li>
-            <li><code>chrom_sizes.tsv</code> and <code>genome_annotation.tsv</code> are in your reference folder, and <code>motifs/</code> there holds the motif collection and the JASPAR file.</li>
+            <li><code>chrom_sizes.tsv</code> and <code>genome_annotation.tsv</code> are in your reference folder, and <code>motifs/</code> there holds the motif collection.</li>
           </ul>
           <p>If an install fails, read the last lines of its output: the cause is almost always stated there, typically a missing system program (such as <code>gcc</code>), too little disk space, or a dropped download that needs restarting.</p>
           <div class="io">

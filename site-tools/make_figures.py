@@ -3251,6 +3251,163 @@ def cell_topic_heatmap_mock() -> str:
     )
 
 
+def motif_db_schematic() -> str:
+    width, height = 720, 320
+    c11 = chapter_colors(11)
+    body: list[str] = [arrow_marker("arrow11", INK_2)]
+    body.append(text(20, 34, "Regions, with padding", size=13.5, weight=600))
+    for k in range(3):
+        y = 52 + k * 34
+        body.append(f'<rect x="20" y="{y}" width="200" height="16" fill="{NEUTRAL_FILL}" '
+                    f'stroke="{AXIS}"/>')
+        body.append(f'<rect x="95" y="{y}" width="50" height="16" fill="{c11["mark"]}"/>')
+        body.append(f'<text class="mono" x="228" y="{y + 12}" font-size="11" fill="{INK}">'
+                    f"region{k + 1}</text>")
+    body.append(text(20, 170, "grey: background only", size=11, fill=INK_2))
+    body.append(text(20, 205, "Motifs", size=13.5, weight=600))
+    for k in range(3):
+        x = 20 + k * 92
+        body.append(f'<rect x="{x}" y="220" width="80" height="34" rx="5" fill="{SURFACE}" '
+                    f'stroke="{EDGE}"/>')
+        heights = ((24, 6, 8, 20), (6, 26, 22, 4), (14, 8, 26, 12))[k]
+        for j, (h, col) in enumerate(zip(heights, (SERIES[0], SERIES[2], SERIES[1], TF_COLOR))):
+            body.append(f'<rect x="{x + 8 + j * 17}" y="{248 - h}" width="13" height="{h}" '
+                        f'fill="{col}" fill-opacity="0.8"/>')
+        body.append(f'<text class="mono" x="{x + 40}" y="270" font-size="11" text-anchor="middle" '
+                    f'fill="{INK}">motif{k + 1}</text>')
+    body.append(f'<path d="M300 150 H360" stroke="{INK_2}" stroke-width="1.6" '
+                'marker-end="url(#arrow11)"/>')
+    body.append(text(330, 126, "Cluster-Buster", size=11, anchor="middle", fill=INK_2))
+    body.append(text(330, 140, "scores each pair", size=11, anchor="middle", fill=INK_2))
+    scores = ((8.1, 0.4, 2.2), (0.9, 6.7, 1.5), (3.3, 0.2, 7.9))
+    left, top, cw, rh = 430, 70, 62, 34
+    body.append(text(left + 1.5 * cw, 34, "Scores database", size=13.5, anchor="middle",
+                     weight=600))
+    body.append(text(left + 1.5 * cw, 52, "(used by DEM)", size=11, anchor="middle", fill=INK_2))
+    for j in range(3):
+        body.append(f'<text class="mono" x="{left + j * cw + cw / 2}" y="{top - 6}" font-size="10.5" '
+                    f'text-anchor="middle" fill="{INK_2}">motif{j + 1}</text>')
+    for i in range(3):
+        body.append(f'<text class="mono" x="{left - 8}" y="{top + i * rh + 21}" font-size="10.5" '
+                    f'text-anchor="end" fill="{INK_2}">region{i + 1}</text>')
+        for j in range(3):
+            v = scores[i][j]
+            body.append(f'<rect x="{left + j * cw}" y="{top + i * rh}" width="{cw - 2}" '
+                        f'height="{rh - 2}" fill="{seq7(v / 9)}"/>')
+            body.append(text(left + j * cw + cw / 2, top + i * rh + 21, f"{v:.1f}", size=11.5,
+                             anchor="middle", fill=SURFACE if v > 4 else INK))
+    rtop = 200
+    body.append(text(left + 1.5 * cw, rtop - 4, "Rankings database", size=13.5, anchor="middle",
+                     weight=600))
+    body.append(text(left + 1.5 * cw, rtop + 12, "(used by cisTarget)", size=11, anchor="middle",
+                     fill=INK_2))
+    for i in range(3):
+        for j in range(3):
+            col = [scores[r][j] for r in range(3)]
+            rank = sorted(col, reverse=True).index(scores[i][j]) + 1
+            body.append(f'<rect x="{left + j * cw}" y="{rtop + 22 + i * 26}" width="{cw - 2}" '
+                        f'height="24" fill="{NEUTRAL_FILL}"/>')
+            body.append(text(left + j * cw + cw / 2, rtop + 39 + i * 26, f"rank {rank}", size=11,
+                             anchor="middle"))
+    return svg(
+        width, height,
+        "How a motif database is built",
+        "Left, three regions, each a coloured core with grey padding on both sides that serves "
+        "only as background, and three motifs. Cluster-Buster scores every region for every "
+        "motif. Right, the scores database, a grid of regions by motifs with one score each, "
+        "used by DEM; below it the rankings database, where each motif's scores are turned "
+        "into ranks of the regions, used by cisTarget.",
+        body,
+    )
+
+
+def recovery_curve_mock() -> str:
+    width, height = 720, 320
+    left, right, top, bottom = 80, 560, 24, 262
+    body: list[str] = []
+    axis_frame(body, left, right, top, bottom, "regions ranked by motif score, best first",
+               "region-set regions found")
+
+    def px(v: float) -> float:
+        return left + v * (right - left)
+
+    def py(v: float) -> float:
+        return bottom - v * (bottom - top)
+
+    cut = 0.6
+    xs = [i / 100 for i in range(101)]
+    enriched = [min(1.0, 1 - (1 - x) ** 3.2) * 0.92 for x in xs]
+    average = [x * 0.42 for x in xs]
+    band_hi = [x * 0.56 for x in xs]
+    band_lo = [x * 0.28 for x in xs]
+    area = (f"M{px(0):.1f},{py(0):.1f} " + " ".join(f"L{px(x):.1f},{py(v):.1f}"
+            for x, v in zip(xs, enriched) if x <= cut) + f" L{px(cut):.1f},{py(0):.1f} Z")
+    body.append(f'<path d="{area}" fill="{SERIES[0]}" fill-opacity="0.15"/>')
+    band = (" ".join(f"L{px(x):.1f},{py(v):.1f}" for x, v in zip(xs, band_hi))
+            + " " + " ".join(f"L{px(x):.1f},{py(v):.1f}" for x, v in zip(reversed(xs), reversed(band_lo))))
+    body.append(f'<path d="M{band[1:]} Z" fill="#9a9a9a" fill-opacity="0.25"/>')
+    body.append('<path d="M' + " L".join(f"{px(x):.1f},{py(v):.1f}" for x, v in zip(xs, average))
+                + f'" fill="none" stroke="#7a7a7a" stroke-width="2" stroke-dasharray="6 4"/>')
+    body.append('<path d="M' + " L".join(f"{px(x):.1f},{py(v):.1f}" for x, v in zip(xs, enriched))
+                + f'" fill="none" stroke="{SERIES[0]}" stroke-width="2.5"/>')
+    body.append(f'<path d="M{px(cut):.1f} {top} V{bottom}" stroke="{INK_2}" stroke-dasharray="4 4"/>')
+    body.append(text(px(cut) + 6, top + 14, "AUC threshold", size=11.5, fill=INK_2))
+    body.append(text(px(0.22), py(0.86), "motif A: enriched", size=12, weight=600, fill=SERIES[0],
+                     halo=True))
+    body.append(text(px(0.72), py(0.22), "all motifs: average", size=12, fill=INK_2, halo=True))
+    body.append(text(px(0.3), py(0.5), "area: AUC", size=11.5, fill=SERIES[0], halo=True))
+    body.append(text(590, 80, "NES: how far motif A's", size=11.5, fill=INK_2))
+    body.append(text(590, 96, "area lies above the", size=11.5, fill=INK_2))
+    body.append(text(590, 112, "average, in standard", size=11.5, fill=INK_2))
+    body.append(text(590, 128, "deviations", size=11.5, fill=INK_2))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock cisTarget recovery curve",
+        "Regions ranked by a motif's score, best first, on the horizontal axis, against how many "
+        "regions of a region set have been found so far. The curve of an enriched motif, motif A, "
+        "rises steeply at the start, well above the dashed average curve of all motifs and its "
+        "grey band. The shaded area under motif A's curve up to the AUC threshold is its AUC; how "
+        "far it lies above the average, in standard deviations, is the NES.",
+        body,
+    )
+
+
+def dem_mock() -> str:
+    rng = random.Random(SEED + 50)
+    width, height = 720, 300
+    top, bottom = 40, 240
+    body: list[str] = []
+    body.append(f'<path d="M90 {bottom} H520" stroke="{AXIS}"/>')
+    body.append(f'<path d="M90 {top} V{bottom}" stroke="{AXIS}"/>')
+    body.append(text(56, (top + bottom) / 2, "motif score", size=11.5, anchor="middle",
+                     fill=INK_2, extra=f'transform="rotate(-90 56 {(top + bottom) / 2})"'))
+    groups = (("regions of a topic", 0.62, SERIES[0], 190), ("background regions", 0.28, "#9a9a9a", 410))
+    for name, centre, color, cx in groups:
+        vals = [min(0.98, max(0.02, rng.gauss(centre, 0.15))) for _ in range(300)]
+        path = violin_path(cx, vals, 0.0, 1.0, top, bottom, 60)
+        body.append(f'<path d="{path}" fill="{color}" fill-opacity="0.65"/>')
+        med = sorted(vals)[len(vals) // 2]
+        y = bottom - med * (bottom - top)
+        body.append(f'<path d="M{cx - 30} {y:.1f} H{cx + 30}" stroke="{INK}" stroke-width="2"/>')
+        body.append(text(cx, bottom + 20, name, size=12, anchor="middle"))
+    body.append(text(560, 110, "Higher scores in the", size=11.5, fill=INK_2))
+    body.append(text(560, 126, "topic: the motif is", size=11.5, fill=INK_2))
+    body.append(text(560, 142, "differentially enriched", size=11.5, fill=INK_2))
+    body.append(text(560, 166, "tested with a log2 fold", size=11.5, fill=INK_2))
+    body.append(text(560, 182, "change and a Wilcoxon test", size=11.5, fill=INK_2))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock DEM comparison",
+        "Two violins of one motif's scores: on the left, the regions of a topic, with a median "
+        "high on the scale; on the right, background regions, with a lower median. Higher scores "
+        "in the topic mean the motif is differentially enriched there, tested with a log2 fold "
+        "change and a Wilcoxon test.",
+        body,
+    )
+
+
 FIGURES = {
     "fig-0-1-roadmap.svg": roadmap,
     "fig-0-2-experiment.svg": experiment,
@@ -3300,6 +3457,9 @@ FIGURES = {
     "fig-10-2-consensus.svg": consensus_schematic,
     "fig-10-3-model-selection.svg": model_selection_mock,
     "fig-10-4-cell-topic.svg": cell_topic_heatmap_mock,
+    "fig-11-1-motif-database.svg": motif_db_schematic,
+    "fig-11-2-recovery-curve.svg": recovery_curve_mock,
+    "fig-11-3-dem.svg": dem_mock,
 }
 
 
