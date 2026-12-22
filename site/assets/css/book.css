@@ -97,6 +97,11 @@
 [data-chapter="11"] { --accent: var(--ch11-mark); --accent-ink: var(--ch11-ink); --accent-soft: var(--ch11-soft); --accent-tint: var(--ch11-tint); }
 [data-chapter="12"] { --accent: var(--ch12-mark); --accent-ink: var(--ch12-ink); --accent-soft: var(--ch12-soft); --accent-tint: var(--ch12-tint); }
 [data-chapter="13"] { --accent: var(--ch13-mark); --accent-ink: var(--ch13-ink); --accent-soft: var(--ch13-soft); --accent-tint: var(--ch13-tint); }
+:root { --appendix-ink: #5b5b5b; }
+:root { --appendix-mark: #8c8c8c; }
+:root { --appendix-soft: #dedede; }
+:root { --appendix-tint: #f4f4f4; }
+[data-appendix] { --accent: var(--appendix-mark); --accent-ink: var(--appendix-ink); --accent-soft: var(--appendix-soft); --accent-tint: var(--appendix-tint); }
 :root { --spectrum: linear-gradient(90deg, var(--ch0-mark) 0.0%, var(--ch1-mark) 7.7%, var(--ch2-mark) 15.4%, var(--ch3-mark) 23.1%, var(--ch4-mark) 30.8%, var(--ch5-mark) 38.5%, var(--ch6-mark) 46.2%, var(--ch7-mark) 53.8%, var(--ch8-mark) 61.5%, var(--ch9-mark) 69.2%, var(--ch10-mark) 76.9%, var(--ch11-mark) 84.6%, var(--ch12-mark) 92.3%, var(--ch13-mark) 100.0%); }
 /* End of chapter palette. */
 
@@ -868,6 +873,52 @@ code {
 .reading {
   padding-left: 1.2rem;
   font-size: 1rem;
+}
+
+.glossary-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 1.25rem 0 0.5rem;
+  font-family: var(--font-sans);
+}
+
+.glossary-index a {
+  min-width: 2.1rem;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--accent-soft);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent-ink);
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+}
+
+.glossary-index a:hover,
+.glossary-index a:focus-visible {
+  background: var(--accent-tint);
+}
+
+.glossary {
+  margin: 0;
+}
+
+.glossary dt {
+  margin-top: 1.1rem;
+  font-family: var(--font-sans);
+  font-weight: 650;
+  scroll-margin-top: 1.5rem;
+}
+
+.glossary dd {
+  margin: 0.25rem 0 0;
+}
+
+.glossary-ref {
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: 0.9em;
 }
 
 .pager {

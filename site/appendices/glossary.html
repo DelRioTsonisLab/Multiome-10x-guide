@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glossary · From FASTQ to SCENIC+</title>
+  <meta name="description" content="Every technical term the guide defines, from adjusted p-value to WNN, each with a short definition and a link to the section that explains it.">
+  <link rel="stylesheet" href="../assets/css/book.css">
+  <script src="../assets/js/book.js" defer></script>
+</head>
+<body data-chapter="A" data-appendix>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="book">
+    <nav class="sidebar" aria-label="Book contents">
+      <a class="book-title" href="../index.html">From FASTQ to SCENIC+</a>
+      <p class="book-subtitle">A beginner's guide to 10x Multiome analysis</p>
+      <div class="toc" id="toc">
+        <p class="toc-part"><span>Part I</span> Getting ready</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="0">
+            <div class="toc-row"><a href="../index.html"><span class="num">0</span><span>Introduction</span></a></div>
+            <ol class="subchapters" id="toc-ch-0">
+              <li><a href="../index.html#about-the-author">0.1 About the author</a></li>
+              <li><a href="../index.html#purpose">0.2 Why this guide exists</a></li>
+              <li><a href="../index.html#before-you-start">0.3 Before you start</a></li>
+              <li><a href="../index.html#how-chapters-connect">0.4 How the chapters connect</a></li>
+              <li><a href="../index.html#where-you-are-headed">0.5 Where you are headed</a></li>
+              <li><a href="../index.html#how-to-read">0.6 How to read this book</a></li>
+              <li><a href="../index.html#further-reading">0.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="1">
+            <div class="toc-row"><a href="../chapters/01-prerequisites-and-installation.html"><span class="num">1</span><span>Prerequisites and installation</span></a></div>
+            <ol class="subchapters" id="toc-ch-1">
+              <li><a href="../chapters/01-prerequisites-and-installation.html#what-you-need">1.1 What you need</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#project-folder">1.2 Set up a project folder</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#package-managers">1.3 Install uv and conda</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellranger-arc">1.4 Install Cell Ranger ARC</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#reference">1.5 Build a reference genome</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#r-environment">1.6 Create the R environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#python-environment">1.7 Create the SCENIC+ environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellbender">1.8 Create the CellBender environment (optional)</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#velocyto">1.9 Create the velocyto environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#souporcell">1.10 Get the souporcell container</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#network-files">1.11 Download the files for the network chapters</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#versions">1.12 Versions used in this guide</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#checkpoint">1.13 Checkpoint</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#further-reading">1.14 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="2">
+            <div class="toc-row"><a href="../chapters/02-the-assay-and-your-data.html"><span class="num">2</span><span>The assay and your data</span></a></div>
+            <ol class="subchapters" id="toc-ch-2">
+              <li><a href="../chapters/02-the-assay-and-your-data.html#what-it-measures">2.1 What the assay measures</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#fastq-in-place">2.2 Put your FASTQ files in place</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-names">2.3 Read the file names</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-contents">2.4 What each file holds</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#libraries-csv">2.5 Write the libraries CSV</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#checkpoint">2.6 Checkpoint</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#further-reading">2.7 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part II</span> From reads to clean cells</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="3">
+            <div class="toc-row"><a href="../chapters/03-cellranger-arc.html"><span class="num">3</span><span>Cell Ranger ARC</span></a></div>
+            <ol class="subchapters" id="toc-ch-3">
+              <li><a href="../chapters/03-cellranger-arc.html#what-it-does">3.1 What Cell Ranger ARC does</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#run">3.2 Run Cell Ranger ARC</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#outputs">3.3 What comes out</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#web-summary">3.4 Read the web summary</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#velocyto">3.5 Count spliced and unspliced reads</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#checkpoint">3.6 Checkpoint</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#further-reading">3.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="4">
+            <div class="toc-row"><a href="../chapters/04-souporcell.html"><span class="num">4</span><span>Splitting pooled samples</span></a></div>
+            <ol class="subchapters" id="toc-ch-4">
+              <li><a href="../chapters/04-souporcell.html#why">4.1 Why split a pooled library</a></li>
+              <li><a href="../chapters/04-souporcell.html#run">4.2 Run souporcell</a></li>
+              <li><a href="../chapters/04-souporcell.html#outputs">4.3 What comes out</a></li>
+              <li><a href="../chapters/04-souporcell.html#results">4.4 Read the results</a></li>
+              <li><a href="../chapters/04-souporcell.html#checkpoint">4.5 Checkpoint</a></li>
+              <li><a href="../chapters/04-souporcell.html#further-reading">4.6 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="5">
+            <div class="toc-row"><a href="../chapters/05-cellbender.html"><span class="num">5</span><span>Removing ambient RNA</span><span class="tag">optional</span></a></div>
+            <ol class="subchapters" id="toc-ch-5">
+              <li><a href="../chapters/05-cellbender.html#what-it-removes">5.1 What ambient RNA is</a></li>
+              <li><a href="../chapters/05-cellbender.html#run">5.2 Run CellBender</a></li>
+              <li><a href="../chapters/05-cellbender.html#outputs">5.3 What comes out</a></li>
+              <li><a href="../chapters/05-cellbender.html#check">5.4 Check the result</a></li>
+              <li><a href="../chapters/05-cellbender.html#checkpoint">5.5 Checkpoint</a></li>
+              <li><a href="../chapters/05-cellbender.html#further-reading">5.6 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part III</span> Cells and cell types</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="6">
+            <div class="toc-row"><a href="../chapters/06-quality-control.html"><span class="num">6</span><span>Quality control</span></a></div>
+            <ol class="subchapters" id="toc-ch-6">
+              <li><a href="../chapters/06-quality-control.html#what-qc-checks">6.1 What quality control looks for</a></li>
+              <li><a href="../chapters/06-quality-control.html#load">6.2 Load the data into R</a></li>
+              <li><a href="../chapters/06-quality-control.html#rna-qc">6.3 RNA quality control with Seurat</a></li>
+              <li><a href="../chapters/06-quality-control.html#junk-clusters">6.4 Look for junk clusters</a></li>
+              <li><a href="../chapters/06-quality-control.html#atac-qc">6.5 Chromatin quality control with Signac</a></li>
+              <li><a href="../chapters/06-quality-control.html#checkpoint">6.6 Checkpoint</a></li>
+              <li><a href="../chapters/06-quality-control.html#further-reading">6.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="7">
+            <div class="toc-row"><a href="../chapters/07-clustering-and-annotation.html"><span class="num">7</span><span>Clustering and annotation</span></a></div>
+            <ol class="subchapters" id="toc-ch-7">
+              <li><a href="../chapters/07-clustering-and-annotation.html#what-this-chapter-does">7.1 What this chapter does</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#rna">7.2 Reduce the RNA</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#chromatin">7.3 Reduce the chromatin</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#wnn">7.4 Combine them with WNN</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#clusters">7.5 Cluster the cells</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#evidence">7.6 Collect evidence for each cluster</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#name">7.7 Name the cell types</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#checkpoint">7.8 Checkpoint</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#further-reading">7.9 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="8">
+            <div class="toc-row"><a href="../chapters/08-side-analyses.html"><span class="num">8</span><span>Side analyses in R</span><span class="tag">optional</span></a></div>
+            <ol class="subchapters" id="toc-ch-8">
+              <li><a href="../chapters/08-side-analyses.html#what-this-chapter-does">8.1 What this chapter does</a></li>
+              <li><a href="../chapters/08-side-analyses.html#peaks">8.2 Call peaks for each cell type</a></li>
+              <li><a href="../chapters/08-side-analyses.html#genes">8.3 Genes that differ between cell types</a></li>
+              <li><a href="../chapters/08-side-analyses.html#chromatin">8.4 Chromatin that differs between cell types</a></li>
+              <li><a href="../chapters/08-side-analyses.html#links">8.5 Link peaks to genes</a></li>
+              <li><a href="../chapters/08-side-analyses.html#motifs">8.6 Motif activity with chromVAR</a></li>
+              <li><a href="../chapters/08-side-analyses.html#trajectories">8.7 Trajectories</a></li>
+              <li><a href="../chapters/08-side-analyses.html#velocity">8.8 Spliced and unspliced RNA</a></li>
+              <li><a href="../chapters/08-side-analyses.html#communication">8.9 Cell-cell communication with CellChat</a></li>
+              <li><a href="../chapters/08-side-analyses.html#overlaps">8.10 How the gene lists overlap</a></li>
+              <li><a href="../chapters/08-side-analyses.html#checkpoint">8.11 Checkpoint</a></li>
+              <li><a href="../chapters/08-side-analyses.html#further-reading">8.12 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="9">
+            <div class="toc-row"><a href="../chapters/09-handing-off-to-python.html"><span class="num">9</span><span>Handing off to Python</span></a></div>
+            <ol class="subchapters" id="toc-ch-9">
+              <li><a href="../chapters/09-handing-off-to-python.html#why-files">9.1 Why the hand-off uses plain files</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#export">9.2 Write the cells and their labels from R</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#build">9.3 Build the RNA data in Python</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#check">9.4 Check that both sides agree</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#checkpoint">9.5 Checkpoint</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#further-reading">9.6 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part IV</span> Gene regulatory networks</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="10">
+            <div class="toc-row"><a href="../chapters/10-chromatin-topics.html"><span class="num">10</span><span>Chromatin topics</span></a></div>
+            <ol class="subchapters" id="toc-ch-10">
+              <li><a href="../chapters/10-chromatin-topics.html#what-topics-are">10.1 What topic modelling finds</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#peaks">10.2 Call peaks for each cell type</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#object">10.3 Count fragments in the consensus peaks</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#topics">10.4 Find topics with Mallet</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#choose">10.5 Choose a model and look at the topics</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#region-sets">10.6 Write the region sets</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#checkpoint">10.7 Checkpoint</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#further-reading">10.8 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="11">
+            <div class="toc-row"><a href="../chapters/11-motif-enrichment.html"><span class="num">11</span><span>Motif enrichment</span></a></div>
+            <ol class="subchapters" id="toc-ch-11">
+              <li><a href="../chapters/11-motif-enrichment.html#what-it-asks">11.1 What motif enrichment asks</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#collection">11.2 The motif collection</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#build">11.3 Build the motif database</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#check">11.4 Check the database</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#scenicplus">11.5 How SCENIC+ will use the database</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#checkpoint">11.6 Checkpoint</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#further-reading">11.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="12">
+            <div class="toc-row"><a href="../chapters/12-scenicplus.html"><span class="num">12</span><span>SCENIC+</span></a></div>
+            <ol class="subchapters" id="toc-ch-12">
+              <li><a href="../chapters/12-scenicplus.html#what-it-finds">12.1 What SCENIC+ finds</a></li>
+              <li><a href="../chapters/12-scenicplus.html#setup">12.2 Set up the workflow</a></li>
+              <li><a href="../chapters/12-scenicplus.html#run">12.3 Run SCENIC+</a></li>
+              <li><a href="../chapters/12-scenicplus.html#steps">12.4 What each step does</a></li>
+              <li><a href="../chapters/12-scenicplus.html#results">12.5 Check the results</a></li>
+              <li><a href="../chapters/12-scenicplus.html#checkpoint">12.6 Checkpoint</a></li>
+              <li><a href="../chapters/12-scenicplus.html#further-reading">12.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="13">
+            <div class="toc-row"><a href="../chapters/13-interpreting-the-results.html"><span class="num">13</span><span>Interpreting the results</span></a></div>
+            <ol class="subchapters" id="toc-ch-13">
+              <li><a href="../chapters/13-interpreting-the-results.html#contents">13.1 What SCENIC+ gave you</a></li>
+              <li><a href="../chapters/13-interpreting-the-results.html#load">13.2 Load the results and keep the eRegulons to read</a></li>
+              <li><a href="../chapters/13-interpreting-the-results.html#map">13.3 A map of eRegulon activity</a></li>
+              <li><a href="../chapters/13-interpreting-the-results.html#specificity">13.4 Which eRegulons mark each cell type</a></li>
+              <li><a href="../chapters/13-interpreting-the-results.html#dotplot">13.5 Expression and accessibility together</a></li>
+              <li><a href="../chapters/13-interpreting-the-results.html#one-eregulon">13.6 One eRegulon, link by link</a></li>
+              <li><a href="../chapters/13-interpreting-the-results.html#checkpoint">13.7 Checkpoint</a></li>
+              <li><a href="../chapters/13-interpreting-the-results.html#further-reading">13.8 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part">Appendices</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="A" data-appendix>
+            <div class="toc-row"><a href="../appendices/glossary.html" aria-current="page"><span class="num">A</span><span>Glossary</span></a></div>
+            <ol class="subchapters" id="toc-ch-A">
+              <li><a href="#terms">A.1 Terms from A to Z</a></li>
+            </ol>
+          </li>
+          <li class="toc-planned" data-chapter="B" data-appendix><span class="planned"><span class="num">B</span><span>Troubleshooting</span><span class="tag">planned</span></span></li>
+        </ol>
+      </div>
+    </nav>
+
+    <main id="main" class="content">
+      <article class="chapter">
+        <header class="chapter-header">
+          <p class="eyebrow">Appendix A</p>
+          <h1><span class="chapter-number" aria-hidden="true">A</span>Glossary</h1>
+          <p class="lede">Every technical term this guide defines, in alphabetical order. Use it when a word from an earlier chapter comes back and you no longer remember what it means: each entry gives a short definition and links to the section that explains it in full.</p>
+          <nav class="chapter-strip" aria-label="Where this chapter sits in the book">
+            <ol>
+              <li data-chapter="0"><a class="segment" href="../index.html" title="Chapter 0 · Introduction"><span class="visually-hidden">Chapter 0 · Introduction</span></a></li>
+              <li data-chapter="1"><a class="segment" href="../chapters/01-prerequisites-and-installation.html" title="Chapter 1 · Prerequisites and installation"><span class="visually-hidden">Chapter 1 · Prerequisites and installation</span></a></li>
+              <li data-chapter="2"><a class="segment" href="../chapters/02-the-assay-and-your-data.html" title="Chapter 2 · The assay and your data"><span class="visually-hidden">Chapter 2 · The assay and your data</span></a></li>
+              <li data-chapter="3"><a class="segment" href="../chapters/03-cellranger-arc.html" title="Chapter 3 · Cell Ranger ARC"><span class="visually-hidden">Chapter 3 · Cell Ranger ARC</span></a></li>
+              <li data-chapter="4"><a class="segment" href="../chapters/04-souporcell.html" title="Chapter 4 · Splitting pooled samples"><span class="visually-hidden">Chapter 4 · Splitting pooled samples</span></a></li>
+              <li data-chapter="5"><a class="segment" href="../chapters/05-cellbender.html" title="Chapter 5 · Removing ambient RNA (optional)"><span class="visually-hidden">Chapter 5 · Removing ambient RNA (optional)</span></a></li>
+              <li data-chapter="6"><a class="segment" href="../chapters/06-quality-control.html" title="Chapter 6 · Quality control"><span class="visually-hidden">Chapter 6 · Quality control</span></a></li>
+              <li data-chapter="7"><a class="segment" href="../chapters/07-clustering-and-annotation.html" title="Chapter 7 · Clustering and annotation"><span class="visually-hidden">Chapter 7 · Clustering and annotation</span></a></li>
+              <li data-chapter="8"><a class="segment" href="../chapters/08-side-analyses.html" title="Chapter 8 · Side analyses in R (optional)"><span class="visually-hidden">Chapter 8 · Side analyses in R (optional)</span></a></li>
+              <li data-chapter="9"><a class="segment" href="../chapters/09-handing-off-to-python.html" title="Chapter 9 · Handing off to Python"><span class="visually-hidden">Chapter 9 · Handing off to Python</span></a></li>
+              <li data-chapter="10"><a class="segment" href="../chapters/10-chromatin-topics.html" title="Chapter 10 · Chromatin topics"><span class="visually-hidden">Chapter 10 · Chromatin topics</span></a></li>
+              <li data-chapter="11"><a class="segment" href="../chapters/11-motif-enrichment.html" title="Chapter 11 · Motif enrichment"><span class="visually-hidden">Chapter 11 · Motif enrichment</span></a></li>
+              <li data-chapter="12"><a class="segment" href="../chapters/12-scenicplus.html" title="Chapter 12 · SCENIC+"><span class="visually-hidden">Chapter 12 · SCENIC+</span></a></li>
+              <li data-chapter="13"><a class="segment" href="../chapters/13-interpreting-the-results.html" title="Chapter 13 · Interpreting the results"><span class="visually-hidden">Chapter 13 · Interpreting the results</span></a></li>
+            </ol>
+          </nav>
+        </header>
+
+        <section aria-labelledby="terms">
+          <h2 id="terms"><span class="secnum">A.1</span>Terms from A to Z</h2>
+          <p>Each entry gives a short definition and ends with the section that introduces the term, where it is explained in full and shown in use. Abbreviations are listed under their short form, with the full name in the definition.</p>
+          <nav class="glossary-index" aria-label="Glossary letters">
+            <a href="#letter-a">A</a>
+            <a href="#letter-b">B</a>
+            <a href="#letter-c">C</a>
+            <a href="#letter-d">D</a>
+            <a href="#letter-e">E</a>
+            <a href="#letter-f">F</a>
+            <a href="#letter-g">G</a>
+            <a href="#letter-h">H</a>
+            <a href="#letter-i">I</a>
+            <a href="#letter-l">L</a>
+            <a href="#letter-m">M</a>
+            <a href="#letter-n">N</a>
+            <a href="#letter-o">O</a>
+            <a href="#letter-p">P</a>
+            <a href="#letter-q">Q</a>
+            <a href="#letter-r">R</a>
+            <a href="#letter-s">S</a>
+            <a href="#letter-t">T</a>
+            <a href="#letter-u">U</a>
+            <a href="#letter-v">V</a>
+            <a href="#letter-w">W</a>
+          </nav>
+          <h3 id="letter-a">A</h3>
+          <dl class="glossary">
+            <dt id="activator">Activator</dt>
+            <dd>An eRegulon whose target genes are expressed where the factor is, and whose regions are open where the targets are on; its name carries the signs <code>+/+</code>. <a class="glossary-ref" href="../chapters/13-interpreting-the-results.html#contents">Section 13.1</a></dd>
+            <dt id="adjusted-p-value">Adjusted p-value</dt>
+            <dd>A p-value corrected for testing thousands of genes or regions at once, so that a cutoff such as 0.05 keeps few false findings. <a class="glossary-ref" href="../chapters/08-side-analyses.html#genes">Section 8.3</a></dd>
+            <dt id="allele">Allele</dt>
+            <dd>One version of a position in the genome that differs between individuals, such as the base in the reference genome or another base. <a class="glossary-ref" href="../chapters/04-souporcell.html#why">Section 4.1</a></dd>
+            <dt id="ambient-plateau">Ambient plateau</dt>
+            <dd>The flat stretch of a barcode rank plot made by empty droplets, which hold only ambient RNA. <a class="glossary-ref" href="../chapters/05-cellbender.html#what-it-removes">Section 5.1</a></dd>
+            <dt id="ambient-rna">Ambient RNA</dt>
+            <dd>Free-floating RNA from broken nuclei that ends up in every droplet and is counted along with each nucleus's own RNA. <a class="glossary-ref" href="../chapters/05-cellbender.html#what-it-removes">Section 5.1</a></dd>
+            <dt id="anndata">AnnData</dt>
+            <dd>The Python object for single-cell data that scanpy, pycisTopic and SCENIC+ read: a matrix of cells by genes with tables describing the cells and the genes. Files of it end in <code>.h5ad</code>. <a class="glossary-ref" href="../chapters/09-handing-off-to-python.html#why-files">Section 9.1</a></dd>
+            <dt id="atac-library">ATAC library</dt>
+            <dd>The Chromatin Accessibility library of a Multiome experiment, which reads which stretches of DNA are open in each nucleus. ATAC stands for assay for transposase-accessible chromatin. <a class="glossary-ref" href="../index.html#purpose">Section 0.2</a></dd>
+            <dt id="auc">AUC</dt>
+            <dd>Area under the curve. In motif enrichment, the area under a motif's recovery curve over its top-ranked regions; in AUCell, the same idea within one cell's ranking of its genes or regions. <a class="glossary-ref" href="../chapters/11-motif-enrichment.html#scenicplus">Section 11.5</a></dd>
+            <dt id="aucell">AUCell</dt>
+            <dd>The method SCENIC+ uses to score how active each eRegulon is in each cell, from the expression of its target genes or the accessibility of its regions. <a class="glossary-ref" href="../chapters/12-scenicplus.html#steps">Section 12.4</a></dd>
+          </dl>
+          <h3 id="letter-b">B</h3>
+          <dl class="glossary">
+            <dt id="barcode-rank-plot">Barcode rank plot</dt>
+            <dd>A plot of every barcode ranked by its RNA count: the cells come first, then the curve drops to the empty droplets. <a class="glossary-ref" href="../chapters/05-cellbender.html#what-it-removes">Section 5.1</a></dd>
+            <dt id="biological-replicates">Biological replicates</dt>
+            <dd>Independent units of an experiment, such as different individuals, each giving one sample per condition or cell type. <a class="glossary-ref" href="../chapters/08-side-analyses.html#genes">Section 8.3</a></dd>
+            <dt id="biomart">BioMart</dt>
+            <dd>Ensembl's service for querying any Ensembl release, used to make the gene annotation table. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#network-files">Section 1.11</a></dd>
+            <dt id="blacklist">Blacklist</dt>
+            <dd>A list of regions known to give false signal in every experiment, which can be removed from the peaks; pycisTopic ships blacklists only for human, mouse and fly. <a class="glossary-ref" href="../chapters/10-chromatin-topics.html#peaks">Section 10.2</a></dd>
+          </dl>
+          <h3 id="letter-c">C</h3>
+          <dl class="glossary">
+            <dt id="cell-barcode">Cell barcode</dt>
+            <dd>The short DNA sequence that says which nucleus a read came from, inside one library. <a class="glossary-ref" href="../chapters/02-the-assay-and-your-data.html#file-contents">Section 2.4</a></dd>
+            <dt id="cell-ranger-arc">Cell Ranger ARC</dt>
+            <dd>10x Genomics' program for Multiome data, which turns the FASTQ files of both libraries into counts per cell. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#cellranger-arc">Section 1.4</a></dd>
+            <dt id="cellbender">CellBender</dt>
+            <dd>A tool that removes ambient RNA from the gene counts; it runs on a GPU. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#cellbender">Section 1.8</a></dd>
+            <dt id="cellchat">CellChat</dt>
+            <dd>An R package that predicts communication between cell types from the expression of known ligand-receptor pairs. <a class="glossary-ref" href="../chapters/08-side-analyses.html#communication">Section 8.9</a></dd>
+            <dt id="chromvar">chromVAR</dt>
+            <dd>An R package that scores, in every cell, how much more open the peaks holding a motif are than background peaks. <a class="glossary-ref" href="../chapters/08-side-analyses.html#motifs">Section 8.6</a></dd>
+            <dt id="cistarget">cisTarget</dt>
+            <dd>One of SCENIC+'s two motif-enrichment tests: it ranks all regions by how well they match a motif and checks whether a region set sits near the top of that ranking. <a class="glossary-ref" href="../chapters/11-motif-enrichment.html#what-it-asks">Section 11.1</a></dd>
+            <dt id="cistarget-database">cisTarget database</dt>
+            <dd>A table that scores every region in your data for every motif, in two forms, scores and rankings. <a class="glossary-ref" href="../chapters/11-motif-enrichment.html#what-it-asks">Section 11.1</a></dd>
+            <dt id="cistopic-object">cisTopic object</dt>
+            <dd>pycisTopic's container for the counts of every cell's fragments in every consensus region, with the cells' metadata and, once chosen, the topic model. <a class="glossary-ref" href="../chapters/10-chromatin-topics.html#object">Section 10.3</a></dd>
+            <dt id="cistrome">Cistrome</dt>
+            <dd>The regions a factor may bind: those of a region set that carry one of its enriched motifs. <a class="glossary-ref" href="../chapters/11-motif-enrichment.html#scenicplus">Section 11.5</a></dd>
+            <dt id="cluster">Cluster</dt>
+            <dd>A group of cells with similar expression, or similar expression and chromatin, found by connecting each cell to its most similar neighbours. <a class="glossary-ref" href="../chapters/06-quality-control.html#junk-clusters">Section 6.4</a></dd>
+            <dt id="cluster-buster">Cluster-Buster</dt>
+            <dd>The program that scores how well a DNA sequence matches a motif, scoring clusters of matches as well as single ones. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#python-environment">Section 1.7</a></dd>
+            <dt id="clustering-tree">Clustering tree</dt>
+            <dd>A plot that shows, for increasing resolutions, how clusters split into smaller ones. <a class="glossary-ref" href="../chapters/07-clustering-and-annotation.html#clusters">Section 7.5</a></dd>
+            <dt id="consensus-peaks">Consensus peaks</dt>
+            <dd>One set of peaks for a whole sample, merged from peaks called separately in each cell type. <a class="glossary-ref" href="../chapters/10-chromatin-topics.html#peaks">Section 10.2</a></dd>
+            <dt id="container-image">Container image</dt>
+            <dd>A single file that bundles a program with everything it needs, run through Singularity or Apptainer. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#souporcell">Section 1.10</a></dd>
+            <dt id="coverage-plot">Coverage plot</dt>
+            <dd>Signac's plot of the fragments of each cell type or cluster along a stretch of the genome. <a class="glossary-ref" href="../chapters/07-clustering-and-annotation.html#evidence">Section 7.6</a></dd>
+          </dl>
+          <h3 id="letter-d">D</h3>
+          <dl class="glossary">
+            <dt id="dar">DAR</dt>
+            <dd>Differentially accessible region: a region more open in one group of cells than in another. <a class="glossary-ref" href="../chapters/08-side-analyses.html#chromatin">Section 8.4</a></dd>
+            <dt id="dem">DEM</dt>
+            <dd>Differentially enriched motifs, one of SCENIC+'s two motif-enrichment tests: it compares the motif scores of a region set with those of background regions. <a class="glossary-ref" href="../chapters/11-motif-enrichment.html#what-it-asks">Section 11.1</a></dd>
+            <dt id="depth-correlation">Depth correlation</dt>
+            <dd>How strongly a reduced dimension, such as an LSI component, follows the number of fragments per cell; one that follows it closely captures sequencing depth rather than biology. <a class="glossary-ref" href="../chapters/07-clustering-and-annotation.html#chromatin">Section 7.3</a></dd>
+            <dt id="deviation-z-score">Deviation z-score</dt>
+            <dd>chromVAR's score for one motif in one cell: how far the fragments in the motif's peaks lie from what background peaks predict. <a class="glossary-ref" href="../chapters/08-side-analyses.html#motifs">Section 8.6</a></dd>
+            <dt id="direct-and-extended">Direct and extended</dt>
+            <dd>Two kinds of motif-to-factor links. Direct links rest on evidence for the factor itself; extended links reach the factor through orthology. SCENIC+ builds separate eRegulons from each. <a class="glossary-ref" href="../chapters/12-scenicplus.html#steps">Section 12.4</a></dd>
+            <dt id="dot-plot">Dot plot</dt>
+            <dd>A plot with one row per cluster or cell type and one column per gene, where colour shows the average expression and dot size the share of cells expressing the gene. <a class="glossary-ref" href="../chapters/07-clustering-and-annotation.html#evidence">Section 7.6</a></dd>
+            <dt id="doublet">Doublet</dt>
+            <dd>A droplet that caught two nuclei instead of one, so that their reads share one barcode. <a class="glossary-ref" href="../chapters/04-souporcell.html#why">Section 4.1</a></dd>
+          </dl>
+          <h3 id="letter-e">E</h3>
+          <dl class="glossary">
+            <dt id="elbow-plot">Elbow plot</dt>
+            <dd>A plot of how much variation each principal component captures, used to choose how many to keep. <a class="glossary-ref" href="../chapters/06-quality-control.html#junk-clusters">Section 6.4</a></dd>
+            <dt id="enhancer">Enhancer</dt>
+            <dd>A region of DNA that raises the expression of a gene, sometimes from tens or hundreds of kilobases away. <a class="glossary-ref" href="../chapters/08-side-analyses.html#links">Section 8.5</a></dd>
+            <dt id="ensembl">Ensembl</dt>
+            <dd>A project that publishes genomes and gene annotations for many species in numbered releases. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#reference">Section 1.5</a></dd>
+            <dt id="environment">Environment</dt>
+            <dd>A self-contained folder of software, so that tools needing different versions of the same library never interfere with each other. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#package-managers">Section 1.3</a></dd>
+            <dt id="epoch">Epoch</dt>
+            <dd>One round of training of a machine-learning model, such as CellBender's, over all the data. <a class="glossary-ref" href="../chapters/05-cellbender.html#run">Section 5.2</a></dd>
+            <dt id="eregulon">eRegulon</dt>
+            <dd>Enhancer-driven regulon: a transcription factor, the regions it may bind and the genes those regions may control. <a class="glossary-ref" href="../chapters/12-scenicplus.html#what-it-finds">Section 12.1</a></dd>
+          </dl>
+          <h3 id="letter-f">F</h3>
+          <dl class="glossary">
+            <dt id="false-positive-rate">False positive rate</dt>
+            <dd>In CellBender, how much real signal it may remove along with the background. <a class="glossary-ref" href="../chapters/05-cellbender.html#outputs">Section 5.3</a></dd>
+            <dt id="fastq">FASTQ</dt>
+            <dd>A compressed text file of sequencing reads: for each read, its sequence and a quality score for every base. <a class="glossary-ref" href="../chapters/02-the-assay-and-your-data.html#fastq-in-place">Section 2.2</a></dd>
+            <dt id="fragment">Fragment</dt>
+            <dd>A piece of DNA that Tn5 cut out, read from both ends; Cell Ranger ARC lists every fragment with its cell barcode in the fragments file. <a class="glossary-ref" href="../chapters/03-cellranger-arc.html#what-it-does">Section 3.1</a></dd>
+          </dl>
+          <h3 id="letter-g">G</h3>
+          <dl class="glossary">
+            <dt id="gene-annotation">Gene annotation</dt>
+            <dd>A table of every gene's position, strand, name and transcription start sites. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#network-files">Section 1.11</a></dd>
+            <dt id="gene-expression-library">Gene Expression library</dt>
+            <dd>The library of a Multiome experiment that reads which genes each nucleus is transcribing, its RNA. <a class="glossary-ref" href="../index.html#purpose">Section 0.2</a></dd>
+            <dt id="gene-regulatory-network">Gene regulatory network</dt>
+            <dd>Which transcription factors control which genes, and, in SCENIC+, through which regions. <a class="glossary-ref" href="../chapters/12-scenicplus.html#what-it-finds">Section 12.1</a></dd>
+            <dt id="gene-based-and-region-based">Gene-based and region-based</dt>
+            <dd>The two ways AUCell scores an eRegulon in a cell: from the expression of its target genes, or from the accessibility of its regions. <a class="glossary-ref" href="../chapters/12-scenicplus.html#steps">Section 12.4</a></dd>
+            <dt id="generalized-additive-model">Generalized additive model</dt>
+            <dd>A smooth curve built from pieces joined at points called knots; tradeSeq fits one per gene along pseudotime. <a class="glossary-ref" href="../chapters/08-side-analyses.html#trajectories">Section 8.7</a></dd>
+            <dt id="genotype">Genotype</dt>
+            <dd>The set of alleles an individual carries. <a class="glossary-ref" href="../chapters/04-souporcell.html#why">Section 4.1</a></dd>
+            <dt id="gradient-boosting">Gradient boosting</dt>
+            <dd>A machine-learning method that adds up many small decision trees; SCENIC+ uses it to score how well a factor's expression, or a region's accessibility, predicts a gene's expression. <a class="glossary-ref" href="../chapters/12-scenicplus.html#steps">Section 12.4</a></dd>
+            <dt id="gsea">GSEA</dt>
+            <dd>Gene set enrichment analysis: a test of whether a set of genes sits near the top of a ranking of genes. <a class="glossary-ref" href="../chapters/12-scenicplus.html#steps">Section 12.4</a></dd>
+          </dl>
+          <h3 id="letter-h">H</h3>
+          <dl class="glossary">
+            <dt id="heatmap-dotplot">Heatmap-dotplot</dt>
+            <dd>SCENIC+'s plot of eRegulons by cell type, with tile colour for gene-based activity and dot size for region-based activity. <a class="glossary-ref" href="../chapters/13-interpreting-the-results.html#dotplot">Section 13.5</a></dd>
+          </dl>
+          <h3 id="letter-i">I</h3>
+          <dl class="glossary">
+            <dt id="importance">Importance</dt>
+            <dd>The score gradient boosting gives each predictor, such as a factor, for each gene it predicts: the higher, the more it helps predict the gene. <a class="glossary-ref" href="../chapters/12-scenicplus.html#steps">Section 12.4</a></dd>
+          </dl>
+          <h3 id="letter-l">L</h3>
+          <dl class="glossary">
+            <dt id="latent-variable">Latent variable</dt>
+            <dd>A variable a statistical test takes into account without testing it, such as each cell's number of fragments. <a class="glossary-ref" href="../chapters/08-side-analyses.html#chromatin">Section 8.4</a></dd>
+            <dt id="leading-edge">Leading edge</dt>
+            <dd>In GSEA, the genes of the set that come before the score's peak; SCENIC+ keeps them as an eRegulon's target genes. <a class="glossary-ref" href="../chapters/12-scenicplus.html#steps">Section 12.4</a></dd>
+            <dt id="libraries-csv">Libraries CSV</dt>
+            <dd>The small table that tells Cell Ranger ARC where each library's FASTQ files are and which library type they hold. <a class="glossary-ref" href="../chapters/02-the-assay-and-your-data.html#libraries-csv">Section 2.5</a></dd>
+            <dt id="ligand-and-receptor">Ligand and receptor</dt>
+            <dd>A ligand is a molecule one cell releases or displays on its surface; a receptor on another cell binds it, which is how cells signal to each other. <a class="glossary-ref" href="../chapters/08-side-analyses.html#communication">Section 8.9</a></dd>
+            <dt id="lineage">Lineage</dt>
+            <dd>A set of cell types that turn into one another, such as progenitors and the cells they become. <a class="glossary-ref" href="../chapters/08-side-analyses.html#trajectories">Section 8.7</a></dd>
+            <dt id="log-normalised">Log-normalised</dt>
+            <dd>Counts scaled to the same total per cell and then log-transformed. <a class="glossary-ref" href="../chapters/07-clustering-and-annotation.html#rna">Section 7.2</a></dd>
+            <dt id="log2-fold-change">Log2 fold change</dt>
+            <dd>The base-2 logarithm of how many times higher a value is in one group than in another: 1 means twice as high, -1 half as high. <a class="glossary-ref" href="../chapters/08-side-analyses.html#genes">Section 8.3</a></dd>
+            <dt id="loom">Loom</dt>
+            <dd>A file format for large count tables; velocyto writes one per sample. <a class="glossary-ref" href="../chapters/03-cellranger-arc.html#velocyto">Section 3.5</a></dd>
+            <dt id="lsi">LSI</dt>
+            <dd>Latent semantic indexing: the chromatin equivalent of PCA, which summarises peaks in a few dozen components per cell after TF-IDF. <a class="glossary-ref" href="../chapters/07-clustering-and-annotation.html#chromatin">Section 7.3</a></dd>
+          </dl>
+          <h3 id="letter-m">M</h3>
+          <dl class="glossary">
+            <dt id="macs2">MACS2</dt>
+            <dd>The peak caller used in Chapters 8 and 10: it finds regions where fragments pile up more than chance would give. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#python-environment">Section 1.7</a></dd>
+            <dt id="mallet">Mallet</dt>
+            <dd>A Java program for topic modelling, which pycisTopic runs to find topics. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#python-environment">Section 1.7</a></dd>
+            <dt id="miniforge-conda-and-mamba">Miniforge, conda and mamba</dt>
+            <dd>Miniforge is a small installer that gives you conda, a package and environment manager, and mamba, a faster drop-in replacement for its create and install commands. This guide uses them for the R environment. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#package-managers">Section 1.3</a></dd>
+            <dt id="moran-s-i">Moran's I</dt>
+            <dd>A measure of how similar a gene's expression is in cells that sit close together, used here along a trajectory: near 1 when it changes smoothly, near 0 when it is scattered. <a class="glossary-ref" href="../chapters/08-side-analyses.html#trajectories">Section 8.7</a></dd>
+            <dt id="motif">Motif</dt>
+            <dd>The short DNA pattern a transcription factor binds. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#network-files">Section 1.11</a></dd>
+            <dt id="motif-to-factor-table">Motif-to-factor table</dt>
+            <dd>A table that links each motif to the transcription factors that bind it, and says how: directly, by motif similarity, or through orthology. <a class="glossary-ref" href="../chapters/11-motif-enrichment.html#collection">Section 11.2</a></dd>
+            <dt id="mudata">MuData</dt>
+            <dd>A file format holding several AnnData objects for the same cells, one per kind of measurement; its files end in <code>.h5mu</code>. <a class="glossary-ref" href="../chapters/12-scenicplus.html#steps">Section 12.4</a></dd>
+          </dl>
+          <h3 id="letter-n">N</h3>
+          <dl class="glossary">
+            <dt id="nes">NES</dt>
+            <dd>Normalized enrichment score: how many standard deviations a motif's AUC lies above the average AUC of all motifs. cisTarget counts a motif as enriched from 3. <a class="glossary-ref" href="../chapters/11-motif-enrichment.html#scenicplus">Section 11.5</a></dd>
+            <dt id="nucleosome">Nucleosome</dt>
+            <dd>DNA wrapped around a core of proteins; Tn5 cuts mostly between nucleosomes, so fragment lengths come in steps. <a class="glossary-ref" href="../chapters/06-quality-control.html#what-qc-checks">Section 6.1</a></dd>
+          </dl>
+          <h3 id="letter-o">O</h3>
+          <dl class="glossary">
+            <dt id="orthology">Orthology</dt>
+            <dd>The relation between the same gene in different species; an orthology link ties a motif to a factor because the factor's equivalent in another species binds it. <a class="glossary-ref" href="../chapters/12-scenicplus.html#steps">Section 12.4</a></dd>
+          </dl>
+          <h3 id="letter-p">P</h3>
+          <dl class="glossary">
+            <dt id="partition">Partition</dt>
+            <dd>In monocle3, a separate piece of the map that the principal graph will not connect to the others. <a class="glossary-ref" href="../chapters/08-side-analyses.html#trajectories">Section 8.7</a></dd>
+            <dt id="pca">PCA</dt>
+            <dd>Principal component analysis: it summarises thousands of genes in a few dozen principal components, each a direction along which cells differ. <a class="glossary-ref" href="../chapters/06-quality-control.html#junk-clusters">Section 6.4</a></dd>
+            <dt id="peak">Peak</dt>
+            <dd>A region where fragments pile up because the DNA there is open. <a class="glossary-ref" href="../chapters/03-cellranger-arc.html#what-it-does">Section 3.1</a></dd>
+            <dt id="phase-portrait">Phase portrait</dt>
+            <dd>For one gene, a plot of every cell's unspliced RNA against its spliced RNA. <a class="glossary-ref" href="../chapters/08-side-analyses.html#velocity">Section 8.8</a></dd>
+            <dt id="pooling">Pooling</dt>
+            <dd>Putting nuclei from several individuals into one 10x library. <a class="glossary-ref" href="../chapters/04-souporcell.html#why">Section 4.1</a></dd>
+            <dt id="principal-graph">Principal graph</dt>
+            <dd>monocle3's tree of lines through the map that follows where the cells lie, along which it measures pseudotime. <a class="glossary-ref" href="../chapters/08-side-analyses.html#trajectories">Section 8.7</a></dd>
+            <dt id="pseudobulk">Pseudobulk</dt>
+            <dd>Counts summed over all the cells of one group, such as one cell type of one individual, so that groups can be compared like bulk samples. <a class="glossary-ref" href="../chapters/08-side-analyses.html#genes">Section 8.3</a></dd>
+            <dt id="pseudotime">Pseudotime</dt>
+            <dd>A cell's position along a trajectory, starting from 0 at its root. <a class="glossary-ref" href="../chapters/08-side-analyses.html#trajectories">Section 8.7</a></dd>
+            <dt id="pycistarget">pycistarget</dt>
+            <dd>The Python package that runs SCENIC+'s motif enrichment, with the cisTarget and DEM tests. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#python-environment">Section 1.7</a></dd>
+            <dt id="pycistopic">pycisTopic</dt>
+            <dd>The Python package for chromatin topics that SCENIC+ builds on. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#python-environment">Section 1.7</a></dd>
+          </dl>
+          <h3 id="letter-q">Q</h3>
+          <dl class="glossary">
+            <dt id="quality-control">Quality control</dt>
+            <dd>Measuring each cell and removing those that do not look like a single, intact nucleus. <a class="glossary-ref" href="../chapters/06-quality-control.html#what-qc-checks">Section 6.1</a></dd>
+          </dl>
+          <h3 id="letter-r">R</h3>
+          <dl class="glossary">
+            <dt id="raw-matrix">Raw matrix</dt>
+            <dd>Cell Ranger ARC's count matrix with every barcode, empty droplets included; the filtered matrix keeps only the barcodes called as cells. <a class="glossary-ref" href="../chapters/05-cellbender.html#what-it-removes">Section 5.1</a></dd>
+            <dt id="recovery-curve">Recovery curve</dt>
+            <dd>For one motif and one region set, how many of the set's regions have been met while walking down the motif's ranking of all regions, best match first. <a class="glossary-ref" href="../chapters/11-motif-enrichment.html#scenicplus">Section 11.5</a></dd>
+            <dt id="reference">Reference</dt>
+            <dd>Your species' genome sequence plus its gene annotation, indexed so that Cell Ranger ARC can place reads quickly. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#reference">Section 1.5</a></dd>
+            <dt id="region-set">Region set</dt>
+            <dd>A group of regions searched together for motifs: the regions of one topic, or those more open in one cell type. <a class="glossary-ref" href="../chapters/10-chromatin-topics.html#region-sets">Section 10.6</a></dd>
+            <dt id="repressor">Repressor</dt>
+            <dd>An eRegulon whose target genes are expressed where the factor is absent, and whose regions are open where the targets are on; its name carries the signs <code>-/+</code>. <a class="glossary-ref" href="../chapters/13-interpreting-the-results.html#contents">Section 13.1</a></dd>
+            <dt id="resolution">Resolution</dt>
+            <dd>The setting that decides how many clusters you get: higher values give more, smaller clusters. <a class="glossary-ref" href="../chapters/07-clustering-and-annotation.html#clusters">Section 7.5</a></dd>
+            <dt id="rna-velocity">RNA velocity</dt>
+            <dd>Comparing each gene's spliced and unspliced RNA to tell which genes a cell is switching on or off, and so where it is heading. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#velocyto">Section 1.9</a></dd>
+            <dt id="rss">RSS</dt>
+            <dd>Regulon specificity score: how specific an eRegulon's activity is to one cell type, from 1 when it is active in that cell type only towards 0. <a class="glossary-ref" href="../chapters/13-interpreting-the-results.html#specificity">Section 13.4</a></dd>
+          </dl>
+          <h3 id="letter-s">S</h3>
+          <dl class="glossary">
+            <dt id="sample-index">Sample index</dt>
+            <dd>The sequence that says which library a read belongs to, so that many libraries can share one sequencing run. <a class="glossary-ref" href="../chapters/02-the-assay-and-your-data.html#file-contents">Section 2.4</a></dd>
+            <dt id="scenic">SCENIC+</dt>
+            <dd>The tool that infers enhancer-driven gene regulatory networks: a transcription factor, the regions it binds and the genes those regions regulate. <a class="glossary-ref" href="../index.html#purpose">Section 0.2</a></dd>
+            <dt id="sctransform">SCTransform</dt>
+            <dd>Seurat's normalisation of RNA counts that models each gene's counts against sequencing depth. <a class="glossary-ref" href="../chapters/07-clustering-and-annotation.html#rna">Section 7.2</a></dd>
+            <dt id="search-space">Search space</dt>
+            <dd>For each gene, the regions SCENIC+ considers linking to it: from 150 kb before its start to 150 kb after its end, by default. <a class="glossary-ref" href="../chapters/12-scenicplus.html#steps">Section 12.4</a></dd>
+            <dt id="sequence-logo">Sequence logo</dt>
+            <dd>A drawing of a motif, with each position's preferred letters stacked and sized by how strongly the factor prefers them. <a class="glossary-ref" href="../chapters/08-side-analyses.html#motifs">Section 8.6</a></dd>
+            <dt id="seurat">Seurat</dt>
+            <dd>The R package for single-cell analysis used in Chapters 6 to 9. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#r-environment">Section 1.6</a></dd>
+            <dt id="signac">Signac</dt>
+            <dd>Seurat's companion R package for chromatin accessibility. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#r-environment">Section 1.6</a></dd>
+            <dt id="snakemake">Snakemake</dt>
+            <dd>A tool that runs a series of steps, each making files from the files before it, and restarts from the first step whose files are missing; SCENIC+ runs as a Snakemake workflow. <a class="glossary-ref" href="../chapters/12-scenicplus.html#setup">Section 12.2</a></dd>
+            <dt id="snp">SNP</dt>
+            <dd>Single-nucleotide polymorphism: a single position in the genome where individuals of the same species differ. <a class="glossary-ref" href="../chapters/04-souporcell.html#why">Section 4.1</a></dd>
+            <dt id="souporcell">souporcell</dt>
+            <dd>A tool that sorts the cells of a pooled library back to the individual each came from, from their genetic differences. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#souporcell">Section 1.10</a></dd>
+            <dt id="spliced-and-unspliced-rna">Spliced and unspliced RNA</dt>
+            <dd>Spliced RNA is mature messenger RNA whose introns have been cut out; unspliced RNA still carries introns. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#velocyto">Section 1.9</a></dd>
+            <dt id="summit">Summit</dt>
+            <dd>A peak's highest point, where the most fragments pile up. <a class="glossary-ref" href="../chapters/10-chromatin-topics.html#peaks">Section 10.2</a></dd>
+          </dl>
+          <h3 id="letter-t">T</h3>
+          <dl class="glossary">
+            <dt id="target-genes">Target genes</dt>
+            <dd>The genes an eRegulon's factor may control through its regions. <a class="glossary-ref" href="../chapters/12-scenicplus.html#what-it-finds">Section 12.1</a></dd>
+            <dt id="tf-idf">TF-IDF</dt>
+            <dd>Term frequency-inverse document frequency: a weighting that makes a peak open in few cells count for more than one open everywhere. <a class="glossary-ref" href="../chapters/07-clustering-and-annotation.html#chromatin">Section 7.3</a></dd>
+            <dt id="tn5">Tn5</dt>
+            <dd>The enzyme that cuts DNA where it is open and attaches sequencing adapters to the cut ends, which makes the ATAC library. <a class="glossary-ref" href="../chapters/02-the-assay-and-your-data.html#what-it-measures">Section 2.1</a></dd>
+            <dt id="topic-model">Topic model</dt>
+            <dd>A method, first made for text, that finds topics: groups of regions that tend to be open together in the same cells. <a class="glossary-ref" href="../chapters/10-chromatin-topics.html#what-topics-are">Section 10.1</a></dd>
+            <dt id="transcription-factor">Transcription factor</dt>
+            <dd>A protein that binds DNA at its motif and turns nearby genes on or off; often shortened to TF. <a class="glossary-ref" href="../chapters/08-side-analyses.html#motifs">Section 8.6</a></dd>
+            <dt id="triplet-rank">Triplet rank</dt>
+            <dd>SCENIC+'s single rank for a factor-region-gene link, combining its TF-to-gene importance, region-to-gene importance and motif match; the lower, the stronger. <a class="glossary-ref" href="../chapters/13-interpreting-the-results.html#one-eregulon">Section 13.6</a></dd>
+            <dt id="tss">TSS</dt>
+            <dd>Transcription start site: the position where transcription of a transcript begins. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#network-files">Section 1.11</a></dd>
+            <dt id="tss-enrichment-score">TSS enrichment score</dt>
+            <dd>How much more ATAC signal sits right at genes' start sites than in the DNA around them; a good sample has a clear peak there. <a class="glossary-ref" href="../chapters/03-cellranger-arc.html#web-summary">Section 3.4</a></dd>
+          </dl>
+          <h3 id="letter-u">U</h3>
+          <dl class="glossary">
+            <dt id="umap">UMAP</dt>
+            <dd>A two-dimensional map of cells in which similar cells sit close together. <a class="glossary-ref" href="../chapters/06-quality-control.html#junk-clusters">Section 6.4</a></dd>
+            <dt id="umi">UMI</dt>
+            <dd>Unique molecular identifier: a short random sequence that tags each captured RNA molecule, so that molecules can be counted rather than reads. <a class="glossary-ref" href="../chapters/02-the-assay-and-your-data.html#what-it-measures">Section 2.1</a></dd>
+            <dt id="unspliced-fraction">Unspliced fraction</dt>
+            <dd>A cell's unspliced RNA molecules as a share of its spliced and unspliced ones together. <a class="glossary-ref" href="../chapters/08-side-analyses.html#velocity">Section 8.8</a></dd>
+            <dt id="upset-plot">UpSet plot</dt>
+            <dd>A plot of how several sets overlap, readable where a Venn diagram is not. <a class="glossary-ref" href="../chapters/08-side-analyses.html#overlaps">Section 8.10</a></dd>
+          </dl>
+          <h3 id="letter-v">V</h3>
+          <dl class="glossary">
+            <dt id="velocyto">velocyto</dt>
+            <dd>A tool that sorts each cell's RNA molecules into spliced and unspliced ones. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#velocyto">Section 1.9</a></dd>
+            <dt id="volcano-plot">Volcano plot</dt>
+            <dd>A plot of every gene's log2 fold change against its significance, so that large and significant differences stand out at the top left and right. <a class="glossary-ref" href="../chapters/08-side-analyses.html#genes">Section 8.3</a></dd>
+          </dl>
+          <h3 id="letter-w">W</h3>
+          <dl class="glossary">
+            <dt id="wnn">WNN</dt>
+            <dd>Weighted nearest neighbours: Seurat's method for combining RNA and chromatin into one map, weighting each by how informative it is for each cell. <a class="glossary-ref" href="../chapters/07-clustering-and-annotation.html#what-this-chapter-does">Section 7.1</a></dd>
+          </dl>
+        </section>
+
+        <nav class="pager" aria-label="Chapters">
+          <a class="prev" href="../chapters/13-interpreting-the-results.html" data-chapter="13">
+            <span class="label">Previous</span>
+            <span class="title">Chapter 13 · Interpreting the results</span>
+          </a>
+          <span class="next planned" data-chapter="B" data-appendix>
+            <span class="label">Next · planned</span>
+            <span class="title">Appendix B · Troubleshooting</span>
+          </span>
+        </nav>
+      </article>
+
+      <footer class="site-footer">
+        <p>Stacy Kelly Bendezu Sayas · <a href="https://www.eyeregenerationlab.com/">KDRT's lab</a></p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

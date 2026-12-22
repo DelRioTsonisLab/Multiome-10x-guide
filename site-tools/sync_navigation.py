@@ -25,7 +25,12 @@ CHAPTERS: dict[int, tuple[str, str | None]] = {
     13: ("Interpreting the results", "chapters/13-interpreting-the-results.html"),
 }
 
-APPENDICES = (("A", "Glossary"), ("B", "Troubleshooting"))
+APPENDICES: dict[str, tuple[str, str | None]] = {
+    "A": ("Glossary", "appendices/glossary.html"),
+    "B": ("Troubleshooting", None),
+}
+
+ORDER: list[int | str] = [*CHAPTERS, *APPENDICES]
 
 OPTIONAL = {5, 8}
 
@@ -72,30 +77,39 @@ def sidebar(page: str, prefix: str) -> str:
                     f'<span class="tag">{status(number, True)}</span></span></li>'
                 )
                 continue
-            current = ' aria-current="page"' if href == page else ""
-            target = "" if href == page else f"{prefix}{href}"
-            tag = status(number, False)
-            tag_html = f'<span class="tag">{tag}</span>' if tag else ""
-            lines += [
-                f'          <li class="toc-chapter" data-chapter="{number}">',
-                f'            <div class="toc-row"><a href="{prefix}{href}"{current}>'
-                f"{badge(number, title)}{tag_html}</a></div>",
-                f'            <ol class="subchapters" id="toc-ch-{number}">',
-            ]
-            lines += [
-                f'              <li><a href="{target}#{anchor}">{label} {html.escape(text)}</a></li>'
-                for anchor, label, text in subchapters(href)
-            ]
-            lines += ["            </ol>", "          </li>"]
+            lines += toc_entry(number, title, href, page, prefix, status(number, False))
         lines.append("        </ol>")
     lines += ['        <p class="toc-part">Appendices</p>', "        <ol>"]
-    lines += [
-        f'          <li class="toc-planned"><span class="planned">{badge(letter, title)}'
-        '<span class="tag">planned</span></span></li>'
-        for letter, title in APPENDICES
-    ]
+    for letter, (title, href) in APPENDICES.items():
+        if not href:
+            lines.append(
+                f'          <li class="toc-planned" data-chapter="{letter}" data-appendix>'
+                f'<span class="planned">{badge(letter, title)}'
+                '<span class="tag">planned</span></span></li>'
+            )
+            continue
+        lines += toc_entry(letter, title, href, page, prefix, "")
     lines += ["        </ol>", "      </div>"]
     return "\n".join(lines)
+
+
+def toc_entry(key: int | str, title: str, href: str, page: str, prefix: str,
+              tag: str) -> list[str]:
+    current = ' aria-current="page"' if href == page else ""
+    target = "" if href == page else f"{prefix}{href}"
+    tag_html = f'<span class="tag">{tag}</span>' if tag else ""
+    appendix = " data-appendix" if key in APPENDICES else ""
+    lines = [
+        f'          <li class="toc-chapter" data-chapter="{key}"{appendix}>',
+        f'            <div class="toc-row"><a href="{prefix}{href}"{current}>'
+        f"{badge(key, title)}{tag_html}</a></div>",
+        f'            <ol class="subchapters" id="toc-ch-{key}">',
+    ]
+    lines += [
+        f'              <li><a href="{target}#{anchor}">{label} {html.escape(text)}</a></li>'
+        for anchor, label, text in subchapters(href)
+    ]
+    return lines + ["            </ol>", "          </li>"]
 
 
 def strip(page: str, prefix: str) -> str:
@@ -124,47 +138,59 @@ def strip(page: str, prefix: str) -> str:
     return "\n" + "\n".join(lines)
 
 
-def pager(number: int, prefix: str) -> str:
-    def card(kind: str, other: int) -> str:
-        title, href = CHAPTERS[other]
-        name = f"Chapter {other} · {title}" + (" (optional)" if other in OPTIONAL else "")
+def pager(key: int | str, prefix: str) -> str:
+    def card(kind: str, other: int | str) -> str:
+        if other in APPENDICES:
+            title, href = APPENDICES[other]
+            name = f"Appendix {other} · {title}"
+            attrs = f'data-chapter="{other}" data-appendix'
+        else:
+            title, href = CHAPTERS[other]
+            name = f"Chapter {other} · {title}" + (" (optional)" if other in OPTIONAL else "")
+            attrs = f'data-chapter="{other}"'
         if href:
             label = "Previous" if kind == "prev" else "Next"
             return (
-                f'          <a class="{kind}" href="{prefix}{href}" data-chapter="{other}">\n'
+                f'          <a class="{kind}" href="{prefix}{href}" {attrs}>\n'
                 f'            <span class="label">{label}</span>\n'
                 f'            <span class="title">{name}</span>\n'
                 "          </a>"
             )
         return (
-            f'          <span class="{kind} planned" data-chapter="{other}">\n'
+            f'          <span class="{kind} planned" {attrs}>\n'
             '            <span class="label">Next · planned</span>\n'
             f'            <span class="title">{name}</span>\n'
             "          </span>"
         )
 
+    position = ORDER.index(key)
     cards = []
-    if number - 1 in CHAPTERS:
-        cards.append(card("prev", number - 1))
-    if number + 1 in CHAPTERS:
-        cards.append(card("next", number + 1))
+    if position > 0:
+        cards.append(card("prev", ORDER[position - 1]))
+    if position + 1 < len(ORDER):
+        cards.append(card("next", ORDER[position + 1]))
     return '<nav class="pager" aria-label="Chapters">\n' + "\n".join(cards) + "\n        </nav>"
 
 
-def sync(number: int, href: str) -> None:
+def sync(number: int | str, href: str) -> None:
     path = SITE / href
     page = path.read_text(encoding="utf-8")
     prefix = "../" * href.count("/")
-    numeral, part_title = part_of(number)
 
     match = SIDEBAR_BODY.search(page)
     if not match:
         raise SystemExit(f"{href}: sidebar not found")
     page = page[: match.start(2)] + sidebar(href, prefix) + page[match.end(2):]
 
-    page = BODY.sub(f'<body data-chapter="{number}">', page, count=1)
-    optional = " · Optional" if number in OPTIONAL else ""
-    eyebrow = f'<p class="eyebrow">Chapter {number} · Part {numeral} · {part_title}{optional}</p>'
+    if number in APPENDICES:
+        page = BODY.sub(f'<body data-chapter="{number}" data-appendix>', page, count=1)
+        eyebrow = f'<p class="eyebrow">Appendix {number}</p>'
+    else:
+        numeral, part_title = part_of(number)
+        page = BODY.sub(f'<body data-chapter="{number}">', page, count=1)
+        optional = " · Optional" if number in OPTIONAL else ""
+        eyebrow = (f'<p class="eyebrow">Chapter {number} · Part {numeral} · '
+                   f'{part_title}{optional}</p>')
     page, found = EYEBROW.subn(lambda m: m.group(1) + eyebrow, page, count=1)
     if not found:
         raise SystemExit(f"{href}: chapter header eyebrow not found")
@@ -180,9 +206,9 @@ def sync(number: int, href: str) -> None:
 
 
 def main() -> None:
-    for number, (_, href) in CHAPTERS.items():
+    for key, (_, href) in [*CHAPTERS.items(), *APPENDICES.items()]:
         if href:
-            sync(number, href)
+            sync(key, href)
 
 
 if __name__ == "__main__":

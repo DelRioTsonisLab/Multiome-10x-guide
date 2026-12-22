@@ -90,6 +90,10 @@ def chapter_colors(number: int) -> dict[str, str]:
     return {name: oklch_to_hex(l, c, hue) for name, (l, c) in LEVELS.items()}
 
 
+def appendix_colors() -> dict[str, str]:
+    return {name: oklch_to_hex(l, 0.0, 0.0) for name, (l, _) in LEVELS.items()}
+
+
 def part_of(number: int) -> tuple[str, str]:
     for numeral, title, chapters in PARTS:
         if number in chapters:
@@ -109,6 +113,12 @@ def css_block() -> str:
             f"--accent-ink: var(--ch{number}-ink); --accent-soft: var(--ch{number}-soft); "
             f"--accent-tint: var(--ch{number}-tint); }}"
         )
+    for name, value in appendix_colors().items():
+        lines.append(f":root {{ --appendix-{name}: {value}; }}")
+    lines.append(
+        "[data-appendix] { --accent: var(--appendix-mark); --accent-ink: var(--appendix-ink); "
+        "--accent-soft: var(--appendix-soft); --accent-tint: var(--appendix-tint); }"
+    )
     stops = ", ".join(
         f"var(--ch{number}-mark) {number * 100 / (len(HUES) - 1):.1f}%" for number in range(len(HUES))
     )
@@ -118,12 +128,13 @@ def css_block() -> str:
 
 
 def check() -> None:
-    for number in range(len(HUES)):
-        colors = chapter_colors(number)
+    sets = {f"chapter {number}": chapter_colors(number) for number in range(len(HUES))}
+    sets["appendices"] = appendix_colors()
+    for label, colors in sets.items():
         for background in (WHITE, PAPER, colors["tint"]):
             ratio = contrast(colors["ink"], background)
             if ratio < 4.5:
-                raise SystemExit(f"chapter {number}: ink on {background} is {ratio:.2f}:1")
+                raise SystemExit(f"{label}: ink on {background} is {ratio:.2f}:1")
 
 
 def main() -> None:

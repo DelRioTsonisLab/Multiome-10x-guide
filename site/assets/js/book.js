@@ -154,7 +154,8 @@
       toggle.type = "button";
       toggle.className = "toc-toggle";
       toggle.setAttribute("aria-controls", list.id);
-      toggle.setAttribute("aria-label", `Sections of chapter ${number}`);
+      const kind = chapter.hasAttribute("data-appendix") ? "appendix" : "chapter";
+      toggle.setAttribute("aria-label", `Sections of ${kind} ${number}`);
       const setOpen = (open) => {
         toggle.setAttribute("aria-expanded", String(open));
         list.hidden = !open;
