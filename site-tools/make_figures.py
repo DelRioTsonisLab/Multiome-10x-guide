@@ -3408,6 +3408,178 @@ def dem_mock() -> str:
     )
 
 
+def evidence_schematic() -> str:
+    width, height = 720, 340
+    body: list[str] = [arrow_marker("ev-motif", TF_COLOR), arrow_marker("ev-link", INK_2)]
+    body.append(f'<path d="M150 150 H294" stroke="{TF_COLOR}" stroke-width="2.2" '
+                'marker-end="url(#ev-motif)"/>')
+    body.append(f'<path d="M420 150 H564" stroke="{INK_2}" stroke-width="1.8" '
+                'marker-end="url(#ev-link)"/>')
+    body.append(f'<path d="M95 172 C140 272 580 272 622 171" fill="none" stroke="{INK_2}" '
+                'stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ev-link)"/>')
+    body.append(f'<rect x="40" y="128" width="110" height="44" rx="22" fill="{TF_COLOR}"/>')
+    body.append(text(95, 156, "TF1", size=15, anchor="middle", weight=700, fill=SURFACE))
+    body.append(f'<rect x="300" y="131" width="120" height="38" rx="6" fill="{NEUTRAL_FILL}" '
+                f'stroke="{AXIS}"/>')
+    body.append(text(348, 155, "region1", size=13, anchor="middle"))
+    body.append(f'<rect x="396" y="139" width="7" height="22" rx="2" fill="{TF_COLOR}"/>')
+    body.append(f'<rect x="570" y="133" width="110" height="34" rx="6" fill="{SURFACE}" '
+                f'stroke="{INK}" stroke-width="1.2"/>')
+    body.append(text(625, 155, "geneA", size=13, anchor="middle", italic=True))
+    blocks = (
+        (222, 150, 58, "1", "Motif", ("region1 carries TF1's motif,",
+                                       "enriched in its region set")),
+        (492, 150, 58, "2", "Region to gene", ("region1 is open in the cells",
+                                                "where geneA is expressed")),
+        (360, 247, 286, "3", "TF to gene", ("TF1 and geneA are expressed",
+                                            "in the same cells")),
+    )
+    for bx, by, ty, number, title, lines in blocks:
+        color = TF_COLOR if number == "1" else INK_2
+        body.append(f'<circle cx="{bx}" cy="{by}" r="11" fill="{color}" stroke="{SURFACE}" '
+                    'stroke-width="2"/>')
+        body.append(text(bx, by + 4.5, number, size=12, anchor="middle", weight=700,
+                         fill=SURFACE))
+        body.append(text(bx, ty, title, size=13, anchor="middle", weight=600))
+        for k, line in enumerate(lines):
+            body.append(text(bx, ty + 18 + k * 16, line, size=11.5, anchor="middle",
+                             fill=INK_2))
+    return svg(
+        width, height,
+        "The three kinds of evidence behind one link",
+        "TF1, region1 and geneA in a row. Arrow 1, from TF1 to region1: region1 carries TF1's "
+        "motif, enriched in its region set. Arrow 2, from region1 to geneA: region1 is open in "
+        "the cells where geneA is expressed. Dashed arrow 3, from TF1 to geneA: TF1 and geneA "
+        "are expressed in the same cells.",
+        body,
+    )
+
+
+def scenicplus_workflow() -> str:
+    width, height = 720, 380
+    c12 = chapter_colors(12)
+    body: list[str] = [arrow_marker("arrow12", INK_2)]
+
+    def step(x: float, y: float, w: float, title: str, output: str,
+             final: bool = False) -> None:
+        fill = c12["tint"] if final else SURFACE
+        stroke = c12["mark"] if final else c12["soft"]
+        body.append(f'<rect x="{x}" y="{y}" width="{w}" height="50" rx="8" fill="{fill}" '
+                    f'stroke="{stroke}" stroke-width="1.4"/>')
+        body.append(text(x + 12, y + 20, title, size=13, weight=600))
+        body.append(f'<text class="mono" x="{x + 12}" y="{y + 38}" font-size="10.5" '
+                    f'fill="{INK_2}">{escape(output)}</text>')
+
+    def arrow(d: str) -> None:
+        body.append(f'<path d="{d}" fill="none" stroke="{INK_2}" stroke-width="1.4" '
+                    'marker-end="url(#arrow12)"/>')
+
+    body += chapter_box(12, 20, 172, 50, "Chapter 9 · Hand-off", "sample1_rna.h5ad", 9)
+    body += chapter_box(12, 110, 172, 50, "Chapter 10 · Topics", "object, region sets", 10)
+    body += chapter_box(12, 200, 172, 50, "Chapter 11 · Motifs", "motif database", 11)
+    body += chapter_box(12, 290, 172, 50, "Chapter 1 · Setup", "motif table, genes", 1)
+    step(222, 20, 150, "Prepare data", "ACC_GEX.h5mu")
+    step(222, 160, 150, "Motif enrichment", "ctx and dem results")
+    step(222, 300, 150, "Search space", "search_space.tsv")
+    step(404, 20, 164, "TF to gene", "tf_to_gene_adj.tsv")
+    step(404, 110, 164, "Region to gene", "region_to_gene_adj.tsv")
+    step(404, 230, 164, "Cistromes", "cistromes_*.h5ad")
+    step(588, 70, 126, "eRegulons", "eRegulon*.tsv")
+    step(588, 170, 126, "AUCell", "AUCell_*.h5mu")
+    step(588, 290, 126, "All in one", "scplusmdata.h5mu", final=True)
+    arrow("M184 45 H218")
+    arrow("M184 128 C200 128 204 60 218 54")
+    arrow("M184 140 C202 140 202 178 218 180")
+    arrow("M184 225 C202 225 202 190 218 188")
+    arrow("M184 308 C202 308 202 202 218 196")
+    arrow("M184 322 H218")
+    arrow("M372 45 H400")
+    arrow("M372 52 C388 52 388 128 400 130")
+    arrow("M372 318 C392 318 388 150 400 146")
+    arrow("M372 192 C388 192 388 252 400 254")
+    arrow("M568 45 C580 45 576 86 584 90")
+    arrow("M568 135 C576 135 576 98 584 96")
+    arrow("M568 255 C580 255 574 110 584 104")
+    arrow("M651 120 V166")
+    arrow("M651 220 V286")
+    return svg(
+        width, height,
+        "The steps of the SCENIC+ workflow",
+        "On the left, the inputs: sample1_rna.h5ad from Chapter 9, the cisTopic object and "
+        "region sets from Chapter 10, the motif database from Chapter 11, and the motif table "
+        "and gene annotation from Chapter 1. The RNA and the cisTopic object go to Prepare "
+        "data, which writes ACC_GEX.h5mu; the region sets, motif database and motif table go "
+        "to Motif enrichment; the gene annotation goes to Search space. Prepare data feeds TF "
+        "to gene and Region to gene, and the search space feeds Region to gene. Motif "
+        "enrichment gives the cistromes. TF to gene, Region to gene and the cistromes are "
+        "combined into eRegulons, which AUCell scores in every cell, and everything ends in "
+        "one file, scplusmdata.h5mu.",
+        body,
+    )
+
+
+def gsea_mock() -> str:
+    rng = random.Random(SEED + 60)
+    width, height = 720, 280
+    c12 = chapter_colors(12)
+    n = 300
+    hits = {min(n - 1, int(rng.expovariate(1 / 40))) for _ in range(34)}
+    hits |= {rng.randrange(n) for _ in range(8)}
+    hit_step, miss_step = 1 / len(hits), 1 / (n - len(hits))
+    scores = [0.0]
+    for i in range(n):
+        scores.append(scores[-1] + (hit_step if i in hits else -miss_step))
+    peak = max(range(n + 1), key=lambda i: scores[i])
+    left, right, top, mid = 70, 560, 30, 170
+    hi, lo = max(scores), min(scores)
+
+    def px(i: float) -> float:
+        return left + i / n * (right - left)
+
+    def py(v: float) -> float:
+        return mid - (v - lo) / (hi - lo) * (mid - top)
+
+    body: list[str] = []
+    body.append(f'<rect x="{left}" y="{top - 6}" width="{px(peak) - left:.1f}" '
+                f'height="{224 - top}" fill="{c12["tint"]}"/>')
+    body.append(f'<path d="M{left} {py(0):.1f} H{right}" stroke="{AXIS}"/>')
+    body.append(f'<path d="M{left} {top - 6} V{mid}" stroke="{AXIS}"/>')
+    body.append('<path d="M' + " L".join(f"{px(i):.1f},{py(v):.1f}"
+                                         for i, v in enumerate(scores))
+                + f'" fill="none" stroke="{TF_COLOR}" stroke-width="2.2"/>')
+    body.append(f'<path d="M{px(peak):.1f} {top - 6} V218" stroke="{INK_2}" '
+                'stroke-dasharray="4 4"/>')
+    for i in sorted(hits):
+        color = TF_COLOR if i < peak else EDGE
+        body.append(f'<path d="M{px(i + 0.5):.1f} 190 V214" stroke="{color}" '
+                    'stroke-width="1.6"/>')
+    body.append(f'<path d="M{left} 218 H{right}" stroke="{AXIS}"/>')
+    body.append(text(40, (top + mid) / 2, "running score", size=11.5, anchor="middle",
+                     fill=INK_2, extra=f'transform="rotate(-90 40 {(top + mid) / 2})"'))
+    body.append(text((left + right) / 2, 240, "TF1's genes, ranked by TF-to-gene importance, "
+                     "highest first", size=11.5, anchor="middle", fill=INK_2))
+    body.append(text(px(peak) + 8, mid - 8, "peak", size=11.5, fill=INK_2))
+    body.append(text(580, 198, "Ticks: genes linked", size=11.5, fill=INK_2))
+    body.append(text(580, 214, "to TF1's regions", size=11.5, fill=INK_2))
+    body.append(text(580, 50, "Leading edge:", size=12, weight=600, fill=c12["ink"]))
+    body.append(text(580, 68, "the linked genes ranked", size=11.5, fill=INK_2))
+    body.append(text(580, 84, "before the peak become", size=11.5, fill=INK_2))
+    body.append(text(580, 100, "TF1's target genes", size=11.5, fill=INK_2))
+    body.append(text(580, 134, "The others are", size=11.5, fill=INK_2))
+    body.append(text(580, 150, "dropped", size=11.5, fill=INK_2))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock GSEA of one factor's linked genes",
+        "All of TF1's genes ranked by TF-to-gene importance, highest first, on the horizontal "
+        "axis, with a tick for each gene linked to one of TF1's regions. Most ticks sit near "
+        "the start. A running score climbs at each tick and falls slowly between them, "
+        "peaking early; the shaded leading edge before the peak holds the linked genes that "
+        "become TF1's target genes, and the ticks after it are dropped.",
+        body,
+    )
+
+
 FIGURES = {
     "fig-0-1-roadmap.svg": roadmap,
     "fig-0-2-experiment.svg": experiment,
@@ -3460,6 +3632,9 @@ FIGURES = {
     "fig-11-1-motif-database.svg": motif_db_schematic,
     "fig-11-2-recovery-curve.svg": recovery_curve_mock,
     "fig-11-3-dem.svg": dem_mock,
+    "fig-12-1-evidence.svg": evidence_schematic,
+    "fig-12-2-workflow.svg": scenicplus_workflow,
+    "fig-12-3-gsea.svg": gsea_mock,
 }
 
 

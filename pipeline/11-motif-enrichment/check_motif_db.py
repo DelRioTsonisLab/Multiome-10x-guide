@@ -17,8 +17,6 @@ print(len(db_regions), "regions and", len(db_motifs), "motifs in the database")
 
 missing = 0
 for bed in sorted((project_dir / "results" / "topics" / "region_sets").glob("*/*.bed")):
-    if bed.stat().st_size == 0:
-        continue
     regions = pd.read_csv(bed, sep="\t", header=None, dtype={0: str})
     names = regions[0] + ":" + regions[1].astype(str) + "-" + regions[2].astype(str)
     missing += len(set(names) - db_regions)

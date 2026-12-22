@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SCENIC+ · From FASTQ to SCENIC+</title>
+  <meta name="description" content="Run the SCENIC+ workflow on your expression, topics and motif database to infer eRegulons, the links from transcription factors through enhancer regions to their target genes, and check what it found.">
+  <link rel="stylesheet" href="../assets/css/book.css">
+  <script src="../assets/js/book.js" defer></script>
+</head>
+<body data-chapter="12">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="book">
+    <nav class="sidebar" aria-label="Book contents">
+      <a class="book-title" href="../index.html">From FASTQ to SCENIC+</a>
+      <p class="book-subtitle">A beginner's guide to 10x Multiome analysis</p>
+      <div class="toc" id="toc">
+        <p class="toc-part"><span>Part I</span> Getting ready</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="0">
+            <div class="toc-row"><a href="../index.html"><span class="num">0</span><span>Introduction</span></a></div>
+            <ol class="subchapters" id="toc-ch-0">
+              <li><a href="../index.html#about-the-author">0.1 About the author</a></li>
+              <li><a href="../index.html#purpose">0.2 Why this guide exists</a></li>
+              <li><a href="../index.html#before-you-start">0.3 Before you start</a></li>
+              <li><a href="../index.html#how-chapters-connect">0.4 How the chapters connect</a></li>
+              <li><a href="../index.html#where-you-are-headed">0.5 Where you are headed</a></li>
+              <li><a href="../index.html#how-to-read">0.6 How to read this book</a></li>
+              <li><a href="../index.html#further-reading">0.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="1">
+            <div class="toc-row"><a href="../chapters/01-prerequisites-and-installation.html"><span class="num">1</span><span>Prerequisites and installation</span></a></div>
+            <ol class="subchapters" id="toc-ch-1">
+              <li><a href="../chapters/01-prerequisites-and-installation.html#what-you-need">1.1 What you need</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#project-folder">1.2 Set up a project folder</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#package-managers">1.3 Install uv and conda</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellranger-arc">1.4 Install Cell Ranger ARC</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#reference">1.5 Build a reference genome</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#r-environment">1.6 Create the R environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#python-environment">1.7 Create the SCENIC+ environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellbender">1.8 Create the CellBender environment (optional)</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#velocyto">1.9 Create the velocyto environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#souporcell">1.10 Get the souporcell container</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#network-files">1.11 Download the files for the network chapters</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#versions">1.12 Versions used in this guide</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#checkpoint">1.13 Checkpoint</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#further-reading">1.14 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="2">
+            <div class="toc-row"><a href="../chapters/02-the-assay-and-your-data.html"><span class="num">2</span><span>The assay and your data</span></a></div>
+            <ol class="subchapters" id="toc-ch-2">
+              <li><a href="../chapters/02-the-assay-and-your-data.html#what-it-measures">2.1 What the assay measures</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#fastq-in-place">2.2 Put your FASTQ files in place</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-names">2.3 Read the file names</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-contents">2.4 What each file holds</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#libraries-csv">2.5 Write the libraries CSV</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#checkpoint">2.6 Checkpoint</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#further-reading">2.7 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part II</span> From reads to clean cells</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="3">
+            <div class="toc-row"><a href="../chapters/03-cellranger-arc.html"><span class="num">3</span><span>Cell Ranger ARC</span></a></div>
+            <ol class="subchapters" id="toc-ch-3">
+              <li><a href="../chapters/03-cellranger-arc.html#what-it-does">3.1 What Cell Ranger ARC does</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#run">3.2 Run Cell Ranger ARC</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#outputs">3.3 What comes out</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#web-summary">3.4 Read the web summary</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#velocyto">3.5 Count spliced and unspliced reads</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#checkpoint">3.6 Checkpoint</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#further-reading">3.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="4">
+            <div class="toc-row"><a href="../chapters/04-souporcell.html"><span class="num">4</span><span>Splitting pooled samples</span></a></div>
+            <ol class="subchapters" id="toc-ch-4">
+              <li><a href="../chapters/04-souporcell.html#why">4.1 Why split a pooled library</a></li>
+              <li><a href="../chapters/04-souporcell.html#run">4.2 Run souporcell</a></li>
+              <li><a href="../chapters/04-souporcell.html#outputs">4.3 What comes out</a></li>
+              <li><a href="../chapters/04-souporcell.html#results">4.4 Read the results</a></li>
+              <li><a href="../chapters/04-souporcell.html#checkpoint">4.5 Checkpoint</a></li>
+              <li><a href="../chapters/04-souporcell.html#further-reading">4.6 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="5">
+            <div class="toc-row"><a href="../chapters/05-cellbender.html"><span class="num">5</span><span>Removing ambient RNA</span><span class="tag">optional</span></a></div>
+            <ol class="subchapters" id="toc-ch-5">
+              <li><a href="../chapters/05-cellbender.html#what-it-removes">5.1 What ambient RNA is</a></li>
+              <li><a href="../chapters/05-cellbender.html#run">5.2 Run CellBender</a></li>
+              <li><a href="../chapters/05-cellbender.html#outputs">5.3 What comes out</a></li>
+              <li><a href="../chapters/05-cellbender.html#check">5.4 Check the result</a></li>
+              <li><a href="../chapters/05-cellbender.html#checkpoint">5.5 Checkpoint</a></li>
+              <li><a href="../chapters/05-cellbender.html#further-reading">5.6 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part III</span> Cells and cell types</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="6">
+            <div class="toc-row"><a href="../chapters/06-quality-control.html"><span class="num">6</span><span>Quality control</span></a></div>
+            <ol class="subchapters" id="toc-ch-6">
+              <li><a href="../chapters/06-quality-control.html#what-qc-checks">6.1 What quality control looks for</a></li>
+              <li><a href="../chapters/06-quality-control.html#load">6.2 Load the data into R</a></li>
+              <li><a href="../chapters/06-quality-control.html#rna-qc">6.3 RNA quality control with Seurat</a></li>
+              <li><a href="../chapters/06-quality-control.html#junk-clusters">6.4 Look for junk clusters</a></li>
+              <li><a href="../chapters/06-quality-control.html#atac-qc">6.5 Chromatin quality control with Signac</a></li>
+              <li><a href="../chapters/06-quality-control.html#checkpoint">6.6 Checkpoint</a></li>
+              <li><a href="../chapters/06-quality-control.html#further-reading">6.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="7">
+            <div class="toc-row"><a href="../chapters/07-clustering-and-annotation.html"><span class="num">7</span><span>Clustering and annotation</span></a></div>
+            <ol class="subchapters" id="toc-ch-7">
+              <li><a href="../chapters/07-clustering-and-annotation.html#what-this-chapter-does">7.1 What this chapter does</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#rna">7.2 Reduce the RNA</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#chromatin">7.3 Reduce the chromatin</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#wnn">7.4 Combine them with WNN</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#clusters">7.5 Cluster the cells</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#evidence">7.6 Collect evidence for each cluster</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#name">7.7 Name the cell types</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#checkpoint">7.8 Checkpoint</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#further-reading">7.9 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="8">
+            <div class="toc-row"><a href="../chapters/08-side-analyses.html"><span class="num">8</span><span>Side analyses in R</span><span class="tag">optional</span></a></div>
+            <ol class="subchapters" id="toc-ch-8">
+              <li><a href="../chapters/08-side-analyses.html#what-this-chapter-does">8.1 What this chapter does</a></li>
+              <li><a href="../chapters/08-side-analyses.html#peaks">8.2 Call peaks for each cell type</a></li>
+              <li><a href="../chapters/08-side-analyses.html#genes">8.3 Genes that differ between cell types</a></li>
+              <li><a href="../chapters/08-side-analyses.html#chromatin">8.4 Chromatin that differs between cell types</a></li>
+              <li><a href="../chapters/08-side-analyses.html#links">8.5 Link peaks to genes</a></li>
+              <li><a href="../chapters/08-side-analyses.html#motifs">8.6 Motif activity with chromVAR</a></li>
+              <li><a href="../chapters/08-side-analyses.html#trajectories">8.7 Trajectories</a></li>
+              <li><a href="../chapters/08-side-analyses.html#velocity">8.8 Spliced and unspliced RNA</a></li>
+              <li><a href="../chapters/08-side-analyses.html#communication">8.9 Cell-cell communication with CellChat</a></li>
+              <li><a href="../chapters/08-side-analyses.html#overlaps">8.10 How the gene lists overlap</a></li>
+              <li><a href="../chapters/08-side-analyses.html#checkpoint">8.11 Checkpoint</a></li>
+              <li><a href="../chapters/08-side-analyses.html#further-reading">8.12 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="9">
+            <div class="toc-row"><a href="../chapters/09-handing-off-to-python.html"><span class="num">9</span><span>Handing off to Python</span></a></div>
+            <ol class="subchapters" id="toc-ch-9">
+              <li><a href="../chapters/09-handing-off-to-python.html#why-files">9.1 Why the hand-off uses plain files</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#export">9.2 Write the cells and their labels from R</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#build">9.3 Build the RNA data in Python</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#check">9.4 Check that both sides agree</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#checkpoint">9.5 Checkpoint</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#further-reading">9.6 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part IV</span> Gene regulatory networks</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="10">
+            <div class="toc-row"><a href="../chapters/10-chromatin-topics.html"><span class="num">10</span><span>Chromatin topics</span></a></div>
+            <ol class="subchapters" id="toc-ch-10">
+              <li><a href="../chapters/10-chromatin-topics.html#what-topics-are">10.1 What topic modelling finds</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#peaks">10.2 Call peaks for each cell type</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#object">10.3 Count fragments in the consensus peaks</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#topics">10.4 Find topics with Mallet</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#choose">10.5 Choose a model and look at the topics</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#region-sets">10.6 Write the region sets</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#checkpoint">10.7 Checkpoint</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#further-reading">10.8 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="11">
+            <div class="toc-row"><a href="../chapters/11-motif-enrichment.html"><span class="num">11</span><span>Motif enrichment</span></a></div>
+            <ol class="subchapters" id="toc-ch-11">
+              <li><a href="../chapters/11-motif-enrichment.html#what-it-asks">11.1 What motif enrichment asks</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#collection">11.2 The motif collection</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#build">11.3 Build the motif database</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#check">11.4 Check the database</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#scenicplus">11.5 How SCENIC+ will use the database</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#checkpoint">11.6 Checkpoint</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#further-reading">11.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="12">
+            <div class="toc-row"><a href="../chapters/12-scenicplus.html" aria-current="page"><span class="num">12</span><span>SCENIC+</span></a></div>
+            <ol class="subchapters" id="toc-ch-12">
+              <li><a href="#what-it-finds">12.1 What SCENIC+ finds</a></li>
+              <li><a href="#setup">12.2 Set up the workflow</a></li>
+              <li><a href="#run">12.3 Run SCENIC+</a></li>
+              <li><a href="#steps">12.4 What each step does</a></li>
+              <li><a href="#results">12.5 Check the results</a></li>
+              <li><a href="#checkpoint">12.6 Checkpoint</a></li>
+              <li><a href="#further-reading">12.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-planned" data-chapter="13"><span class="planned"><span class="num">13</span><span>Interpreting the results</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part">Appendices</p>
+        <ol>
+          <li class="toc-planned"><span class="planned"><span class="num">A</span><span>Glossary</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned"><span class="planned"><span class="num">B</span><span>Troubleshooting</span><span class="tag">planned</span></span></li>
+        </ol>
+      </div>
+    </nav>
+
+    <main id="main" class="content">
+      <article class="chapter">
+        <header class="chapter-header">
+          <p class="eyebrow">Chapter 12 · Part IV · Gene regulatory networks</p>
+          <h1><span class="chapter-number" aria-hidden="true">12</span>SCENIC+</h1>
+          <p class="lede">SCENIC+ brings the two halves of your data together. For each transcription factor, it finds the regions the factor is likely to bind and the genes those regions are likely to control: a gene regulatory network. In this chapter you will set up SCENIC+'s workflow with the files from Chapters 9 to 11, run it, and check the networks it found.</p>
+          <nav class="chapter-strip" aria-label="Where this chapter sits in the book">
+            <ol>
+              <li data-chapter="0"><a class="segment" href="../index.html" title="Chapter 0 · Introduction"><span class="visually-hidden">Chapter 0 · Introduction</span></a></li>
+              <li data-chapter="1"><a class="segment" href="../chapters/01-prerequisites-and-installation.html" title="Chapter 1 · Prerequisites and installation"><span class="visually-hidden">Chapter 1 · Prerequisites and installation</span></a></li>
+              <li data-chapter="2"><a class="segment" href="../chapters/02-the-assay-and-your-data.html" title="Chapter 2 · The assay and your data"><span class="visually-hidden">Chapter 2 · The assay and your data</span></a></li>
+              <li data-chapter="3"><a class="segment" href="../chapters/03-cellranger-arc.html" title="Chapter 3 · Cell Ranger ARC"><span class="visually-hidden">Chapter 3 · Cell Ranger ARC</span></a></li>
+              <li data-chapter="4"><a class="segment" href="../chapters/04-souporcell.html" title="Chapter 4 · Splitting pooled samples"><span class="visually-hidden">Chapter 4 · Splitting pooled samples</span></a></li>
+              <li data-chapter="5"><a class="segment" href="../chapters/05-cellbender.html" title="Chapter 5 · Removing ambient RNA (optional)"><span class="visually-hidden">Chapter 5 · Removing ambient RNA (optional)</span></a></li>
+              <li data-chapter="6"><a class="segment" href="../chapters/06-quality-control.html" title="Chapter 6 · Quality control"><span class="visually-hidden">Chapter 6 · Quality control</span></a></li>
+              <li data-chapter="7"><a class="segment" href="../chapters/07-clustering-and-annotation.html" title="Chapter 7 · Clustering and annotation"><span class="visually-hidden">Chapter 7 · Clustering and annotation</span></a></li>
+              <li data-chapter="8"><a class="segment" href="../chapters/08-side-analyses.html" title="Chapter 8 · Side analyses in R (optional)"><span class="visually-hidden">Chapter 8 · Side analyses in R (optional)</span></a></li>
+              <li data-chapter="9"><a class="segment" href="../chapters/09-handing-off-to-python.html" title="Chapter 9 · Handing off to Python"><span class="visually-hidden">Chapter 9 · Handing off to Python</span></a></li>
+              <li data-chapter="10"><a class="segment" href="../chapters/10-chromatin-topics.html" title="Chapter 10 · Chromatin topics"><span class="visually-hidden">Chapter 10 · Chromatin topics</span></a></li>
+              <li data-chapter="11"><a class="segment" href="../chapters/11-motif-enrichment.html" title="Chapter 11 · Motif enrichment"><span class="visually-hidden">Chapter 11 · Motif enrichment</span></a></li>
+              <li data-chapter="12"><a class="segment" href="../chapters/12-scenicplus.html" aria-current="page" title="Chapter 12 · SCENIC+"><span class="visually-hidden">Chapter 12 · SCENIC+</span></a></li>
+              <li data-chapter="13" class="is-planned"><span class="segment" title="Chapter 13 · Interpreting the results (planned)"><span class="visually-hidden">Chapter 13 · Interpreting the results (planned)</span></span></li>
+            </ol>
+          </nav>
+        </header>
+
+        <div class="io">
+          <div>
+            <p class="io-title">You will need</p>
+            <ul>
+              <li><code>sample1_rna.h5ad</code> (Chapter 9)</li>
+              <li><code>sample1_cistopic_obj.pkl</code>, with its topic model, and <code>region_sets/</code> (Chapter 10)</li>
+              <li><code>sample1.regions_vs_motifs.rankings.feather</code> and <code>sample1.regions_vs_motifs.scores.feather</code> (Chapter 11)</li>
+              <li>The motif-to-factor table, <code>chrom_sizes.tsv</code> and <code>genome_annotation.tsv</code> (Chapter 1)</li>
+            </ul>
+          </div>
+          <div>
+            <p class="io-title">You will have</p>
+            <ul>
+              <li><code>eRegulon_direct.tsv</code> and <code>eRegulons_extended.tsv</code>: the networks, one row per link from a factor through a region to a gene</li>
+              <li><code>scplusmdata.h5mu</code>: expression, accessibility and the activity of every network in every cell, in one file</li>
+              <li>Reports of the motif enrichment, <code>ctx_results.html</code> and <code>dem_results.html</code></li>
+            </ul>
+          </div>
+        </div>
+
+        <section aria-labelledby="what-it-finds">
+          <h2 id="what-it-finds"><span class="secnum">12.1</span>What SCENIC+ finds</h2>
+          <p>A transcription factor controls a gene by binding to regions of DNA near it, such as the enhancers you met in Chapter 0, and a region has to be open for the factor to bind it. Your multiome data measures both sides in the same cells: which regions are open, and which genes are expressed. SCENIC+ uses that to build a <strong>gene regulatory network</strong>: which factors control which genes, and through which regions.</p>
+          <p>It keeps a link from a factor through a region to a gene only when three kinds of evidence agree (Figure 12.1):</p>
+          <ol>
+            <li><strong>Motif.</strong> The region carries the factor's motif, and the motif is enriched in one of the region sets from Chapter 10, by the tests Chapter 11 described.</li>
+            <li><strong>Region to gene.</strong> Across your cells, how open the region is goes together with how much the gene is expressed.</li>
+            <li><strong>TF to gene.</strong> Across your cells, the factor's own expression goes together with the gene's expression.</li>
+          </ol>
+          <figure class="fig" id="fig-12-1">
+            <img src="../assets/img/fig-12-1-evidence.svg" width="720" height="340" alt="TF1, region1 and geneA in a row. Arrow 1, from TF1 to region1: region1 carries TF1's motif, enriched in its region set. Arrow 2, from region1 to geneA: region1 is open in the cells where geneA is expressed. Dashed arrow 3, from TF1 to geneA: TF1 and geneA are expressed in the same cells.">
+            <figcaption><span class="fig-num">Figure 12.1</span>The three kinds of evidence behind one link. Notice that each comes from a different measurement: the motif from the DNA sequence, the region-to-gene link from accessibility and expression together, the TF-to-gene link from expression alone. A link needs all three.</figcaption>
+          </figure>
+          <p>All the links of one factor together make its <strong>eRegulon</strong> (enhancer-driven regulon), as Chapter 0 sketched: the factor, the regions it may bind and the genes they may control, its <strong>target genes</strong>. An eRegulon is a prediction built from motifs and correlations, not proof that the factor binds there: it tells you where to look, and Chapter 13 shows how to read it.</p>
+        </section>
+
+        <section aria-labelledby="setup">
+          <h2 id="setup"><span class="secnum">12.2</span>Set up the workflow</h2>
+          <p>SCENIC+ runs as a <strong>Snakemake</strong> workflow. Snakemake runs a series of steps, each making files from the files of the steps before it; it works out the order itself, and when a run stops, it starts again from the first step whose files are missing. SCENIC+ comes with its workflow ready-made, and Snakemake was installed with it in Chapter 1. What you provide is the settings file, <code>config.yaml</code>, which says where your files are and how each step should run.</p>
+          <p>Open a terminal and set up a folder for this chapter:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>PROJECT_DIR=$HOME/multiome
+SCENIC_DIR=$PROJECT_DIR/results/scenicplus
+mkdir -p "$SCENIC_DIR"
+cd "$SCENIC_DIR"
+source "$PROJECT_DIR/envs/scenicplus/bin/activate"</code></pre>
+          </figure>
+          <p>This script creates the workflow and writes its settings, the way I set up my own runs. Save it as <code>configure_scenicplus.py</code> in <code>$SCENIC_DIR</code>; the red values are the number of cores I used and the human motif-to-factor table from Chapter 11:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>file: configure_scenicplus.py</span><a class="code-download" href="../pipeline/12-scenicplus/configure_scenicplus.py" download>Download</a></figcaption>
+            <pre><code>import pickle
+import shutil
+import subprocess
+from pathlib import Path
+
+import anndata
+import pandas as pd
+from ruamel.yaml import YAML
+
+project_dir = Path.home() / "multiome"
+sample = "sample1"
+n_cpu = <span class="swap">95</span>
+reference_dir = project_dir / "reference"
+results_dir = project_dir / "results"
+out_dir = results_dir / "scenicplus"
+config_file = out_dir / "Snakemake" / "config" / "config.yaml"
+
+if not config_file.exists():
+    subprocess.run(["scenicplus", "init_snakemake", "--out_dir", str(out_dir)], check=True)
+(out_dir / "tmp").mkdir(exist_ok=True)
+
+chromsizes_file = out_dir / "chromsizes.tsv"
+annotation_file = out_dir / "genome_annotation.tsv"
+if not chromsizes_file.exists():
+    chromsizes = pd.read_table(reference_dir / "chrom_sizes.tsv", header=None,
+                               names=["Chromosome", "End"], dtype={"Chromosome": str})
+    chromsizes.insert(1, "Start", 0)
+    chromsizes.to_csv(chromsizes_file, sep="\t", index=False)
+if not annotation_file.exists():
+    shutil.copy(reference_dir / "genome_annotation.tsv", annotation_file)
+
+cistopic_file = results_dir / "topics" / f"{sample}_cistopic_obj.pkl"
+rna_file = results_dir / "handoff" / f"{sample}_rna.h5ad"
+with open(cistopic_file, "rb") as fh:
+    cistopic_cells = set(pickle.load(fh).cell_names)
+rna_cells = anndata.read_h5ad(rna_file, backed="r").obs_names
+matched = sum(f"{barcode}___{sample}" in cistopic_cells for barcode in rna_cells)
+print(matched, "of", len(rna_cells), "RNA cells are in the cisTopic object")
+
+motifs_dir = results_dir / "motifs"
+yaml = YAML()
+config = yaml.load(config_file)
+config["input_data"]["cisTopic_obj_fname"] = str(cistopic_file)
+config["input_data"]["GEX_anndata_fname"] = str(rna_file)
+config["input_data"]["region_set_folder"] = str(results_dir / "topics" / "region_sets")
+config["input_data"]["ctx_db_fname"] = str(motifs_dir / f"{sample}.regions_vs_motifs.rankings.feather")
+config["input_data"]["dem_db_fname"] = str(motifs_dir / f"{sample}.regions_vs_motifs.scores.feather")
+config["input_data"]["path_to_motif_annotations"] = str(
+    reference_dir / "motifs" / "v10nr_clust_public" / "snapshots"
+    / "motifs-v10-nr.<span class="swap">hgnc</span>-m0.00001-o0.0.tbl")
+config["output_data"]["genome_annotation"] = str(annotation_file)
+config["output_data"]["chromsizes"] = str(chromsizes_file)
+config["params_general"]["temp_dir"] = str(out_dir / "tmp")
+config["params_general"]["n_cpu"] = n_cpu
+config["params_data_preparation"]["bc_transform_func"] = f"\"lambda x: x + '___{sample}'\""
+yaml.dump(config, config_file)
+print("Workflow ready in", config_file.parent.parent)</code></pre>
+          </figure>
+          <p>What each part does:</p>
+          <ul>
+            <li><code>scenicplus init_snakemake</code> creates the workflow in <code>Snakemake/</code>: <code>workflow/Snakefile</code>, which lists the steps, and <code>config/config.yaml</code>, the settings. The script creates it only once, so running the script again keeps the workflow and rewrites only the settings.</li>
+            <li>SCENIC+ reads the chromosome sizes as a table with a header and a start column of 0, so the script writes that version of <code>chrom_sizes.tsv</code> next to the workflow, and a copy of <code>genome_annotation.tsv</code> with it. Both come from your own reference files from Chapter 1, so they fit your genome without editing; mine listed chicken's <span class="swap">214</span> sequences, <span class="swap">1,053,332,251</span> bases in all. The workflow treats these two files as the output of a step that would otherwise download a human gene annotation from Ensembl; with them in place, that step never runs, and your reference files stay out of the workflow's reach. They are written only once, so running the script again does not make Snakemake redo the steps that read them.</li>
+            <li>The cell check compares the cell names of the two objects. Chapter 10 named each cell of the cisTopic object after its barcode and sample, such as <code>AAACAGCCAAACATAG-1___sample1</code>, while the RNA object uses the bare barcode. The script adds <code>___sample1</code> to every RNA barcode and counts the matches.</li>
+            <li>The settings give the files from Chapters 1, 9, 10 and 11 as full paths, because the workflow runs from its own folder; a folder for temporary files, <code>tmp</code>; the number of cores each step may use; and <code>bc_transform_func</code>, the same renaming as the cell check, written as a small Python function that SCENIC+ applies to every RNA barcode. Its extra quotes are needed: the workflow passes the setting on through the shell.</li>
+          </ul>
+          <p>I kept every other setting at SCENIC+'s default. These are the ones worth knowing; each is explained where its step comes up in <a href="#steps">12.4</a>:</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th scope="col">Setting in <code>config.yaml</code></th><th scope="col">Default</th><th scope="col">What it controls</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>ctx_auc_threshold</code>, <code>ctx_nes_threshold</code></td><td>0.005, 3.0</td><td>cisTarget: the share of each ranking the AUC covers, and the NES a motif needs (Chapter 11)</td></tr>
+                <tr><td><code>dem_adj_pval_thr</code>, <code>dem_log2fc_thr</code></td><td>0.05, 1.0</td><td>DEM: the adjusted p-value and log2 fold change a motif needs (Chapter 11)</td></tr>
+                <tr><td><code>search_space_upstream</code>, <code>search_space_downstream</code></td><td><code>1000&nbsp;150000</code></td><td>How far from a gene its regions may lie: up to 150 kb before its start and after its end</td></tr>
+                <tr><td><code>quantile_thresholds_region_to_gene</code></td><td><code>0.85&nbsp;0.90&nbsp;0.95</code></td><td>Which region-to-gene links count as strong: for each gene, those above these quantiles of importance</td></tr>
+                <tr><td><code>top_n_regionTogenes_per_gene</code></td><td><code>5&nbsp;10&nbsp;15</code></td><td>Which region-to-gene links count as strong: for each gene, its best 5, 10 or 15</td></tr>
+                <tr><td><code>rho_threshold</code></td><td>0.05</td><td>How far from 0 a correlation must be to count as positive or negative</td></tr>
+                <tr><td><code>min_target_genes</code></td><td>10</td><td>The fewest target genes an eRegulon may have</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The two <code>species</code> settings stay at their human defaults whatever your species: one is used only to download a gene annotation, which you provide instead, and the other names a motif-to-factor table, which you give as a file. Run the script:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal, <code>scenicplus</code> environment</span></figcaption>
+            <pre><code>python configure_scenicplus.py</code></pre>
+          </figure>
+          <p>It prints two lines: how many of the RNA cells it found in the cisTopic object, which should be all of them, since both objects were made from Chapter 9's barcode list, and the folder of the workflow. If no cells match, check that <code>sample</code> is the name you used in Chapter 10.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you have several samples</summary>
+            <p>If you combined your samples with Cell Ranger ARC's <code>aggr</code> and named them <code>all_samples</code>, as in Chapters 10 and 11, set <code>sample = "all_samples"</code> at the top of <code>configure_scenicplus.py</code>. The cells of the cisTopic object then end in <code>___all_samples</code>, and the script finds your combined RNA object, topics and motif database by that name.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="run">
+          <h2 id="run"><span class="secnum">12.3</span>Run SCENIC+</h2>
+          <p>The whole workflow is one Snakemake command, run from the workflow's folder, and it is the longest step of the guide: on my data it ran for hours, so it is a script you start and leave running. Save it as <code>run_scenicplus.sh</code> in <code>$SCENIC_DIR</code>. <code>CORES</code> is how many cores Snakemake may use in total; set it to the same number as <code>n_cpu</code> in <code>configure_scenicplus.py</code>, which is what each step asks for, so the steps run one at a time with all of them. I used 95 for both:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>file: run_scenicplus.sh</span><a class="code-download" href="../pipeline/12-scenicplus/run_scenicplus.sh" download>Download</a></figcaption>
+            <pre><code>#!/usr/bin/env bash
+set -euo pipefail
+
+ENV_BIN=$HOME/multiome/envs/scenicplus/bin
+SNAKEMAKE_DIR=$HOME/multiome/results/scenicplus/Snakemake
+CORES=<span class="swap">95</span>
+
+export PATH="$ENV_BIN:$PATH"
+cd "$SNAKEMAKE_DIR"
+snakemake --cores "$CORES" "$@"</code></pre>
+          </figure>
+          <p>Every step of the workflow calls the <code>scenicplus</code> command, so the script puts the <code>scenicplus</code> environment's programs first on the <code>PATH</code> before it starts Snakemake. Anything you type after the script's name is passed on to Snakemake; you need that only if a run is interrupted, as the edge case below shows. Start it:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>nohup bash run_scenicplus.sh &gt; run_scenicplus.log 2&gt;&amp;1 &amp;
+tail -f run_scenicplus.log</code></pre>
+          </figure>
+          <p>Snakemake first lists the steps it will run, 13 in all:</p>
+          <figure class="code output" data-lang="text">
+            <figcaption><span class="code-lang">Output</span><span>start of run_scenicplus.log</span></figcaption>
+            <pre><code>Job stats:
+job                           count
+--------------------------  -------
+AUCell_direct                     1
+AUCell_extended                   1
+all                               1
+eGRN_direct                       1
+eGRN_extended                     1
+get_search_space                  1
+motif_enrichment_cistarget        1
+motif_enrichment_dem              1
+prepare_GEX_ACC_multiome          1
+prepare_menr                      1
+region_to_gene                    1
+scplus_mudata                     1
+tf_to_gene                        1
+total                            13</code></pre>
+          </figure>
+          <p>Then it announces each step as it starts, on a line beginning with <code>localrule</code> and the step's name, followed by that step's own messages, and counts the steps as they finish. The run is complete when the log reports <code>13 of 13 steps (100%) done</code>. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to stop following the log; the run carries on.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If the run stops before it finishes</summary>
+            <p>If Snakemake stops with an error, the lines above <code>Error in rule</code> name the step and the cause. Fix the cause and start <code>run_scenicplus.sh</code> again as above: Snakemake keeps every finished step and continues from the one that failed.</p>
+            <p>If the run was killed instead, for example by a restart of the server, Snakemake may refuse to start again with <code>Directory cannot be locked</code>. Remove the lock it left, then start the run again; if it then stops with <code>The files below seem to be incomplete</code>, add <code>--rerun-incomplete</code>, which redoes the step that was cut off:</p>
+            <figure class="code" data-lang="bash">
+              <figcaption><span class="code-lang">Bash</span><span>terminal, in <code>$SCENIC_DIR</code></span></figcaption>
+              <pre><code>bash run_scenicplus.sh --unlock
+nohup bash run_scenicplus.sh --rerun-incomplete &gt; run_scenicplus.log 2&gt;&amp;1 &amp;</code></pre>
+            </figure>
+          </details>
+        </section>
+
+        <section aria-labelledby="steps">
+          <h2 id="steps"><span class="secnum">12.4</span>What each step does</h2>
+          <p>Figure 12.2 shows the steps of the workflow and the file each one writes in <code>Snakemake/</code>. Knowing them helps you follow the log and find the cause when a step fails.</p>
+          <figure class="fig" id="fig-12-2">
+            <img src="../assets/img/fig-12-2-workflow.svg" width="720" height="380" alt="On the left, the inputs: sample1_rna.h5ad from Chapter 9, the cisTopic object and region sets from Chapter 10, the motif database from Chapter 11, and the motif table and gene annotation from Chapter 1. The RNA and the cisTopic object go to Prepare data, which writes ACC_GEX.h5mu; the region sets, motif database and motif table go to Motif enrichment; the gene annotation goes to Search space. Prepare data feeds TF to gene and Region to gene, and the search space feeds Region to gene. Motif enrichment gives the cistromes. TF to gene, Region to gene and the cistromes are combined into eRegulons, which AUCell scores in every cell, and everything ends in one file, scplusmdata.h5mu.">
+            <figcaption><span class="fig-num">Figure 12.2</span>The steps of the SCENIC+ workflow. Follow the arrows into the eRegulons: they need the cistromes, from the motifs, and both kinds of links to genes, from the cells. Steps without an arrow between them do not depend on each other.</figcaption>
+          </figure>
+
+          <h3>Preparing the data</h3>
+          <p><code>prepare_GEX_ACC_multiome</code> matches the cells of the two objects with <code>bc_transform_func</code> and writes them into <code>ACC_GEX.h5mu</code>, a <strong>MuData</strong> file: one file holding several AnnData objects for the same cells, one per kind of measurement. For the RNA it takes the counts in <code>.raw</code>, which Chapter 9 set aside for it. For the chromatin it estimates how accessible every region is in every cell from the topic model, the same estimate Chapter 10 used for the DARs. <code>get_search_space</code> then lists, for every gene in your <code>genome_annotation.tsv</code>, the regions near it: from 150 kb before its start to 150 kb after its end, and the gene itself.</p>
+
+          <h3>Motif enrichment and cistromes</h3>
+          <p><code>motif_enrichment_cistarget</code> and <code>motif_enrichment_dem</code> run the two tests of Chapter 11 on every region set. Besides their results, they write <code>ctx_results.html</code> and <code>dem_results.html</code>, reports you can open in a web browser, listing the enriched motifs of each set and the factors linked to them.</p>
+          <p><code>prepare_menr</code> then builds each factor's <strong>cistrome</strong>: all the regions, across every region set, that carry one of its enriched motifs. It does this twice. The <strong>direct</strong> cistrome uses the motifs the motif-to-factor table links to the factor by direct evidence; the <strong>extended</strong> cistrome uses the motifs it links to the factor through <strong>orthology</strong>, that is, through the same factor in another species. Each kind gets its own eRegulons. The step also writes <code>tf_names.txt</code>, the factors with a cistrome that are genes in your RNA data.</p>
+
+          <h3>Linking factors and regions to genes</h3>
+          <p><code>tf_to_gene</code> asks, for every gene, how well the expression of each factor in <code>tf_names.txt</code> predicts the gene's expression across your cells. It uses <strong>gradient boosting</strong>, a machine-learning method that adds up many small decision trees, the same approach as GRNBoost2 in SCENIC, and gives each factor an <strong>importance</strong> for each gene. A correlation adds the direction: positive when the gene goes up with the factor, negative when it goes down. It is computed over the cells where both are expressed.</p>
+          <p><code>region_to_gene</code> does the same for each gene with the accessibility of the regions in its search space, with a Spearman correlation for the direction.</p>
+
+          <h3>Building the eRegulons</h3>
+          <p><code>eGRN_direct</code> and <code>eGRN_extended</code> put the three kinds of evidence together, for each factor and its cistrome:</p>
+          <ol>
+            <li>They take the region-to-gene links of the cistrome's regions and keep only strong ones. Several cut-offs are tried: for each gene, its links in the top 15%, 10% and 5% by importance (<code>quantile_thresholds_region_to_gene</code>), and its 5, 10 and 15 best links (<code>top_n_regionTogenes_per_gene</code>). Links with positive and negative correlations are kept apart.</li>
+            <li>For the genes those links reach, they ask whether the genes sit near the top of the factor's own ranking of genes by TF-to-gene importance, with a <strong>gene set enrichment analysis</strong> (<strong>GSEA</strong>; Figure 12.3). GSEA walks down the ranking, raising a score at each linked gene and lowering it a little at every other gene. The linked genes met before the score peaks, the <strong>leading edge</strong>, become the factor's target genes.</li>
+            <li>A result is kept when its enrichment score is positive and at least 10 target genes remain (<code>min_target_genes</code>). The results of the different cut-offs are then merged, so each factor gets one eRegulon for each combination of directions.</li>
+          </ol>
+          <figure class="fig" id="fig-12-3">
+            <img src="../assets/img/fig-12-3-gsea.svg" width="720" height="280" alt="All of TF1's genes ranked by TF-to-gene importance, highest first, on the horizontal axis, with a tick for each gene linked to one of TF1's regions. Most ticks sit near the start. A running score climbs at each tick and falls slowly between them, peaking early; the shaded leading edge before the peak holds the linked genes that become TF1's target genes, and the ticks after it are dropped.">
+            <figcaption><span class="fig-num">Figure 12.3</span>A mock GSEA for one factor. Look at where the ticks sit: when the genes linked to the factor's regions are mostly among the genes its expression predicts best, the score climbs early, and the leading edge holds them. Linked genes far down the ranking are left out of the eRegulon.</figcaption>
+          </figure>
+
+          <h3>Scoring every cell</h3>
+          <p><code>AUCell_direct</code> and <code>AUCell_extended</code> score how active each eRegulon is in every cell, with <strong>AUCell</strong>, in two ways: from the expression of its target genes (<strong>gene-based</strong>) and from the accessibility of its regions (<strong>region-based</strong>). For each cell, AUCell ranks all genes, or all regions, from highest to lowest and measures how many of the eRegulon's genes or regions sit in the top 5%, with an AUC like the one in Chapter 11, here within one cell. <code>scplus_mudata</code> finally gathers everything into <code>scplusmdata.h5mu</code>.</p>
+        </section>
+
+        <section aria-labelledby="results">
+          <h2 id="results"><span class="secnum">12.5</span>Check the results</h2>
+          <p>When the run is complete, <code>Snakemake/</code> holds the file of every step:</p>
+          <figure class="code output" data-lang="text">
+            <figcaption><span class="code-lang">Output</span><span>files in <code>results/scenicplus/Snakemake</code></span></figcaption>
+            <pre><code>ACC_GEX.h5mu
+AUCell_direct.h5mu
+AUCell_extended.h5mu
+cistromes_direct.h5ad
+cistromes_extended.h5ad
+config
+ctx_results.hdf5
+ctx_results.html
+dem_results.hdf5
+dem_results.html
+eRegulon_direct.tsv
+eRegulons_extended.tsv
+region_to_gene_adj.tsv
+scplusmdata.h5mu
+search_space.tsv
+tf_names.txt
+tf_to_gene_adj.tsv
+workflow</code></pre>
+          </figure>
+          <p>The networks are in two tables, <code>eRegulon_direct.tsv</code> and <code>eRegulons_extended.tsv</code> (the workflow names them one letter apart). Each row is one link from a factor through a region to a gene, with the factor in <code>TF</code>, the region in <code>Region</code>, the gene in <code>Gene</code>, the region-to-gene importance and correlation in <code>importance_R2G</code> and <code>rho_R2G</code>, the TF-to-gene ones in <code>importance_TF2G</code> and <code>rho_TF2G</code>, and the eRegulon it belongs to in <code>eRegulon_name</code>.</p>
+          <p>An eRegulon's name reads like <code>TF1_direct_+/+</code>: the factor, direct or extended, and two signs. The first is the direction of the TF-to-gene correlation, the second that of the region-to-gene correlation. So <code>+/+</code> means that the target genes are expressed where the factor is, and that the regions are open where the target genes are expressed: the pattern of a factor that switches its targets on through those regions. A <code>-</code> means the opposite direction for that link. The columns <code>Gene_signature_name</code> and <code>Region_signature_name</code>, and the activity scores in <code>scplusmdata.h5mu</code>, add the number of target genes or regions to the name, as in <code>TF1_direct_+/+_(32g)</code> and <code>TF1_direct_+/+_(30r)</code>.</p>
+          <p>This script counts the eRegulons in both tables and lists each one with its number of target genes and regions. Save it as <code>check_eregulons.py</code> in <code>$SCENIC_DIR</code>:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>file: check_eregulons.py</span><a class="code-download" href="../pipeline/12-scenicplus/check_eregulons.py" download>Download</a></figcaption>
+            <pre><code>from pathlib import Path
+
+import pandas as pd
+
+snakemake_dir = Path.home() / "multiome" / "results" / "scenicplus" / "Snakemake"
+for file_name in ("eRegulon_direct.tsv", "eRegulons_extended.tsv"):
+    eregulons = pd.read_table(snakemake_dir / file_name)
+    summary = eregulons.groupby("eRegulon_name").agg(genes=("Gene", "nunique"),
+                                                     regions=("Region", "nunique"))
+    print(file_name, ":", len(summary), "eRegulons from", eregulons["TF"].nunique(), "factors")
+    print(summary.sort_values("genes", ascending=False).to_string(), "\n")</code></pre>
+          </figure>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal, <code>scenicplus</code> environment</span></figcaption>
+            <pre><code>python check_eregulons.py</code></pre>
+          </figure>
+          <p>This is what it printed for a small simulated dataset I made to test this chapter, in which three factors each drive one cell type; their names are replaced here by TF1 to TF3. Your tables will be much longer:</p>
+          <figure class="code output" data-lang="text">
+            <figcaption><span class="code-lang">Output</span><span>simulated data, factor names replaced</span></figcaption>
+            <pre><code>eRegulon_direct.tsv : 5 eRegulons from 3 factors
+                genes  regions
+eRegulon_name
+TF2_direct_-/-     51       25
+TF3_direct_+/+     39       35
+TF1_direct_+/+     32       30
+TF2_direct_+/+     30       27
+TF1_direct_-/-     28       25
+
+eRegulons_extended.tsv : 2 eRegulons from 1 factors
+                  genes  regions
+eRegulon_name
+TF1_extended_+/+     32       30
+TF1_extended_-/-     28       25</code></pre>
+          </figure>
+          <p>Look at the factors first. Many of them should make sense for your tissue: factors known from the literature for your cell types, or genes you saw as markers in Chapter 7. The same factor often appears in both tables, and with more than one combination of signs.</p>
+        </section>
+
+        <section aria-labelledby="checkpoint">
+          <h2 id="checkpoint"><span class="secnum">12.6</span>Checkpoint</h2>
+          <p>Before moving on, make sure that:</p>
+          <ul>
+            <li><code>configure_scenicplus.py</code> found all of the RNA cells in the cisTopic object;</li>
+            <li><code>run_scenicplus.log</code> ends with <code>13 of 13 steps (100%) done</code>;</li>
+            <li><code>ctx_results.html</code> and <code>dem_results.html</code> list enriched motifs for most region sets;</li>
+            <li>both eRegulon tables have rows, and their factors include ones you expect for your cell types.</li>
+          </ul>
+          <p>Signs that something went wrong, and what to do:</p>
+          <ul>
+            <li><strong><code>prepare_GEX_ACC_multiome</code> stops with <code>No cells found which are present in both assays</code>:</strong> the cell names do not match, and the cell check in <a href="#setup">12.2</a> found no cells. Set <code>sample</code> in <code>configure_scenicplus.py</code> to the name you used in Chapter 10, run it again, then the workflow.</li>
+            <li><strong><code>prepare_GEX_ACC_multiome</code> stops with <code>AttributeError: 'list' object has no attribute 'cell_topic'</code>:</strong> the cisTopic object has no topic model, because <code>make_cistopic_object.py</code> saved it again after <code>choose_model.py</code> added the model. Run <code>choose_model.py</code> from Chapter 10 again, then the workflow.</li>
+            <li><strong><code>motif_enrichment_cistarget</code> stops with <code>MissingOutputException</code> for <code>ctx_results.hdf5</code>, after <code>No enriched motifs found</code> for every region set:</strong> no motif was enriched anywhere, which points at a database that does not match the region sets. Run Chapter 11's check again.</li>
+            <li><strong>Few factors in <code>tf_names.txt</code>, or few eRegulons:</strong> few of the table's factors are genes in your RNA data. Chapter 11's check counts them; with mouse data, use the <code>mgi</code> table.</li>
+          </ul>
+          <div class="io">
+            <div>
+              <p class="io-title">You now have</p>
+              <ul>
+                <li><code>eRegulon_direct.tsv</code> and <code>eRegulons_extended.tsv</code>, the networks (used in Chapter 13)</li>
+                <li><code>scplusmdata.h5mu</code>, with expression, accessibility and eRegulon activity per cell (used in Chapter 13)</li>
+                <li><code>ctx_results.html</code> and <code>dem_results.html</code>, the motif enrichment reports, for reading in a web browser</li>
+              </ul>
+            </div>
+            <div>
+              <p class="io-title">Next</p>
+              <ul>
+                <li>Chapter 13 reads <code>scplusmdata.h5mu</code> to show the eRegulons' activity across your cell types, and how to read it.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="further-reading">
+          <h2 id="further-reading"><span class="secnum">12.7</span>Further reading</h2>
+          <ul class="reading">
+            <li>SCENIC+: <a href="https://scenicplus.readthedocs.io/en/latest/human_cerebellum.html">Running SCENIC+</a>, the tutorial whose workflow this chapter follows; the <a href="https://github.com/aertslab/scenicplus">source code</a>, with the workflow's <code>Snakefile</code> and default settings</li>
+            <li>Bravo González-Blas and others, 2023, Nature Methods: <a href="https://doi.org/10.1038/s41592-023-01938-4">SCENIC+: single-cell multiomic inference of enhancers and gene regulatory networks</a></li>
+            <li>Moerman and others, 2019, Bioinformatics: <a href="https://doi.org/10.1093/bioinformatics/bty916">GRNBoost2 and Arboreto: efficient and scalable inference of gene regulatory networks</a>, the gradient boosting behind the TF-to-gene links</li>
+            <li>Aibar and others, 2017, Nature Methods: <a href="https://doi.org/10.1038/nmeth.4463">SCENIC: single-cell regulatory network inference and clustering</a>, which introduced AUCell</li>
+            <li><a href="https://snakemake.readthedocs.io/">Snakemake documentation</a>, for its other command-line options</li>
+          </ul>
+        </section>
+
+        <nav class="pager" aria-label="Chapters">
+          <a class="prev" href="../chapters/11-motif-enrichment.html" data-chapter="11">
+            <span class="label">Previous</span>
+            <span class="title">Chapter 11 · Motif enrichment</span>
+          </a>
+          <span class="next planned" data-chapter="13">
+            <span class="label">Next · planned</span>
+            <span class="title">Chapter 13 · Interpreting the results</span>
+          </span>
+        </nav>
+      </article>
+
+      <footer class="site-footer">
+        <p>Stacy Kelly Bendezu Sayas · <a href="https://www.eyeregenerationlab.com/">KDRT's lab</a></p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

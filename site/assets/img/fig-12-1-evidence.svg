@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" width="720" height="340" role="img">
+<title>The three kinds of evidence behind one link</title>
+<desc>TF1, region1 and geneA in a row. Arrow 1, from TF1 to region1: region1 carries TF1's motif, enriched in its region set. Arrow 2, from region1 to geneA: region1 is open in the cells where geneA is expressed. Dashed arrow 3, from TF1 to geneA: TF1 and geneA are expressed in the same cells.</desc>
+<style>text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }</style>
+<rect width="720" height="340" fill="#ffffff"/>
+<marker id="ev-motif" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6a4ce2"/></marker>
+<marker id="ev-link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker>
+<path d="M150 150 H294" stroke="#6a4ce2" stroke-width="2.2" marker-end="url(#ev-motif)"/>
+<path d="M420 150 H564" stroke="#666666" stroke-width="1.8" marker-end="url(#ev-link)"/>
+<path d="M95 172 C140 272 580 272 622 171" fill="none" stroke="#666666" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ev-link)"/>
+<rect x="40" y="128" width="110" height="44" rx="22" fill="#6a4ce2"/>
+<text x="95.0" y="156.0" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">TF1</text>
+<rect x="300" y="131" width="120" height="38" rx="6" fill="#f2f2f2" stroke="#c2c2c2"/>
+<text x="348.0" y="155.0" font-size="13" fill="#191919" text-anchor="middle">region1</text>
+<rect x="396" y="139" width="7" height="22" rx="2" fill="#6a4ce2"/>
+<rect x="570" y="133" width="110" height="34" rx="6" fill="#ffffff" stroke="#191919" stroke-width="1.2"/>
+<text x="625.0" y="155.0" font-size="13" fill="#191919" text-anchor="middle" font-style="italic">geneA</text>
+<circle cx="222" cy="150" r="11" fill="#6a4ce2" stroke="#ffffff" stroke-width="2"/>
+<text x="222.0" y="154.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">1</text>
+<text x="222.0" y="58.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600">Motif</text>
+<text x="222.0" y="76.0" font-size="11.5" fill="#666666" text-anchor="middle">region1 carries TF1's motif,</text>
+<text x="222.0" y="92.0" font-size="11.5" fill="#666666" text-anchor="middle">enriched in its region set</text>
+<circle cx="492" cy="150" r="11" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="492.0" y="154.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">2</text>
+<text x="492.0" y="58.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600">Region to gene</text>
+<text x="492.0" y="76.0" font-size="11.5" fill="#666666" text-anchor="middle">region1 is open in the cells</text>
+<text x="492.0" y="92.0" font-size="11.5" fill="#666666" text-anchor="middle">where geneA is expressed</text>
+<circle cx="360" cy="247" r="11" fill="#666666" stroke="#ffffff" stroke-width="2"/>
+<text x="360.0" y="251.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">3</text>
+<text x="360.0" y="286.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600">TF to gene</text>
+<text x="360.0" y="304.0" font-size="11.5" fill="#666666" text-anchor="middle">TF1 and geneA are expressed</text>
+<text x="360.0" y="320.0" font-size="11.5" fill="#666666" text-anchor="middle">in the same cells</text>
+</svg>

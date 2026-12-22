@@ -32,6 +32,8 @@ for set_type, region_sets in {"Topics_otsu": topics_otsu, "Topics_top_3k": topic
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, regions in region_sets.items():
         print(set_type, name, len(regions), "regions")
+        if len(regions) == 0:
+            continue
         coordinates = region_names_to_coordinates(regions.index)
         coordinates.sort_values(["Chromosome", "Start", "End"]).to_csv(
             out_dir / f"{name}.bed", sep="\t", header=False, index=False)

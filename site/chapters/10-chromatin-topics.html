@@ -182,7 +182,18 @@
               <li><a href="../chapters/11-motif-enrichment.html#further-reading">11.7 Further reading</a></li>
             </ol>
           </li>
-          <li class="toc-planned" data-chapter="12"><span class="planned"><span class="num">12</span><span>SCENIC+</span><span class="tag">planned</span></span></li>
+          <li class="toc-chapter" data-chapter="12">
+            <div class="toc-row"><a href="../chapters/12-scenicplus.html"><span class="num">12</span><span>SCENIC+</span></a></div>
+            <ol class="subchapters" id="toc-ch-12">
+              <li><a href="../chapters/12-scenicplus.html#what-it-finds">12.1 What SCENIC+ finds</a></li>
+              <li><a href="../chapters/12-scenicplus.html#setup">12.2 Set up the workflow</a></li>
+              <li><a href="../chapters/12-scenicplus.html#run">12.3 Run SCENIC+</a></li>
+              <li><a href="../chapters/12-scenicplus.html#steps">12.4 What each step does</a></li>
+              <li><a href="../chapters/12-scenicplus.html#results">12.5 Check the results</a></li>
+              <li><a href="../chapters/12-scenicplus.html#checkpoint">12.6 Checkpoint</a></li>
+              <li><a href="../chapters/12-scenicplus.html#further-reading">12.7 Further reading</a></li>
+            </ol>
+          </li>
           <li class="toc-planned" data-chapter="13"><span class="planned"><span class="num">13</span><span>Interpreting the results</span><span class="tag">planned</span></span></li>
         </ol>
         <p class="toc-part">Appendices</p>
@@ -213,7 +224,7 @@
               <li data-chapter="9"><a class="segment" href="../chapters/09-handing-off-to-python.html" title="Chapter 9 · Handing off to Python"><span class="visually-hidden">Chapter 9 · Handing off to Python</span></a></li>
               <li data-chapter="10"><a class="segment" href="../chapters/10-chromatin-topics.html" aria-current="page" title="Chapter 10 · Chromatin topics"><span class="visually-hidden">Chapter 10 · Chromatin topics</span></a></li>
               <li data-chapter="11"><a class="segment" href="../chapters/11-motif-enrichment.html" title="Chapter 11 · Motif enrichment"><span class="visually-hidden">Chapter 11 · Motif enrichment</span></a></li>
-              <li data-chapter="12" class="is-planned"><span class="segment" title="Chapter 12 · SCENIC+ (planned)"><span class="visually-hidden">Chapter 12 · SCENIC+ (planned)</span></span></li>
+              <li data-chapter="12"><a class="segment" href="../chapters/12-scenicplus.html" title="Chapter 12 · SCENIC+"><span class="visually-hidden">Chapter 12 · SCENIC+</span></a></li>
               <li data-chapter="13" class="is-planned"><span class="segment" title="Chapter 13 · Interpreting the results (planned)"><span class="visually-hidden">Chapter 13 · Interpreting the results (planned)</span></span></li>
             </ol>
           </nav>
@@ -327,7 +338,7 @@ print(len(consensus), "consensus regions")</code></pre>
           <p>What each part does:</p>
           <ul>
             <li><code>export_pseudobulk</code> collects, for each cell type, the fragments of its cells into one file, a <strong>pseudobulk</strong> profile of the chromatin, in <code>pseudobulk_bed_files/</code>. It finds each cell's fragments by the <code>barcode</code> column of Chapter 9's table and the right fragments file by its <code>sample_id</code>. It also writes one coverage track per cell type, a bigWig file, in <code>pseudobulk_bw_files/</code>, scaled to the number of fragments so cell types can be compared. You can open these in a genome browser such as <a href="https://igv.org/">IGV</a> to look at any region.</li>
-            <li><code>peak_calling</code> runs MACS2 on each cell type, with the settings from pycisTopic's tutorial, which I used: the fragments' own two ends mark each fragment (<code>BEDPE</code>); every fragment is kept (<code>keep_dup="all"</code>), because Cell Ranger ARC has already collapsed duplicate reads into one fragment; peaks need a q-value below 0.05; and <code>nolambda</code> compares each region with the background of the whole genome rather than of its surroundings, which suits sparse chromatin data. pycisTopic also asks MACS2 for each peak's <strong>summit</strong>, its highest point. As in Chapter 8, the genome size is the total length of your sequences. The script prints the number of peaks per cell type.</li>
+            <li><code>peak_calling</code> runs MACS2 on each cell type, with the settings from pycisTopic's tutorial, which I used: the fragments' own two ends mark each fragment (<code>BEDPE</code>); every fragment is kept (<code>keep_dup="all"</code>), because Cell Ranger ARC has already collapsed duplicate reads into one fragment; peaks need a q-value below 0.05; and <code>nolambda</code> compares each region with the background of the whole genome rather than of its surroundings, which suits sparse chromatin data. pycisTopic also asks MACS2 for each peak's <strong>summit</strong>, its highest point. As in Chapter 8, the genome size is the total length of your sequences. The script adds it up from your own <code>chrom_sizes.tsv</code> rather than using a typed-in number, so it fits your genome without editing; for my chicken genome it was <span class="swap">1,053,332,251</span> bases, which is wrong for any other species. The script prints the number of peaks per cell type.</li>
             <li><code>get_consensus_peaks</code> builds the consensus (Figure 10.2). It centres a region of 250 bases on either side of every summit, so all regions are 500 bases wide, then wherever regions overlap it keeps only the most significant one. Each cell type's scores are scaled first, so that a cell type with more cells does not win every overlap. The last line prints how many regions the consensus has.</li>
           </ul>
           <figure class="fig" id="fig-10-2">
@@ -543,6 +554,8 @@ for set_type, region_sets in {"Topics_otsu": topics_otsu, "Topics_top_3k": topic
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, regions in region_sets.items():
         print(set_type, name, len(regions), "regions")
+        if len(regions) == 0:
+            continue
         coordinates = region_names_to_coordinates(regions.index)
         coordinates.sort_values(["Chromosome", "Start", "End"]).to_csv(
             out_dir / f"{name}.bed", sep="\t", header=False, index=False)</code></pre>
@@ -553,7 +566,7 @@ for set_type, region_sets in {"Topics_otsu": topics_otsu, "Topics_top_3k": topic
             <li><code>normalize_scores</code> and <code>find_highly_variable_features</code> keep the regions whose accessibility varies most between cells, which speeds up the test; the thresholds are the tutorial's, with 30 bins as I used.</li>
             <li><code>find_diff_features</code> compares each cell type with all the others by a Wilcoxon test on the estimated accessibility. I kept every region with an adjusted p-value below 0.05 that is more accessible in the cell type (<code>log2fc_thr=0</code>); the tutorial also asks for 1.5 times higher accessibility, <code>log2fc_thr=np.log2(1.5)</code>.</li>
           </ul>
-          <p>Each set becomes a BED file in <code>region_sets/</code>, named after its topic or cell type, which is why Chapter 9 made the cell-type names safe for file names. Run it:</p>
+          <p>Each set becomes a BED file in <code>region_sets/</code>, named after its topic or cell type, which is why Chapter 9 made the cell-type names safe for file names. A set with no regions gets no file, because SCENIC+ stops with an error when it reads an empty BED file in Chapter 12. Run it:</p>
           <figure class="code" data-lang="bash">
             <figcaption><span class="code-lang">Bash</span><span>terminal, <code>scenicplus</code> environment</span></figcaption>
             <pre><code>nohup python region_sets.py &gt; region_sets.log 2&gt;&amp;1 &amp;
@@ -577,7 +590,7 @@ tail -f region_sets.log</code></pre>
             <li>the cisTopic object has exactly the cells handed over in Chapter 9;</li>
             <li>in the model selection plot, the chosen model is not at the edge of the range you tried;</li>
             <li>in the heat map, most cell types have at least one topic of their own;</li>
-            <li><code>region_sets/</code> holds BED files for every topic and every cell type, and most are not empty.</li>
+            <li><code>region_sets/</code> holds a BED file for every topic, and one for most cell types.</li>
           </ul>
           <p>Signs that something went wrong, and what to do:</p>
           <ul>
@@ -585,7 +598,7 @@ tail -f region_sets.log</code></pre>
             <li><strong>A cell type has very few peaks, or none:</strong> it has too few cells or fragments for MACS2. The consensus then has no regions of its own from it; consider merging it with a related cell type in Chapter 7 if it matters to you.</li>
             <li><strong>pycisTopic stops with an error about <code>pkg_resources</code>, or about polars and an argument called <code>dtypes</code>:</strong> the environment has a setuptools or a polars that is too new. Run Chapter 1's second <code>uv pip install</code> line again, which keeps both below the versions that break pycisTopic.</li>
             <li><strong>The cisTopic object has fewer cells than Chapter 9:</strong> some barcodes have no fragments in the consensus regions, which happens when <code>sample</code> points at another run's fragments file. Check the paths at the top of the scripts.</li>
-            <li><strong>A DAR file is empty:</strong> that cell type differs little in its chromatin from the rest, or has few cells. Its topics may still carry its regions.</li>
+            <li><strong>A cell type has no DAR file, and the log shows 0 regions for it:</strong> that cell type differs little in its chromatin from the rest, or has few cells. Its topics may still carry its regions, so SCENIC+ can still find its regulators.</li>
           </ul>
           <div class="io">
             <div>

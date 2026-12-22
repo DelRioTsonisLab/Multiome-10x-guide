@@ -182,7 +182,18 @@
               <li><a href="../chapters/11-motif-enrichment.html#further-reading">11.7 Further reading</a></li>
             </ol>
           </li>
-          <li class="toc-planned" data-chapter="12"><span class="planned"><span class="num">12</span><span>SCENIC+</span><span class="tag">planned</span></span></li>
+          <li class="toc-chapter" data-chapter="12">
+            <div class="toc-row"><a href="../chapters/12-scenicplus.html"><span class="num">12</span><span>SCENIC+</span></a></div>
+            <ol class="subchapters" id="toc-ch-12">
+              <li><a href="../chapters/12-scenicplus.html#what-it-finds">12.1 What SCENIC+ finds</a></li>
+              <li><a href="../chapters/12-scenicplus.html#setup">12.2 Set up the workflow</a></li>
+              <li><a href="../chapters/12-scenicplus.html#run">12.3 Run SCENIC+</a></li>
+              <li><a href="../chapters/12-scenicplus.html#steps">12.4 What each step does</a></li>
+              <li><a href="../chapters/12-scenicplus.html#results">12.5 Check the results</a></li>
+              <li><a href="../chapters/12-scenicplus.html#checkpoint">12.6 Checkpoint</a></li>
+              <li><a href="../chapters/12-scenicplus.html#further-reading">12.7 Further reading</a></li>
+            </ol>
+          </li>
           <li class="toc-planned" data-chapter="13"><span class="planned"><span class="num">13</span><span>Interpreting the results</span><span class="tag">planned</span></span></li>
         </ol>
         <p class="toc-part">Appendices</p>
@@ -213,7 +224,7 @@
               <li data-chapter="9"><a class="segment" href="../chapters/09-handing-off-to-python.html" title="Chapter 9 · Handing off to Python"><span class="visually-hidden">Chapter 9 · Handing off to Python</span></a></li>
               <li data-chapter="10"><a class="segment" href="../chapters/10-chromatin-topics.html" title="Chapter 10 · Chromatin topics"><span class="visually-hidden">Chapter 10 · Chromatin topics</span></a></li>
               <li data-chapter="11"><a class="segment" href="../chapters/11-motif-enrichment.html" title="Chapter 11 · Motif enrichment"><span class="visually-hidden">Chapter 11 · Motif enrichment</span></a></li>
-              <li data-chapter="12" class="is-planned"><span class="segment" title="Chapter 12 · SCENIC+ (planned)"><span class="visually-hidden">Chapter 12 · SCENIC+ (planned)</span></span></li>
+              <li data-chapter="12"><a class="segment" href="../chapters/12-scenicplus.html" title="Chapter 12 · SCENIC+"><span class="visually-hidden">Chapter 12 · SCENIC+</span></a></li>
               <li data-chapter="13" class="is-planned"><span class="segment" title="Chapter 13 · Interpreting the results (planned)"><span class="visually-hidden">Chapter 13 · Interpreting the results (planned)</span></span></li>
             </ol>
           </nav>
@@ -308,7 +319,7 @@ summary(GenomicRanges::width(peaks))</code></pre>
           </figure>
           <p><code>CallPeaks</code> writes one fragments file per cell type to a temporary folder, runs MACS2 on each and merges overlapping peaks; it finds MACS2 by itself because the environment is active. Two settings matter:</p>
           <ul>
-            <li><code>effective.genome.size</code>: MACS2 needs the size of the genome that fragments can come from, to judge how far above chance a pile of fragments is. Signac's default is the human value, 2.7 billion bases; I used the total length of my genome's sequences, the sum of the second column of <code>chrom_sizes.tsv</code>.</li>
+            <li><code>effective.genome.size</code>: MACS2 needs the size of the genome that fragments can come from, to judge how far above chance a pile of fragments is. Signac's default is the human value, 2.7 billion bases; I used the total length of my genome's sequences, the sum of the second column of <code>chrom_sizes.tsv</code>: <span class="swap">1,053,332,251</span> bases for chicken. The code adds it up from your own file, so it fits your genome without editing.</li>
             <li><code>-q 0.05</code>: the q-value cutoff, the false discovery rate below which a region counts as a peak. It is also MACS2's default; I set it explicitly.</li>
           </ul>
           <p><code>peaks</code> prints how many peaks were found, each with a column, <code>peak_called_in</code>, naming the cell types it was called in. <code>summary</code> prints their widths in bases: merging overlapping peaks from different cell types makes some of them wide, and I checked how many were wider than 2 kb. Now count each cell's fragments in the new peaks and store them as a new assay:</p>

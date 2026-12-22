@@ -182,7 +182,18 @@
               <li><a href="#further-reading">11.7 Further reading</a></li>
             </ol>
           </li>
-          <li class="toc-planned" data-chapter="12"><span class="planned"><span class="num">12</span><span>SCENIC+</span><span class="tag">planned</span></span></li>
+          <li class="toc-chapter" data-chapter="12">
+            <div class="toc-row"><a href="../chapters/12-scenicplus.html"><span class="num">12</span><span>SCENIC+</span></a></div>
+            <ol class="subchapters" id="toc-ch-12">
+              <li><a href="../chapters/12-scenicplus.html#what-it-finds">12.1 What SCENIC+ finds</a></li>
+              <li><a href="../chapters/12-scenicplus.html#setup">12.2 Set up the workflow</a></li>
+              <li><a href="../chapters/12-scenicplus.html#run">12.3 Run SCENIC+</a></li>
+              <li><a href="../chapters/12-scenicplus.html#steps">12.4 What each step does</a></li>
+              <li><a href="../chapters/12-scenicplus.html#results">12.5 Check the results</a></li>
+              <li><a href="../chapters/12-scenicplus.html#checkpoint">12.6 Checkpoint</a></li>
+              <li><a href="../chapters/12-scenicplus.html#further-reading">12.7 Further reading</a></li>
+            </ol>
+          </li>
           <li class="toc-planned" data-chapter="13"><span class="planned"><span class="num">13</span><span>Interpreting the results</span><span class="tag">planned</span></span></li>
         </ol>
         <p class="toc-part">Appendices</p>
@@ -213,7 +224,7 @@
               <li data-chapter="9"><a class="segment" href="../chapters/09-handing-off-to-python.html" title="Chapter 9 · Handing off to Python"><span class="visually-hidden">Chapter 9 · Handing off to Python</span></a></li>
               <li data-chapter="10"><a class="segment" href="../chapters/10-chromatin-topics.html" title="Chapter 10 · Chromatin topics"><span class="visually-hidden">Chapter 10 · Chromatin topics</span></a></li>
               <li data-chapter="11"><a class="segment" href="../chapters/11-motif-enrichment.html" aria-current="page" title="Chapter 11 · Motif enrichment"><span class="visually-hidden">Chapter 11 · Motif enrichment</span></a></li>
-              <li data-chapter="12" class="is-planned"><span class="segment" title="Chapter 12 · SCENIC+ (planned)"><span class="visually-hidden">Chapter 12 · SCENIC+ (planned)</span></span></li>
+              <li data-chapter="12"><a class="segment" href="../chapters/12-scenicplus.html" title="Chapter 12 · SCENIC+"><span class="visually-hidden">Chapter 12 · SCENIC+</span></a></li>
               <li data-chapter="13" class="is-planned"><span class="segment" title="Chapter 13 · Interpreting the results (planned)"><span class="visually-hidden">Chapter 13 · Interpreting the results (planned)</span></span></li>
             </ol>
           </nav>
@@ -277,8 +288,8 @@ source "$PROJECT_DIR/envs/scenicplus/bin/activate"</code></pre>
           <p>Read it row by row: the second position is almost always G, the third almost always C, and so on, so this factor prefers sequences like <code>GCGTG</code> after a variable first base.</p>
           <p><code>snapshots/</code> holds the <strong>motif-to-factor tables</strong>, one per species' gene names: human (<code>hgnc</code>), mouse (<code>mgi</code>), fly (<code>flybase</code>) and chicken. Each row links a motif to a transcription factor, and says how: the factor was measured binding the motif directly, the motif is similar to one the factor binds, or the factor is the equivalent of one that binds it in another species. I used the human table, for the reasons Chapter 1 gives; SCENIC+ uses this table in Chapter 12, and this chapter's check counts how many of its factors are genes in your data.</p>
           <aside class="callout callout-note" aria-label="Note">
-            <p class="callout-title">Why not a separate JASPAR collection</p>
-            <p>I first built a database from JASPAR's own collection. SCENIC+ could not use it: JASPAR's motif names, such as <code>MA0006.1</code>, are not the names the motif-to-factor tables use, such as <code>jaspar__MA0006.1</code>, so no motif in it could be linked to a factor. The Aerts collection already includes JASPAR's motifs under the names its tables use, so it is the one to build from.</p>
+            <p class="callout-title">Why not add JASPAR's own motifs</p>
+            <p>I used to add JASPAR 2024's vertebrate motifs on top of the Aerts collection. Those extra motifs are scored, but the motif-to-factor tables, made for the Aerts collection, do not list them, so SCENIC+ cannot link any of them to a factor: in my last database, none of the 1,764 added JASPAR motifs was linked. The Aerts collection already includes JASPAR motifs that the tables do list, so this guide builds from it alone.</p>
           </aside>
         </section>
 
@@ -298,7 +309,7 @@ CHROM_SIZES=$HOME/multiome/reference/chrom_sizes.tsv
 CONSENSUS_BED=$HOME/multiome/results/topics/${SAMPLE}_consensus_regions.bed
 MOTIFS=$HOME/multiome/reference/motifs/<span class="swap">v10nr_clust_public</span>/singletons
 OUT_DIR=$HOME/multiome/results/motifs
-BG_PADDING=10000
+BG_PADDING=<span class="swap">10000</span>
 THREADS=<span class="swap">32</span>
 
 export PATH="$ENV_BIN:$PATH"
@@ -368,8 +379,6 @@ print(len(db_regions), "regions and", len(db_motifs), "motifs in the database")
 
 missing = 0
 for bed in sorted((project_dir / "results" / "topics" / "region_sets").glob("*/*.bed")):
-    if bed.stat().st_size == 0:
-        continue
     regions = pd.read_csv(bed, sep="\t", header=None, dtype={0: str})
     names = regions[0] + ":" + regions[1].astype(str) + "-" + regions[2].astype(str)
     missing += len(set(names) - db_regions)
@@ -459,10 +468,10 @@ print(annotated["#motif_id"].nunique(), "motifs are linked to", len(factors),
             <span class="label">Previous</span>
             <span class="title">Chapter 10 · Chromatin topics</span>
           </a>
-          <span class="next planned" data-chapter="12">
-            <span class="label">Next · planned</span>
+          <a class="next" href="../chapters/12-scenicplus.html" data-chapter="12">
+            <span class="label">Next</span>
             <span class="title">Chapter 12 · SCENIC+</span>
-          </span>
+          </a>
         </nav>
       </article>
 
