@@ -271,7 +271,7 @@
           <p>A 10x Multiome experiment starts from <strong>nuclei</strong>, not whole cells. Each nucleus is captured in a tiny oil droplet together with one gel bead (Figure 2.1). The bead carries short DNA <strong>barcodes</strong>, and everything that comes out of that nucleus is tagged with them. Two libraries are made from the same droplets:</p>
           <ul>
             <li>The <strong>Gene Expression</strong> library (GEX) holds copies of the RNA molecules in the nucleus, which show which genes are being transcribed. Each copy is tagged with the nucleus's barcode and a <strong>UMI</strong> (unique molecular identifier), a short random sequence that differs for every captured molecule, so that Cell Ranger can count molecules rather than reads.</li>
-            <li>The <strong>Chromatin Accessibility</strong> library (ATAC) holds pieces of DNA. Before the nuclei go into droplets, an enzyme called <strong>Tn5</strong> cuts their DNA wherever it is open rather than wrapped around nucleosomes, and attaches sequencing adapters to the cut ends. Open DNA tends to mark active promoters and enhancers, the places where transcription factors bind.</li>
+            <li>The <strong>Chromatin Accessibility</strong> library (ATAC) holds pieces of DNA. Before the nuclei go into droplets, an enzyme called <strong>Tn5</strong> cuts their DNA wherever it is open rather than wrapped around nucleosomes, the spools of protein that DNA is wound around, and attaches sequencing adapters to the cut ends. Open DNA tends to mark active promoters, the stretches at the start of a gene where transcription begins, and enhancers, regions that raise a gene's expression from further away: the places where transcription factors bind.</li>
           </ul>
           <figure class="fig" id="fig-2-1">
             <img src="../assets/img/fig-2-1-assay.svg" width="720" height="372" alt="Schematic. Left: a droplet holding one nucleus and one gel bead that carries the barcodes. Middle: two libraries come from it. The Gene Expression library copies RNA being made in the nucleus, and every copy gets the barcode. The Chromatin Accessibility library uses the Tn5 enzyme to cut DNA where it is open between nucleosomes, and every fragment gets the barcode. Right: each library becomes its own FASTQ files. For Gene Expression, R1 holds the barcode and UMI, R2 the RNA, and I1 and I2 the sample index. For ATAC, R1 and R3 hold the DNA from both ends of each fragment, R2 the barcode and I1 the sample index. Text below: Cell Ranger ARC uses the shared barcodes to pair the two libraries.">
@@ -287,22 +287,22 @@
 
         <section aria-labelledby="fastq-in-place">
           <h2 id="fastq-in-place"><span class="secnum">2.2</span>Put your FASTQ files in place</h2>
-          <p>A <strong>FASTQ</strong> file is a compressed text file of sequencing reads: for each read, its sequence and a quality score for every base. Your sequencing provider delivers them, usually one folder per library, often surrounded by reports and other files. Give each library its own folder under <code>fastq/</code> in your project:</p>
+          <p>A <strong>FASTQ</strong> file is a compressed text file of sequencing reads: for each read, its sequence and a quality score for every base. Your sequencing provider delivers them, usually one folder per library, often surrounded by reports and other files. Give each library its own folder under <code>fastq/</code> in your project, and replace the two source paths with the folders your provider delivered:</p>
           <figure class="code" data-lang="bash">
             <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
             <pre><code>PROJECT_DIR=$HOME/multiome
 FASTQ_DIR=$PROJECT_DIR/fastq
 SAMPLE=sample1
+GEX_SOURCE=/path/to/delivered/gene_expression_folder
+ATAC_SOURCE=/path/to/delivered/atac_folder
 GEX_DIR=$FASTQ_DIR/${SAMPLE}_GEX
 ATAC_DIR=$FASTQ_DIR/${SAMPLE}_ATAC
 mkdir -p "$GEX_DIR" "$ATAC_DIR"</code></pre>
           </figure>
-          <p>Then copy each library's <code>.fastq.gz</code> files across. Replace the two source paths with the folders your provider delivered:</p>
+          <p>Then copy each library's <code>.fastq.gz</code> files across:</p>
           <figure class="code" data-lang="bash">
             <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
-            <pre><code>GEX_SOURCE=/path/to/delivered/gene_expression_folder
-ATAC_SOURCE=/path/to/delivered/atac_folder
-cp "$GEX_SOURCE"/*.fastq.gz "$GEX_DIR"/
+            <pre><code>cp "$GEX_SOURCE"/*.fastq.gz "$GEX_DIR"/
 cp "$ATAC_SOURCE"/*.fastq.gz "$ATAC_DIR"/
 ls -lh "$GEX_DIR" "$ATAC_DIR"</code></pre>
           </figure>
@@ -321,7 +321,7 @@ md5sum -c MD5.txt</code></pre>
           </details>
           <details class="edge-case">
             <summary><span class="edge-tag">Edge case</span>If the files are already on the server and space is tight</summary>
-            <p>Skip the copy and set <code>GEX_DIR</code> and <code>ATAC_DIR</code> to the delivered folders instead. Cell Ranger ARC reads the files from wherever the libraries CSV points. It also searches subfolders, so make sure no file appears twice under the folder you give it.</p>
+            <p>Skip the copy and set <code>GEX_DIR</code> and <code>ATAC_DIR</code> to the delivered folders instead. Cell Ranger ARC reads the files from wherever the libraries CSV points, and picks each library's files by the sample name at the start of their file names.</p>
           </details>
           <details class="edge-case">
             <summary><span class="edge-tag">Edge case</span>If you received BCL files instead of FASTQ files</summary>
@@ -364,7 +364,7 @@ ln -s /path/to/provider_file_with_rna.fq.gz sample1_GEX_S1_L001_R2_001.fastq.gz<
 
         <section aria-labelledby="file-contents">
           <h2 id="file-contents"><span class="secnum">2.4</span>What each file holds</h2>
-          <p>Each library arrives as several files, one per read. Two kinds of tag are easy to confuse. The <strong>cell barcode</strong> says which nucleus a read came from, inside one library. The <strong>sample index</strong> says which library a read belongs to, so that many libraries can share one sequencing run; the sequencer uses it to sort reads into files, and Cell Ranger ARC barely needs it afterwards.</p>
+          <p>Each library arrives as several files, one per read. Two kinds of tag are often confused. The <strong>cell barcode</strong> says which nucleus a read came from, inside one library. The <strong>sample index</strong> says which library a read belongs to, so that many libraries can share one sequencing run; the sequencer uses it to sort reads into files, and Cell Ranger ARC barely needs it afterwards.</p>
           <div class="table-wrap">
             <table class="data-table">
               <thead>

@@ -62,7 +62,8 @@ def status(number: int, planned: bool) -> str:
 
 
 def sidebar(page: str, prefix: str) -> str:
-    lines = ['      <div class="toc" id="toc">']
+    expand = " data-expand-all" if page == CHAPTERS[0][1] else ""
+    lines = [f'      <div class="toc" id="toc"{expand}>']
     for numeral, part_title, numbers in PARTS:
         lines += [
             f'        <p class="toc-part"><span>Part {numeral}</span> {part_title}</p>',

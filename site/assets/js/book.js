@@ -142,6 +142,7 @@
   const sidebar = document.querySelector(".sidebar");
   const toc = document.getElementById("toc");
   if (sidebar && toc) {
+    const expandAll = toc.hasAttribute("data-expand-all");
     for (const chapter of toc.querySelectorAll(".toc-chapter")) {
       const row = chapter.querySelector(".toc-row");
       const list = chapter.querySelector(".subchapters");
@@ -163,7 +164,7 @@
       toggle.addEventListener("click", () => {
         setOpen(toggle.getAttribute("aria-expanded") !== "true");
       });
-      setOpen(link.getAttribute("aria-current") === "page");
+      setOpen(expandAll || link.getAttribute("aria-current") === "page");
       row.append(toggle);
     }
 

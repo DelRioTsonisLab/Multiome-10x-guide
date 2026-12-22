@@ -301,7 +301,7 @@ java -version
 awk --version 2&gt;&amp;1 | head -1
 samtools --version | head -1</code></pre>
           </figure>
-          <p><code>uname -sm</code> should print <code>Linux</code> followed by the processor type, <code>nproc</code> the number of CPU cores, <code>free -g</code> the memory in gigabytes, and <code>df -h</code> the free space in your home folder. <code>command -v curl wget unzip</code> prints the location of each of these tools you have: you need <code>unzip</code> and at least one of the other two. The awk line should start with <code>GNU Awk</code>, and the last line should show samtools 1.6 or newer. If any of these reports "command not found", install it before you go on.</p>
+          <p><code>uname -sm</code> should print <code>Linux x86_64</code>: this guide covers x86-64 servers, which the ready-built Cluster-Buster and the souporcell image need. <code>nproc</code> should print the number of CPU cores, <code>free -g</code> the memory in gigabytes, and <code>df -h</code> the free space in your home folder. <code>command -v curl wget unzip</code> prints the location of each of these tools you have: you need <code>unzip</code> and at least one of the other two. The awk line should start with <code>GNU Awk</code>, and the last line should show samtools 1.6 or newer. If any of these reports "command not found", install it before you go on.</p>
 
           <h3>Keeping long jobs running</h3>
           <p>A command started in an SSH session stops when you log out or your connection drops. Steps that take hours are therefore written as scripts and started with <code>nohup</code>, which keeps them running after you disconnect and writes their messages to a log file you can check later. You will use this pattern in <a href="#build">1.5</a>.</p>
@@ -338,7 +338,12 @@ mkdir -p "$TOOLS_DIR" "$ENVS_DIR" "$REF_DIR" "$PROJECT_DIR/fastq" "$PROJECT_DIR/
           </aside>
           <details class="edge-case">
             <summary><span class="edge-tag">Edge case</span>If your home folder is short of space</summary>
-            <p>Put the project on a larger disk by setting <code>PROJECT_DIR</code> to a folder there instead of <code>$HOME/multiome</code>; every later command builds its paths from it. The exception is <code>build_reference.sh</code> in <a href="#build">1.5</a>, which spells its paths out in full: change the <code>$HOME/multiome</code> part of its first two paths to match.</p>
+            <p>Every chapter and every script finds the project at <code>$HOME/multiome</code>. Keep that path, but make it a link to a folder on a larger disk before you run the block above, so that everything is stored there. Replace the path with a folder on your larger disk:</p>
+            <figure class="code" data-lang="bash">
+              <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+              <pre><code>mkdir -p /path/to/large/disk/multiome
+ln -s /path/to/large/disk/multiome "$HOME/multiome"</code></pre>
+            </figure>
           </details>
         </section>
 
@@ -452,16 +457,19 @@ cellranger-arc sitecheck &gt; sitecheck.txt</code></pre>
           <p>To browse species by common name, with pictures, use the Ensembl website for the same release. Release 110 is archived at <a href="https://jul2023.archive.ensembl.org">jul2023.archive.ensembl.org</a>; its <em>All genomes</em> menu lists every species. The archive list on <a href="https://www.ensembl.org/info/website/archives/index.html">Ensembl's archive page</a> gives the address for other releases.</p>
 
           <h3>Download the files</h3>
-          <p>Set the four values for your species, then download and unpack both files into the reference folder. The two file names are exactly the names you found on the Ensembl site, without the final <code>.gz</code>.</p>
+          <p>Set the four values for your species. The two file names are exactly the names you found on the Ensembl site, without the final <code>.gz</code>. Later sections of this chapter use them too, so in a new session run this block again, after the first block of the chapter:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>RELEASE=<span class="swap">110</span>
+SPECIES=<span class="swap">gallus_gallus</span>
+FASTA=<span class="swap">Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.dna.toplevel.fa</span>
+GTF=<span class="swap">Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.110.gtf</span></code></pre>
+          </figure>
+          <p>Then download and unpack both files into the reference folder:</p>
           <div class="code-tabs" data-label="Download tool">
             <figure class="code" data-lang="bash" data-tab="curl">
               <figcaption><span class="code-lang">Bash</span><span>terminal · with curl</span></figcaption>
-              <pre><code>RELEASE=<span class="swap">110</span>
-SPECIES=<span class="swap">gallus_gallus</span>
-FASTA=<span class="swap">Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.dna.toplevel.fa</span>
-GTF=<span class="swap">Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.110.gtf</span>
-
-cd "$REF_DIR"
+              <pre><code>cd "$REF_DIR"
 curl -L -O "https://ftp.ensembl.org/pub/release-$RELEASE/fasta/$SPECIES/dna/$FASTA.gz"
 curl -L -O "https://ftp.ensembl.org/pub/release-$RELEASE/gtf/$SPECIES/$GTF.gz"
 gunzip "$FASTA.gz" "$GTF.gz"
@@ -469,12 +477,7 @@ ls -lh "$FASTA" "$GTF"</code></pre>
             </figure>
             <figure class="code" data-lang="bash" data-tab="wget">
               <figcaption><span class="code-lang">Bash</span><span>terminal · with wget</span></figcaption>
-              <pre><code>RELEASE=<span class="swap">110</span>
-SPECIES=<span class="swap">gallus_gallus</span>
-FASTA=<span class="swap">Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.dna.toplevel.fa</span>
-GTF=<span class="swap">Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.110.gtf</span>
-
-cd "$REF_DIR"
+              <pre><code>cd "$REF_DIR"
 wget "https://ftp.ensembl.org/pub/release-$RELEASE/fasta/$SPECIES/dna/$FASTA.gz"
 wget "https://ftp.ensembl.org/pub/release-$RELEASE/gtf/$SPECIES/$GTF.gz"
 gunzip "$FASTA.gz" "$GTF.gz"
@@ -534,7 +537,7 @@ tail -f build_reference.log</code></pre>
           </aside>
           <details class="edge-case">
             <summary><span class="edge-tag">Edge case</span>If you work on human or mouse</summary>
-            <p>10x Genomics publishes ready-made Cell Ranger ARC references for human and mouse on its download pages. If one matches your genome, download and unpack it into <code>$REF_DIR</code>, use that folder wherever this guide uses <code>$REF_DIR/<span class="swap">GRCg7b</span></code>, and skip the rest of this section.</p>
+            <p>10x Genomics publishes ready-made Cell Ranger ARC references for human and mouse on its download pages. They name chromosomes <code>chr1</code>, <code>chr2</code> and so on, while the files later chapters take from Ensembl, such as the chromosome sizes and the gene annotation, name them <code>1</code>, <code>2</code>; mixing the two breaks every step that matches positions. Build your own from Ensembl as this section shows, which works for human and mouse as well.</p>
           </details>
           <details class="edge-case">
             <summary><span class="edge-tag">Edge case</span>If your species is not on Ensembl</summary>
@@ -659,7 +662,8 @@ Rscript -e 'stopifnot(reticulate::py_module_available("umap")); cat("umap-learn 
           <p>Chapters 9 to 13 use <strong>SCENIC+</strong> and the tools it is built on: <strong>pycisTopic</strong> for chromatin topics, <strong>pycistarget</strong> for motif enrichment, and <strong>MACS2</strong> for peak calling. Installing SCENIC+ brings all of them in. The steps follow the SCENIC+ installation page, with three changes: uv in place of conda, a fixed Python version, and a fixed commit (one exact snapshot of the code) instead of the development branch, plus three version limits explained below the block. The commit is the one I used, from SCENIC+'s main branch:</p>
           <figure class="code" data-lang="bash">
             <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
-            <pre><code>cd "$TOOLS_DIR"
+            <pre><code>conda deactivate
+cd "$TOOLS_DIR"
 git clone https://github.com/aertslab/scenicplus
 cd scenicplus
 git checkout <span class="swap">840dab85de3044846234c157e327b6ea0290abfb</span>
@@ -672,7 +676,7 @@ uv pip install "numpy&lt;2.0.0" "pandas&lt;3.0" "pyarrow&gt;=7.0.0" "numba&gt;=0
   "dask==<span class="swap">2024.5.0</span>" "ruamel.yaml==<span class="swap">0.19.1</span>" "flatbuffers==<span class="swap">25.12.19</span>" "scatac_fragment_tools==<span class="swap">0.1.5</span>" \
   "polars&lt;2" "setuptools&lt;82"</code></pre>
           </figure>
-          <p>The second <code>uv pip install</code> adds the packages the motif-database scripts below need (pyarrow, numba and flatbuffers, with NumPy and pandas held to versions SCENIC+ works with), plus the other packages and versions I ran SCENIC+ with. The three version limits keep the environment working with packages released since then:</p>
+          <p>The first line leaves the <code>multiome-r</code> environment of 1.6, so that its compilers do not mix into the builds below. The second <code>uv pip install</code> adds the packages the motif-database scripts below need (pyarrow, numba and flatbuffers, with NumPy and pandas held to versions SCENIC+ works with), plus the other packages and versions I ran SCENIC+ with. The three version limits keep the environment working with packages released since then:</p>
           <ul>
             <li><strong>pycistarget</strong>: SCENIC+ asks for pycistarget, one of its own tools, straight from GitHub without naming a version, so a plain install takes whatever its newest code is. pycistarget was rewritten in October 2026 and since November 2026 needs Python 3.12, which SCENIC+ does not accept, so the plain install now stops with an error. <code>overrides.txt</code> makes uv take pycistarget at its last commit before the rewrite, from April 2026.</li>
             <li><strong>setuptools below 82</strong>: setuptools 82 removed a module called <code>pkg_resources</code>. One SCENIC+ dependency, pybedtools, needs it to build, which <code>build-constraints.txt</code> takes care of, and pycisTopic needs it every time it starts, which the second install takes care of.</li>
@@ -737,18 +741,6 @@ ls Mallet-<span class="swap">202108</span>/bin/mallet</code></pre>
             </figure>
           </div>
           <p>The last line should print the path to the <code>mallet</code> program; Chapter 10 points pycisTopic at it.</p>
-          <details class="edge-case">
-            <summary><span class="edge-tag">Edge case</span>If your server has an ARM processor</summary>
-            <p>The ready-built Cluster-Buster is for x86-64 processors (<code>uname -m</code> in <a href="#what-you-need">1.1</a> prints <code>x86_64</code> for those). On ARM (<code>aarch64</code>), compile it from source instead, as the create_cisTarget_databases instructions describe:</p>
-            <figure class="code" data-lang="bash">
-              <figcaption><span class="code-lang">Bash</span><span>terminal, <code>scenicplus</code> environment</span></figcaption>
-              <pre><code>cd "$TOOLS_DIR"
-git clone -b change_f4_output https://github.com/ghuls/cluster-buster/
-cd cluster-buster
-make cbust CXX=g++ CXXFLAGS="-Wall -std=c++0x -O3 -DNDEBUG"
-cp cbust "$ENVS_DIR/scenicplus/bin/"</code></pre>
-            </figure>
-          </details>
         </section>
 
         <section aria-labelledby="cellbender">
@@ -771,7 +763,7 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available(), tor
           <p>The second line should print <code>True</code> and the number of GPUs. <code>False</code> means PyTorch cannot see a GPU: check that <code>nvidia-smi</code> works, and that the CUDA build you chose suits the server's NVIDIA driver.</p>
           <details class="edge-case">
             <summary><span class="edge-tag">Edge case</span>If the GPU is on a different server</summary>
-            <p>Create this environment on the GPU server rather than on your main one. In Chapter 5 you copy each sample's raw count matrix from Cell Ranger ARC to the GPU server, run CellBender there, and copy the results back. This is how I worked.</p>
+            <p>Create this environment on the GPU server rather than on your main one. In Chapter 5 you copy each sample's raw count matrix from Cell Ranger ARC to the GPU server, run CellBender there, and copy the results back. This is how I worked. On the GPU server, first install uv as in <a href="#package-managers">1.3</a> and run the block of <a href="#project-folder">1.2</a>, so that the same folders exist there.</p>
           </details>
           <details class="edge-case">
             <summary><span class="edge-tag">Edge case</span>If your NVIDIA driver does not suit CUDA 12.1</summary>
@@ -855,10 +847,10 @@ singularity exec souporcell_release.sif souporcell_pipeline.py -h</code></pre>
 
         <section aria-labelledby="network-files">
           <h2 id="network-files"><span class="secnum">1.11</span>Download the files for the network chapters</h2>
-          <p>Chapters 10 to 12 need a few reference files that do not depend on your data, so let's fetch them now and have everything ready: the size of every chromosome, where each gene starts, and collections of transcription-factor motifs. I used to prepare these at the start of every project; this is the same setup as plain commands.</p>
+          <p>Later chapters need a few reference files that do not depend on your data, so let's fetch them now and have everything ready: the size of every chromosome, where each gene starts, and collections of transcription-factor motifs. I used to prepare these at the start of every project; this is the same setup as plain commands.</p>
 
           <h3>Chromosome sizes</h3>
-          <p>pycisTopic (Chapter 10) needs the length of every sequence in your genome. You can read them straight from the genome FASTA you downloaded in <a href="#reference">1.5</a>: this command takes the name of each sequence (the first word of its header line) and counts its bases. The names come out exactly as Cell Ranger ARC uses them.</p>
+          <p>pycisTopic (Chapter 10) needs the length of every sequence in your genome. You can read them straight from the genome FASTA you downloaded in <a href="#reference">1.5</a>: this command takes the name of each sequence (the first word of its header line) and counts its bases. The names come out exactly as Cell Ranger ARC uses them. It reads <code>FASTA</code> from <a href="#reference">1.5</a>; in a new session, run the first block of this chapter and the four values of 1.5 again first.</p>
           <figure class="code" data-lang="bash">
             <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
             <pre><code>cd "$REF_DIR"
@@ -911,6 +903,11 @@ print(annot.head(3))</code></pre>
           </ul>
           <p>Chromosome names stay in Ensembl's style (<code>1</code>, <code>Z</code>, <code>MT</code>), so they match your FASTA, <code>chrom_sizes.tsv</code> and everything Cell Ranger ARC writes.</p>
 
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If your genome comes from the current Ensembl release</summary>
+            <p>Ask the current Ensembl site instead of an archive: in the <code>pybiomart.Server</code> line, set <code>host="http://www.ensembl.org"</code>.</p>
+          </details>
+
           <h3>Motif collections</h3>
           <p>A <strong>motif</strong> is the short DNA pattern a transcription factor binds. Chapter 11 scores your open regions for motifs, and SCENIC+ (Chapter 12) links each motif back to the factors that bind it. Both use the Aerts lab's motif collection, <span class="swap">v10nr_clust_public</span>, which holds one file per motif, gathered from many sources including JASPAR, plus tables that link each motif to transcription factors:</p>
           <div class="code-tabs" data-label="Download tool">
@@ -933,7 +930,7 @@ unzip -q <span class="swap">v10nr_clust_public</span>.zip
 ls <span class="swap">v10nr_clust_public</span></code></pre>
             </figure>
           </div>
-          <p>The collection's zip file is about 86 MB. Inside, <code>singletons/</code> holds the motifs and <code>snapshots/</code> the motif-to-factor tables, one per species' gene names. I used the human table, because transcription factors and the motifs they bind are mostly the same across species.</p>
+          <p>The collection's zip file is about 86 MB. Inside, <code>singletons/</code> holds the motifs and <code>snapshots/</code> the motif-to-factor tables, one per species' gene names, chicken among them. I used the human table, because transcription factors and the motifs they bind are mostly the same across species.</p>
           <aside class="callout callout-note" aria-label="Note">
             <p class="callout-title">Why a human table works for chicken</p>
             <ul>
@@ -942,10 +939,6 @@ ls <span class="swap">v10nr_clust_public</span></code></pre>
               <li><strong>The names line up.</strong> Ensembl release 110 gives chicken genes the same style of names as human ones, so 930 of the table's 1,605 factor names matched a gene in my chicken data exactly, with no conversion step.</li>
             </ul>
           </aside>
-          <details class="edge-case">
-            <summary><span class="edge-tag">Edge case</span>If your genome comes from the current Ensembl release</summary>
-            <p>Leave out the <code>--server</code> line: by default the command asks the current Ensembl site.</p>
-          </details>
         </section>
 
         <section aria-labelledby="versions">
@@ -975,6 +968,8 @@ ls <span class="swap">v10nr_clust_public</span></code></pre>
                 <tr><td>SCENIC+</td><td>commit <span class="swap">840dab8</span></td><td>What I used, from the main branch; pycisTopic comes from GitHub with it.</td></tr>
                 <tr><td>pycistarget</td><td>commit 5aa5176</td><td>Pinned by this guide: the last commit before the October 2026 rewrite; newer ones need Python 3.12. Checked on 22 December 2026.</td></tr>
                 <tr><td>polars, setuptools</td><td>below 2, below 82</td><td>Pinned by this guide, because pycisTopic does not run with newer ones. Checked on 22 December 2026.</td></tr>
+                <tr><td>NumPy, pandas</td><td>below 2, below 3</td><td>Held below these in the <code>scenicplus</code> environment, as Chapter 1 installs them.</td></tr>
+                <tr><td>dask, ruamel.yaml, flatbuffers, scatac_fragment_tools</td><td><span class="swap">2024.5.0</span>, <span class="swap">0.19.1</span>, <span class="swap">25.12.19</span>, <span class="swap">0.1.5</span></td><td>What I ran SCENIC+ with.</td></tr>
                 <tr><td>MACS2</td><td>2.2.9.1</td><td>Pinned by SCENIC+; the same version in the R environment.</td></tr>
                 <tr><td>create_cisTarget_databases</td><td>commit <span class="swap">304d5dc</span></td><td>What I used.</td></tr>
                 <tr><td>Mallet</td><td><span class="swap">202108</span></td><td>What I used.</td></tr>
@@ -1016,14 +1011,15 @@ ls <span class="swap">v10nr_clust_public</span></code></pre>
               <p class="io-title">You now have</p>
               <ul>
                 <li>Cell Ranger ARC on your <code>PATH</code> (used in Chapter 3)</li>
-                <li>A reference at <code>$REF_DIR/<span class="swap">GRCg7b</span></code> (used in Chapters 3 and 4)</li>
+                <li>A reference at <code>$REF_DIR/<span class="swap">GRCg7b</span></code> (used in Chapters 3 and 4, and its genome FASTA in Chapters 8 and 11)</li>
+                <li>The Ensembl GTF in <code>$REF_DIR</code> (used in Chapters 3 and 6)</li>
                 <li>The <code>velocyto</code> environment (used in Chapter 3)</li>
                 <li>The souporcell image (used in Chapter 4)</li>
                 <li>The <code>cellbender</code> environment, if you set it up (used in the optional Chapter 5)</li>
                 <li>The <code>multiome-r</code> environment (used in Chapters 6 to 9)</li>
                 <li>The <code>scenicplus</code> environment, with the motif-database tools (used in Chapters 9 to 13)</li>
                 <li>Mallet (used in Chapter 10)</li>
-                <li>Chromosome sizes, gene start sites and motif collections (used in Chapters 10 to 12)</li>
+                <li><code>chrom_sizes.tsv</code> (used in Chapters 6, 8 and 10 to 12), <code>genome_annotation.tsv</code> (used in Chapter 12) and the motif collection (used in Chapters 11 and 12)</li>
               </ul>
             </div>
             <div>

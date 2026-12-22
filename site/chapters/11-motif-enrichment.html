@@ -355,7 +355,7 @@ ls "$MOTIFS" &gt; motifs.txt
             <li><code>export PATH</code> puts the <code>scenicplus</code> environment first, so the database script runs with its Python and finds Cluster-Buster there.</li>
             <li><code>create_fasta_with_padded_bg_from_bed.sh</code> writes the sequence of every region to a FASTA file, extended by <code>BG_PADDING</code> bases on each side. Cluster-Buster scores only the region itself and uses the extra sequence as its <strong>background</strong>, a sample of the surrounding DNA, so that a short region is judged against its own genomic context. I used 10,000 bases; SCENIC+'s tutorial uses 1,000 and notes that the padding does not change results much. <code>yes</code> names each sequence after its region, as <code>chromosome:start-end</code>, the same names pycisTopic gave the regions in Chapter 10. It needs bedtools and GNU awk, both from Chapter 1.</li>
             <li><code>ls "$MOTIFS" &gt; motifs.txt</code> lists every motif file of the collection, as SCENIC+'s tutorial does, so every motif is scored.</li>
-            <li><code>create_cistarget_motif_databases.py</code> runs Cluster-Buster for every motif on every region, with <code>THREADS</code> motifs at a time, the number I used, and writes the results with <code>$SAMPLE</code> as their prefix.</li>
+            <li><code>create_cistarget_motif_databases.py</code> runs Cluster-Buster for every motif on every region, with <code>THREADS</code> motifs at a time, the number I used, on a server with about <span class="swap">128</span> GB of memory, and writes the results with <code>$SAMPLE</code> as their prefix.</li>
           </ul>
           <p>Start it and follow its log:</p>
           <figure class="code" data-lang="bash">
@@ -389,7 +389,7 @@ import pyarrow.feather as feather
 project_dir = Path.home() / "multiome"
 sample = "sample1"
 rankings = project_dir / "results" / "motifs" / f"{sample}.regions_vs_motifs.rankings.feather"
-annotation_file = (project_dir / "reference" / "motifs" / "v10nr_clust_public" / "snapshots"
+annotation_file = (project_dir / "reference" / "motifs" / "<span class="swap">v10nr_clust_public</span>" / "snapshots"
                    / "motifs-v10-nr.<span class="swap">hgnc</span>-m0.00001-o0.0.tbl")
 
 db_regions = set(pa.ipc.open_file(pa.memory_map(str(rankings))).schema.names) - {"motifs"}
@@ -417,10 +417,14 @@ print(annotated["#motif_id"].nunique(), "motifs are linked to", len(factors),
           </figure>
           <p>It prints three lines:</p>
           <ul>
-            <li>The number of regions should equal the number of lines in your consensus regions file, which <code>wc -l "$PROJECT_DIR/results/topics/sample1_consensus_regions.bed"</code> prints, and the number of motifs the number of files in <code>singletons/</code>. In the rankings database each region is a column, so the script reads the regions from the file's header alone and the motifs from a single column.</li>
+            <li>The number of regions should equal the number of lines in your consensus regions file, which <code>wc -l "$PROJECT_DIR/results/topics/sample1_consensus_regions.bed"</code> prints, and the number of motifs the number of files in <code>singletons/</code>, which is also the number of lines that <code>wc -l "$MOTIFS_DIR/motifs.txt"</code> prints. In the rankings database each region is a column, so the script reads the regions from the file's header alone and the motifs from a single column.</li>
             <li>The number of region-set regions missing from the database should be 0. Both were made from the same consensus regions, under the same names, so anything else means the database was built from another regions file.</li>
             <li>The last line counts the motifs of your database that the table links to a transcription factor, those factors, and how many of them are genes in the RNA data from Chapter 9. Only motifs linked to a factor that is in your data can become part of a network in Chapter 12. With my chicken data, 930 of the table's factor names matched a gene, as Chapter 1 reported.</li>
           </ul>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you have several samples</summary>
+            <p>Set <code>sample = "all_samples"</code> at the top of <code>check_motif_db.py</code>, as in <code>make_motif_db.sh</code>, and count the lines of <code>all_samples_consensus_regions.bed</code> instead.</p>
+          </details>
         </section>
 
         <section aria-labelledby="scenicplus">
@@ -431,12 +435,12 @@ print(annotated["#motif_id"].nunique(), "motifs are linked to", len(factors),
             <img src="../assets/img/fig-11-2-recovery-curve.svg" width="720" height="320" alt="Regions ranked by a motif's score, best first, on the horizontal axis, against how many regions of a region set have been found so far. The curve of an enriched motif, motif A, rises steeply at the start, well above the dashed average curve of all motifs and its grey band. The shaded area under motif A's curve up to the AUC threshold is its AUC; how far it lies above the average, in standard deviations, is the NES.">
             <figcaption><span class="fig-num">Figure 11.2</span>A mock cisTarget recovery curve. Look at the start of the curve: an enriched motif finds many of the set's regions among its best-ranked matches, so its curve climbs far above the average of all motifs. Only the leftmost part of the ranking counts, which the plot enlarges.</figcaption>
           </figure>
-          <p><strong>DEM</strong> takes the scores instead. For each motif, it compares the scores of the set's regions with those of background regions by a Wilcoxon test and a log2 fold change (Figure 11.3); by default a motif counts as enriched when its adjusted p-value is at most 0.05 and its scores are at least twice as high, a log2 fold change of 1.</p>
+          <p><strong>DEM</strong> takes the scores instead. For each motif, it compares the scores of the set's regions with those of background regions (Figure 11.3). Here the background is the regions of the other sets of the same kind, the other topics or the other cell types, at most 500 of them, chosen with the same share of promoters as the set; it has nothing to do with the padding of 11.3. The comparison uses a <strong>Wilcoxon test</strong>, which asks whether one group's values tend to be higher than the other's, and a <strong>log2 fold change</strong>, the base-2 logarithm of how many times higher the set's scores are. By default a motif counts as enriched when its <strong>adjusted p-value</strong>, a p-value corrected for testing many motifs at once, is at most 0.05 and its scores are at least twice as high, a log2 fold change of 1.</p>
           <figure class="fig" id="fig-11-3">
             <img src="../assets/img/fig-11-3-dem.svg" width="720" height="300" alt="Two violins of one motif's scores: on the left, the regions of a topic, with a median high on the scale; on the right, background regions, with a lower median. Higher scores in the topic mean the motif is differentially enriched there, tested with a log2 fold change and a Wilcoxon test.">
             <figcaption><span class="fig-num">Figure 11.3</span>A mock DEM comparison. Look at how far apart the two distributions sit: the further the set's scores lie above the background's, the stronger the enrichment.</figcaption>
           </figure>
-          <p>For every enriched motif, SCENIC+ then looks up its factors in the motif-to-factor table and keeps the regions of the set that carry the motif: a <strong>cistrome</strong>, the regions a factor may bind. Chapter 12 joins each cistrome to the factor's expression and to the genes near its regions, which turns it into a network.</p>
+          <p>For every enriched motif, SCENIC+ then looks up its factors in the motif-to-factor table and keeps the regions that carry the motif, gathering them for each factor over every region set: its <strong>cistrome</strong>, the regions the factor may bind. Chapter 12 joins each cistrome to the factor's expression and to the genes near its regions, which turns it into a network.</p>
         </section>
 
         <section aria-labelledby="checkpoint">
@@ -450,7 +454,8 @@ print(annotated["#motif_id"].nunique(), "motifs are linked to", len(factors),
           </ul>
           <p>Signs that something went wrong, and what to do:</p>
           <ul>
-            <li><strong>The script stops because <code>cbust</code> is not found:</strong> Cluster-Buster is not in the environment's <code>bin</code> folder. Repeat its download in Chapter 1, or on an ARM server its compilation.</li>
+            <li><strong>The script stops because <code>cbust</code> is not found:</strong> Cluster-Buster is not in the environment's <code>bin</code> folder. Repeat its download in Chapter 1.</li>
+            <li><strong>The database has fewer motifs than <code>singletons/</code> has files:</strong> the run stopped before the end; the last <code>Adding Cluster-Buster CRM scores</code> line of <code>make_motif_db.log</code> shows how far it got. Start the script again.</li>
             <li><strong>Region-set regions are missing from the database:</strong> the database was built from another consensus regions file, for example of another sample. Check <code>CONSENSUS_BED</code> and start the script again.</li>
             <li><strong>Few factors match genes in your data:</strong> your genome's gene names differ from the table's. With mouse data, use the <code>mgi</code> table; with chicken, the human table worked for me, and the collection also has a chicken table to compare.</li>
           </ul>

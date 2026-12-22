@@ -14,7 +14,7 @@
     <nav class="sidebar" aria-label="Book contents">
       <a class="book-title" href="index.html">From FASTQ to SCENIC+</a>
       <p class="book-subtitle">A beginner's guide to 10x Multiome analysis</p>
-      <div class="toc" id="toc">
+      <div class="toc" id="toc" data-expand-all>
         <p class="toc-part"><span>Part I</span> Getting ready</p>
         <ol>
           <li class="toc-chapter" data-chapter="0">
@@ -277,7 +277,7 @@
           <ul>
             <li>run Cell Ranger ARC on your FASTQ files;</li>
             <li>split a library that pools several individuals back into those individuals and, if you choose, remove background RNA;</li>
-            <li>remove low-quality cells and doublets using both the RNA and the ATAC measurements;</li>
+            <li>remove low-quality cells, using both the RNA and the ATAC measurements, and, in pooled libraries, droplets that hold nuclei from two individuals;</li>
             <li>cluster the cells and decide which cell type each cluster is;</li>
             <li>model chromatin accessibility and find the transcription-factor motifs enriched in it;</li>
             <li>build gene regulatory networks with SCENIC+ and judge which results are worth following up.</li>
@@ -289,7 +289,7 @@
           <p>This guide assumes you have:</p>
           <ul>
             <li><strong>FASTQ files for both libraries</strong> from a 10x Multiome run, already demultiplexed. If you received BCL files instead, convert them to FASTQ first; Chapter 2 points you to how. This guide starts one step later.</li>
-            <li><strong>Access to a Linux server</strong> with plenty of memory and disk space. Cell Ranger ARC runs only on Linux and needs far more memory than a laptop has; for scale, I ran it with 60 CPU cores and 128 GB of memory.</li>
+            <li><strong>Access to a Linux server</strong> with plenty of memory and disk space. Cell Ranger ARC runs only on Linux and needs far more memory than a laptop has; for scale, I ran it with <span class="swap">60</span> CPU cores and <span class="swap">128</span> GB of memory.</li>
             <li><strong>Some comfort typing commands into a terminal.</strong> No experience with single-cell analysis, ATAC-seq, R or Python is assumed; each chapter introduces what it uses.</li>
           </ul>
           <p>Experimental design, nuclei isolation, library preparation and sequencing are outside the scope of this guide.</p>
@@ -334,7 +334,7 @@
           </figure>
 
           <h3>Genes that set each cell type apart</h3>
-          <p>A heatmap of marker genes, like the ones R's pheatmap package draws, shows which genes distinguish each cell type (Figure 0.4). Each row is a gene and each column is a cell. Colour shows how a gene's expression in that cell compares with its average across all cells, as a z-score: red is above average, blue below and grey about average. The tree on the left groups genes with similar patterns.</p>
+          <p>A heatmap of marker genes shows which genes distinguish each cell type (Figure 0.4); Chapter 7 draws one from your data. Each row is a gene and each column is a cell. Colour shows how a gene's expression in that cell compares with its average across all cells, as a z-score: red is above average, blue below and grey about average. Some heatmaps, like this one, add a tree on the left that groups genes with similar patterns; Chapter 7's has none.</p>
           <figure class="fig" id="fig-0-4">
             <img src="assets/img/fig-0-4-heatmap.svg" width="720" height="310" alt="Heatmap with nine simulated genes, geneA to geneI, as rows and 36 simulated cells as columns, grouped into cell types A, B and C. Each cell type has a red block of three genes that are blue in the other types. geneC is also pale red in cell type B. A tree on the left groups the genes into the same three blocks.">
             <figcaption><span class="fig-num">Figure 0.4</span>A mock marker-gene heatmap. A clean result shows one red block per cell type. A gene that is red in several cell types, like geneC here, is a weaker marker.</figcaption>
@@ -376,7 +376,7 @@
           <figure class="code" data-lang="bash">
             <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
             <pre><code>SAMPLE=sample1
-FASTQ_DIR=/path/to/your/fastqs
+FASTQ_DIR=$HOME/multiome/fastq
 ls "$FASTQ_DIR"</code></pre>
           </figure>
           <p>Values you must change, like <code>SAMPLE</code> and <code>FASTQ_DIR</code> here, are set once at the top of a chapter and reused after that. The running example is a single sample called <code>sample1</code>. Where several samples change a step, the chapter covers it in an edge case, described below.</p>

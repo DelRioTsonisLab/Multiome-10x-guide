@@ -276,7 +276,7 @@
             <li><code>direct_region_based_AUC</code> and <code>extended_region_based_AUC</code>: how open each cell has the eRegulon's regions.</li>
           </ul>
           <p>The eRegulon tables from Chapter 12 travel with them, as <code>direct_e_regulon_metadata</code> and <code>extended_e_regulon_metadata</code>.</p>
-          <p>Not every eRegulon is equally easy to read. The two signs in its name, as Chapter 12 explained, give the direction of the TF-to-gene and the region-to-gene links:</p>
+          <p>Not every eRegulon tells the same story. The two signs in its name, as Chapter 12 explained, give the direction of the TF-to-gene and the region-to-gene links:</p>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
@@ -424,7 +424,7 @@ plt.close(fig)</code></pre>
 
         <section aria-labelledby="dotplot">
           <h2 id="dotplot"><span class="secnum">13.5</span>Expression and accessibility together</h2>
-          <p>So far the scores came from the target genes alone. An eRegulon is most convincing when its regions are open in the same cells where its genes are on. The <strong>heatmap-dotplot</strong> shows both at once, one plot for the direct eRegulons and one for the extended ones:</p>
+          <p>So far the scores came from the target genes alone. An eRegulon is most convincing when its regions are open in the same cells where its genes are on. The <strong>heatmap-dotplot</strong> shows both at once, one plot for the direct eRegulons and one for the extended ones (Figure 13.3):</p>
           <figure class="code" data-lang="python">
             <figcaption><span class="code-lang">Python</span><span>Python session</span></figcaption>
             <pre><code>for flavour in ("direct", "extended"):
@@ -512,7 +512,7 @@ print(links[["Region", "Gene", "importance_R2G", "rho_R2G", "importance_TF2G", "
 1:222845-223345  GENE19        0.106138 0.677565        23.341037  0.862172            32</code></pre>
           </figure>
           <p>Each row is one link from the factor through a region to a gene. The columns ending in <code>R2G</code> are the region-to-gene importance and correlation, those ending in <code>TF2G</code> the TF-to-gene ones, from Chapter 12. <code>triplet_rank</code> combines the three kinds of evidence of Figure 12.1, the TF-to-gene importance, the region-to-gene importance and how well the region matches the factor's motifs, into one rank across all links of the table: the lower, the stronger, 0 being the strongest. Sorting by it puts the best-supported links first.</p>
-          <p>Notice what a single eRegulon can hold. One region can be linked to several genes, as <code>2:254856-255356</code> is here, and a factor can be among its own targets, as TF3 is: many factors regulate their own gene. To look at another eRegulon, set <code>eregulon</code> to its name from the summary, such as <code>eregulon = "TF1_direct_+/+"</code>, and run the block again. The regions of the strongest links are worth looking at in a genome browser such as IGV, next to the coverage tracks per cell type from Chapter 10.</p>
+          <p>Notice what a single eRegulon can hold. One region can be linked to several genes, as <code>2:254856-255356</code> is here, and a factor can be among its own targets, as TF3 is: many factors regulate their own gene. To look at another eRegulon, set <code>eregulon</code> to its name from the summary, such as <code>eregulon = "TF1_direct_+/+"</code>, and run the block from its second line on. The regions of the strongest links are worth looking at in a genome browser such as IGV, next to the coverage tracks per cell type from Chapter 10.</p>
         </section>
 
         <section aria-labelledby="networks">
@@ -602,7 +602,7 @@ for celltype in sorted(scplus_mdata.obs[group].unique()):
             <img src="../assets/img/fig-13-5-perturbation.svg" width="720" height="330" alt="Left, a knock-out spreading through gene models: TF1 is set to 0; in round 1 its targets geneA and TF2 fall; in round 2, through TF2's model, geneB falls and geneC rises. Right, a mock plot of log2 fold change against round of spreading in one cell type: geneA drops in round 1, geneB drops and geneC rises in round 2, and all three stay level afterwards.">
             <figcaption><span class="fig-num">Figure 13.5</span>How a simulated knock-out spreads, and a mock plot of its effect in one cell type. Notice when each gene changes: geneA in round 1, because its model uses TF1 directly; geneB and geneC only in round 2, through TF2. Once no new gene changes, the lines level off.</figcaption>
           </figure>
-          <p>Training thousands of models takes a long time, so this is a script you start and leave running. Save it as <code>simulate_perturbation.py</code> in <code>results/scenicplus</code>; the red values are the ones I used, with my 60 cores:</p>
+          <p>Training thousands of models takes a long time, so this is a script you start and leave running. Save it as <code>simulate_perturbation.py</code> in <code>results/scenicplus</code>; the red values are the ones I used, with my 60 cores and about <span class="swap">128</span> GB of memory:</p>
           <figure class="code" data-lang="python">
             <figcaption><span class="code-lang">Python</span><span>file: simulate_perturbation.py</span><a class="code-download" href="../pipeline/13-interpreting-the-results/simulate_perturbation.py" download>Download</a></figcaption>
             <pre><code>import pickle
@@ -699,10 +699,12 @@ for factor in factors:
             <li>The models predict the counts in <code>scRNA_counts</code>. They are trained in parallel on <code>n_cpu</code> cores, in small batches of genes, with a fixed random seed so that a second run gives the same models. They are saved as <code>regressors_10000.pkl</code> and reused on later runs, so simulating other factors does not train them again; delete the file to train new ones.</li>
             <li><code>simulate_perturbation</code> keeps every round. The log2 fold change adds a tiny number to both means so that a gene at 0 does not break it, leaves out genes not expressed in a cell type, and leaves out the factor itself, whose change is the knock-out.</li>
           </ul>
-          <p>Start it from <code>results/scenicplus</code>, where <a href="#load">13.2</a> put you; <code>TQDM_DISABLE=1</code> keeps thousands of progress bars out of the log:</p>
+          <p>Start it from a terminal, not from Python: leave the Python session with <code>exit()</code>, or open a second terminal. <code>TQDM_DISABLE=1</code> keeps thousands of progress bars out of the log:</p>
           <figure class="code" data-lang="bash">
-            <figcaption><span class="code-lang">Bash</span><span>terminal, <code>scenicplus</code> environment</span></figcaption>
-            <pre><code>TQDM_DISABLE=1 nohup python simulate_perturbation.py &gt; simulate_perturbation.log 2&gt;&amp;1 &amp;
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>cd "$HOME/multiome/results/scenicplus"
+source "$HOME/multiome/envs/scenicplus/bin/activate"
+TQDM_DISABLE=1 nohup python simulate_perturbation.py &gt; simulate_perturbation.log 2&gt;&amp;1 &amp;
 tail -f simulate_perturbation.log</code></pre>
           </figure>
           <p>In my runs, one knock-out took from about a minute, for a factor with few targets, to over six hours for a factor whose change reached most of the models, and each knock-out holds a copy of the expression matrix for every round in memory. The log prints the number of gene models, then one line per factor:</p>

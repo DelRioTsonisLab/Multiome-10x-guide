@@ -269,7 +269,7 @@
 
         <section aria-labelledby="why-files">
           <h2 id="why-files"><span class="secnum">9.1</span>Why the hand-off uses plain files</h2>
-          <p>R and Python keep single-cell data in different containers. In R it is the Seurat object you have built since Chapter 6; in Python it is an <strong>AnnData</strong> object, the format scanpy, pycisTopic and SCENIC+ all read. Converters that turn one into the other exist, but they depend on the exact versions of the packages on both sides, and when a version changes they can fail, or quietly drop or mislabel parts of the data, in ways that are hard to notice.</p>
+          <p>R and Python keep single-cell data in different containers. In R it is the Seurat object you have built since Chapter 6; in Python it is an <strong>AnnData</strong> object, the format that scanpy, Python's counterpart of Seurat, pycisTopic, the chromatin package of Chapter 10, and SCENIC+ all read. Converters that turn one into the other exist, but they depend on the exact versions of the packages on both sides, and when a version changes they can fail, or quietly drop or mislabel parts of the data, in ways that are hard to notice.</p>
           <p>Python does not need the Seurat object, only what you decided in R: which cells passed quality control, and what each one is. Those fit in two plain files. The counts themselves Python reads from Cell Ranger ARC's own file, the same one Chapter 6 started from, and joins the labels to them (Figure 9.1). Passing cells between steps as a plain table keyed by barcode is also how I moved cells between the steps of my own analysis.</p>
           <figure class="fig" id="fig-9-1">
             <img src="../assets/img/fig-9-1-handoff.svg" width="720" height="290" alt="Chapter 7's annotated object feeds two files written in R: sample1_barcodes.txt, one barcode per line, and sample1_cell_metadata.csv, with each cell's barcode, sample and cell type. In Python, Cell Ranger ARC's counts from Chapter 3 are joined with the metadata into sample1_rna.h5ad. The barcodes and metadata go on to Chapter 10, chromatin topics; the h5ad file goes to Chapter 12, SCENIC+.">
@@ -432,8 +432,8 @@ adata.write(handoff_dir / f"{sample}_rna.h5ad")</code></pre>
             <div>
               <p class="io-title">You now have</p>
               <ul>
-                <li><code>sample1_barcodes.txt</code> and <code>sample1_cell_metadata.csv</code> (used in Chapters 10 and 12)</li>
-                <li><code>sample1_rna.h5ad</code>, the RNA counts and labels of your cells (used in Chapter 12)</li>
+                <li><code>sample1_barcodes.txt</code> and <code>sample1_cell_metadata.csv</code> (used in Chapter 10)</li>
+                <li><code>sample1_rna.h5ad</code>, the RNA counts and labels of your cells (used in Chapters 11 and 12)</li>
               </ul>
             </div>
             <div>

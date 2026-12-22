@@ -254,7 +254,7 @@
             <p class="io-title">You will need</p>
             <ul>
               <li>A libraries CSV and FASTQ files for each sample (Chapter 2)</li>
-              <li>Cell Ranger ARC and its reference, and the velocyto environment (Chapter 1)</li>
+              <li>Cell Ranger ARC and its reference, the Ensembl GTF and the velocyto environment (Chapter 1)</li>
             </ul>
           </div>
           <div>
@@ -372,7 +372,7 @@ nohup bash -c 'for s in sample1 sample2 sample3; do bash run_cellranger_arc.sh "
                 <tr><td><code>web_summary.html</code></td><td>The quality report, to open in a browser</td><td>This chapter (<a href="#web-summary">3.4</a>)</td></tr>
                 <tr><td><code>summary.csv</code></td><td>The report's numbers as a table, including the estimated number of cells</td><td>Chapter 5</td></tr>
                 <tr><td><code>raw_feature_bc_matrix.h5</code></td><td>Gene and peak counts for every barcode, empty droplets included</td><td>Chapter 5</td></tr>
-                <tr><td><code>filtered_feature_bc_matrix.h5</code></td><td>The same counts, for the barcodes called as cells</td><td>Chapter 6 (when you skip Chapter 5) and Chapter 9</td></tr>
+                <tr><td><code>filtered_feature_bc_matrix.h5</code></td><td>The same counts, for the barcodes called as cells</td><td>Chapters 6 and 9; Chapter 6 reads its cells and peaks from it even when its RNA counts come from Chapter 5</td></tr>
                 <tr><td><code>filtered_feature_bc_matrix/</code></td><td>The same, as plain files; its <code>barcodes.tsv.gz</code> lists the cells</td><td>This chapter (<a href="#velocyto">3.5</a>) and Chapter 4</td></tr>
                 <tr><td><code>gex_possorted_bam.bam</code></td><td>Every aligned RNA read, sorted by position</td><td>This chapter (<a href="#velocyto">3.5</a>) and Chapter 4</td></tr>
                 <tr><td><code>atac_fragments.tsv.gz</code> and <code>.tbi</code></td><td>Every ATAC fragment and the barcode it came from, with its index</td><td>Chapters 6 and 10</td></tr>
@@ -386,7 +386,7 @@ nohup bash -c 'for s in sample1 sample2 sample3; do bash run_cellranger_arc.sh "
           <p>Leave all of them where they are: later chapters read them from this folder.</p>
           <details class="edge-case">
             <summary><span class="edge-tag">Edge case</span>If you want one combined dataset for all samples</summary>
-            <p>Cell Ranger ARC's <code>aggr</code> command combines the runs of several samples into one dataset, with one report, which is handy for a first look across samples. It reads a CSV with one row per sample, pointing at three files from each run. I ran it with <code>--normalize=none</code>, which keeps every read; the default, <code>depth</code>, throws away reads from deeper samples until all match, and the <a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/2.1/analysis/running-pipelines/aggregating-multiple-gem-wells-aggr">documentation</a> suggests <code>none</code> when you plan to deal with differences in depth later in the analysis. Souporcell and CellBender (Chapters 4 and 5) still run on each sample's own results.</p>
+            <p>Cell Ranger ARC's <code>aggr</code> command combines the runs of several samples into one dataset, with one report. With several samples, Chapters 6 to 9 start from this combined dataset; each barcode then ends in <code>-1</code>, <code>-2</code> and so on, numbered in the order of the CSV's rows. It reads a CSV with one row per sample, pointing at three files from each run. I ran it with <code>--normalize=none</code>, which keeps every read; the default, <code>depth</code>, throws away reads from deeper samples until all match, and the <a href="https://www.10xgenomics.com/support/software/cell-ranger-arc/2.1/analysis/running-pipelines/aggregating-multiple-gem-wells-aggr">documentation</a> suggests <code>none</code> when you plan to deal with differences in depth later in the analysis. Souporcell and CellBender (Chapters 4 and 5) still run on each sample's own results.</p>
             <figure class="code" data-lang="bash">
               <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
               <pre><code>cd "$RESULTS_DIR"
@@ -519,7 +519,7 @@ tail -f "$SAMPLE.log"</code></pre>
           <p>The size is the number of genes, then the number of cells, which should be close to Cell Ranger ARC's estimated number of cells. The layers are <code>spliced</code>, <code>unspliced</code> and <code>ambiguous</code> (molecules velocyto could not place), plus one with an empty name, which holds their sum. The cell names look like <code>sample1:AAACAGCCAAACATAGx</code>: velocyto puts the sample name in front of the barcode and replaces its <code>-1</code> ending with <code>x</code>, so Chapter 8 converts them back before matching the cells to the rest of the analysis.</p>
           <details class="edge-case">
             <summary><span class="edge-tag">Edge case</span>If you have several samples</summary>
-            <p>Run them one after another. Each run sorts with up to 32 GB of memory, so if your server has enough, you can also start them at the same time, as I did with mine.</p>
+            <p>The block below runs them one after another. Each run sorts with up to 32 GB of memory, so if your server has enough, you can start them at the same time instead, as I did with mine, with one line per sample such as <code>nohup bash run_velocyto.sh sample1 &gt; sample1.log 2&gt;&amp;1 &amp;</code>.</p>
             <figure class="code" data-lang="bash">
               <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
               <pre><code>cd "$VELOCYTO_DIR"
@@ -549,6 +549,12 @@ nohup bash -c 'for s in sample1 sample2 sample3; do bash run_velocyto.sh "$s" &g
             <li>you have written down the estimated number of cells;</li>
             <li>its loom file is in <code>$VELOCYTO_DIR</code> and shows the <code>spliced</code> and <code>unspliced</code> layers.</li>
           </ul>
+          <p>Signs that something went wrong, and what to do:</p>
+          <ul>
+            <li><strong>The log ends with an error:</strong> its last lines name the cause; the edge case in <a href="#run">3.2</a> covers a run that stops partway.</li>
+            <li><strong>Key metrics are yellow or red, or the cells merge into the background:</strong> read the explanations in <a href="#web-summary">3.4</a> and its edge case before going on.</li>
+            <li><strong>velocyto stops, or no loom file appears:</strong> the edge cases of <a href="#velocyto">3.5</a> cover an interrupted sort and errors from samtools.</li>
+          </ul>
           <div class="io">
             <div>
               <p class="io-title">You now have</p>
@@ -557,6 +563,7 @@ nohup bash -c 'for s in sample1 sample2 sample3; do bash run_velocyto.sh "$s" &g
                 <li>A loom file per sample (used for spliced and unspliced RNA in Chapter 8)</li>
                 <li>The raw matrix and estimated number of cells (used in Chapter 5)</li>
                 <li>The filtered matrix and ATAC fragments (used in Chapters 6, 9 and 10)</li>
+                <li>With several samples, the combined <code>all_samples</code> dataset from <code>aggr</code> (used in Chapters 6 to 10)</li>
               </ul>
             </div>
             <div>

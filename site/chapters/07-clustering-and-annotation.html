@@ -272,7 +272,7 @@
           <p>Chapter 6 left you with cells you trust. Now they need sorting into groups that mean something biologically. That takes three steps:</p>
           <ol>
             <li><strong>Reduce each kind of data.</strong> Each cell has thousands of genes and tens of thousands of peaks. Both are summarised in a few dozen numbers per cell: <strong>principal components</strong> for the RNA and <strong>LSI components</strong> for the chromatin (latent semantic indexing, the chromatin equivalent; both are explained below).</li>
-            <li><strong>Combine them with weighted nearest neighbours</strong> (<strong>WNN</strong>). For every cell, WNN finds its most similar cells by RNA and by chromatin, and learns for that cell which of the two is more informative (Figure 7.1). The combined neighbours form one graph: the clustering groups cells on it, and the <strong>UMAP</strong>, the two-dimensional map you will look at, is drawn from it.</li>
+            <li><strong>Combine them with weighted nearest neighbours</strong> (<strong>WNN</strong>). For every cell, WNN finds its most similar cells by RNA and by chromatin, and learns for that cell which of the two is more informative (Figure 7.1). The combined neighbours form one graph, a network linking each cell to its most similar cells: the clustering groups cells on it, and the <strong>UMAP</strong>, the two-dimensional map you will look at, is drawn from it.</li>
             <li><strong>Name the clusters, by hand.</strong> A cluster is only a number until you look at which genes mark it. Nothing in this chapter names cells automatically: the code draws dot plots and expression plots, you go through them cluster by cluster and decide, and the code records your decisions.</li>
           </ol>
           <figure class="fig" id="fig-7-1">
@@ -326,7 +326,7 @@ ggsave(file.path(annotation_dir, paste0(sample, "_elbow_rna.png")), ElbowPlot(ob
 
         <section aria-labelledby="chromatin">
           <h2 id="chromatin"><span class="secnum">7.3</span>Reduce the chromatin</h2>
-          <p>Chromatin data is too sparse for PCA: in each cell most peaks have no fragment at all. Signac's answer is <strong>LSI</strong>. <strong>TF-IDF</strong> first weighs every peak by how specific it is, so a peak open in few cells counts for more than one open everywhere; <code>FindTopFeatures</code> keeps all but the rarest 5% of peaks; and a singular value decomposition, <code>RunSVD</code>, summarises them in LSI components:</p>
+          <p>Chromatin data is too sparse for PCA: in each cell most peaks have no fragment at all. Signac's answer is <strong>LSI</strong>. <strong>TF-IDF</strong> (term frequency-inverse document frequency) first weighs every peak by how specific it is, so a peak open in few cells counts for more than one open everywhere; <code>FindTopFeatures</code> keeps all but the rarest 5% of peaks; and a singular value decomposition, <code>RunSVD</code>, summarises them in LSI components:</p>
           <figure class="code" data-lang="r">
             <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
             <pre><code>DefaultAssay(obj) &lt;- "ATAC"
@@ -367,7 +367,7 @@ obj &lt;- RunUMAP(obj, reduction = "lsi", dims = 2:<span class="swap">50</span>,
 
         <section aria-labelledby="clusters">
           <h2 id="clusters"><span class="secnum">7.5</span>Cluster the cells</h2>
-          <p>Clustering cuts the WNN graph into groups of cells more connected to each other than to the rest. How many groups you get depends on the <strong>resolution</strong>: higher values give more, smaller clusters. There is no correct value to know in advance, so I ran several and compared them. <code>algorithm = 4</code> is the Leiden method, which I used:</p>
+          <p>Clustering cuts the WNN graph into groups of cells more connected to each other than to the rest. How many groups you get depends on the <strong>resolution</strong>: higher values give more, smaller clusters. There is no correct value to know in advance, so I ran several and compared them. <code>algorithm = 4</code> is the Leiden method, a way of finding tightly connected groups in a graph, which I used:</p>
           <figure class="code" data-lang="r">
             <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
             <pre><code>obj &lt;- FindClusters(obj, graph.name = "wsnn", algorithm = 4, resolution = c(<span class="swap">0.8, 1, 1.2, 1.5, 2</span>), verbose = FALSE)
@@ -423,15 +423,11 @@ table(Idents(obj), obj$individual)</code></pre>
           </ul>
           <details class="edge-case">
             <summary><span class="edge-tag">Edge case</span>If a cluster seems to mix two cell types</summary>
-            <p>Raise the resolution, or split only that cluster with <code>FindSubCluster</code>, which reclusters its cells on the same graph. For example, for cluster 3: <code>obj &lt;- FindSubCluster(obj, cluster = "3", graph.name = "wsnn", subcluster.name = "sub_cluster", resolution = 0.5)</code>; the result is a new column, <code>sub_cluster</code>, with names such as <code>3_0</code> and <code>3_1</code> for the parts.</p>
+            <p>Raise the resolution, or split only that cluster with <code>FindSubCluster</code>, which reclusters its cells on the same graph. For example, for cluster 3: <code>obj &lt;- FindSubCluster(obj, cluster = "3", graph.name = "wsnn", subcluster.name = "sub_cluster", resolution = 0.5)</code>; the result is a new column, <code>sub_cluster</code>, with names such as <code>3_0</code> and <code>3_1</code> for the parts. To use them, set <code>Idents(obj) &lt;- "sub_cluster"</code>, run the evidence blocks of <a href="#evidence">7.6</a> again, and name the new clusters, such as <code>"3_0"</code>, in <code>cell_types</code> in <a href="#name">7.7</a>.</p>
           </details>
           <details class="edge-case">
             <summary><span class="edge-tag">Edge case</span>If your library holds a single individual</summary>
             <p>Leave out the <code>DimPlot</code> coloured by <code>individual</code> and the last table: there is no <code>individual</code> column to show.</p>
-          </details>
-          <details class="edge-case">
-            <summary><span class="edge-tag">Edge case</span>If you have several samples</summary>
-            <p>Colour the WNN map by sample too, with <code>group.by = "orig.ident"</code>, as I did with my conditions. If one sample forms an island of its own while the others mix, look at it carefully: it may be real biology, such as a treatment or a stage, or a batch difference from how it was processed.</p>
           </details>
         </section>
 
@@ -549,7 +545,7 @@ ggsave(file.path(annotation_dir, paste0(sample, "_marker_dotplot_activity.png"))
   )
 }</code></pre>
           </figure>
-          <p>Each track is one cluster. Look for peaks that are tall in the clusters that express the gene and low in the others, at its promoter and sometimes at a distant region that may be an enhancer; peaks open in every cluster say nothing about cell type (Figure 7.8).</p>
+          <p>Each track is one cluster. Look for peaks that are tall in the clusters that express the gene and low in the others, at its promoter, where the gene starts, and sometimes at a distant region that may be an enhancer, a region that raises the gene's expression from further away; peaks open in every cluster say nothing about cell type (Figure 7.8).</p>
           <figure class="fig" id="fig-7-8">
             <img src="../assets/img/fig-7-8-coverage.svg" width="720" height="300" alt="Chromatin signal around simulated geneA for clusters 0 to 3, one track per cluster, above the gene's exons. Cluster 2 has a tall peak at the promoter and another at a possible enhancer inside the gene; the other clusters are low there. A peak further right is open in every cluster. A side panel shows geneA expression, high only in cluster 2.">
             <figcaption><span class="fig-num">Figure 7.8</span>A mock coverage plot at a marker gene. Look for peaks that are open only in the cluster that expresses the gene, here cluster 2 at the promoter and a possible enhancer; that agreement between chromatin and expression is strong support for a label.</figcaption>
@@ -620,6 +616,12 @@ ggsave(file.path(annotation_dir, paste0(sample, "_celltype_dotplot.png")), DotPl
             <li>no cluster is defined only by UMIs or the mitochondrial share;</li>
             <li>every name you gave is supported by its markers in the dot plot, the stacked violins and the gene-by-gene maps, and ideally by the chromatin too, and clusters you could not name are <code>unassigned</code>;</li>
             <li><code>sample1_annotated.rds</code> is in <code>results/annotation</code>.</li>
+          </ul>
+          <p>Signs that something went wrong, and what to do:</p>
+          <ul>
+            <li><strong>A cluster stands out only by UMIs, the mitochondrial share or another quality measure:</strong> it is probably junk that <a href="06-quality-control.html#junk-clusters">6.4</a> missed. Add it to <code>junk_clusters</code> there and run Chapters 6 and 7 again.</li>
+            <li><strong>In a pooled library, a cluster holds cells of one individual only:</strong> compare that individual's quality measures in the violins split by individual in Chapter 6; it may be a difference between individuals rather than a cell type.</li>
+            <li><strong>LSI component 1 does not follow depth:</strong> keep it, using components 1 to 50 in <code>FindMultiModalNeighbors</code> and in <code>umap_atac</code>.</li>
           </ul>
           <div class="io">
             <div>

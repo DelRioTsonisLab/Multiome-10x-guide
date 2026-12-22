@@ -335,7 +335,7 @@ cd "$OUT_DIR"
             <li><code>--posterior-batch-size</code> sets how many cells CellBender handles at once in its last step, which is where it uses the most GPU memory. The default is 128; I used <span class="swap">512</span>, which my GPUs had the memory for and which makes that step faster.</li>
             <li>The last line rewrites the cells-only output, <code>output_filtered.h5</code>, into <code>output_filtered_seurat.h5</code>. CellBender's files hold extra information that Seurat's reader does not expect; CellBender's <a href="https://cellbender.readthedocs.io/en/v0.3.2/tutorial/index.html">tutorial</a> recommends this <code>ptrepack</code> command, from the PyTables package installed with CellBender, to make a file Seurat can read.</li>
           </ul>
-          <p>Everything else stays at CellBender's defaults, as I left it: 150 rounds of training (<strong>epochs</strong>), a learning rate of 0.0001, and a target false positive rate of 0.01, explained in <a href="#outputs">5.3</a>. Cell Ranger ARC's raw matrix holds peaks as well as genes, and I let CellBender read both, which is its default. Its troubleshooting page notes that the many peaks make a run much longer, and that leaving them out with <code>--exclude-feature-types Peaks</code> is fine: they are then copied to the output unchanged. Chapter 6 takes the chromatin data from Cell Ranger ARC's own files, so either way works.</p>
+          <p>Everything else stays at CellBender's defaults, as I left it: 150 rounds of training (<strong>epochs</strong>), a learning rate, how big a step the training takes each time it adjusts the model, of 0.0001, and a target false positive rate of 0.01, explained in <a href="#outputs">5.3</a>. Cell Ranger ARC's raw matrix holds peaks as well as genes, and I let CellBender read both, which is its default. Its troubleshooting page notes that the many peaks make a run much longer, and that leaving them out with <code>--exclude-feature-types Peaks</code> is fine: they are then copied to the output unchanged. Chapter 6 takes the chromatin data from Cell Ranger ARC's own files, so either way works.</p>
           <p>Now start the run and follow its log:</p>
           <figure class="code" data-lang="bash">
             <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
@@ -413,10 +413,11 @@ scp "$CELLBENDER_DIR/run_cellbender.sh" you@gpu-server:~/multiome/results/cellbe
           <p>CellBender also decides which droplets hold cells, from the RNA alone. It gives a high probability to any droplet that does not look like pure background, so it often calls more cells than Cell Ranger ARC did. That is expected: Chapter 6 keeps the cells Cell Ranger ARC called from both RNA and chromatin, and takes only their counts from CellBender's file.</p>
           <details class="edge-case">
             <summary><span class="edge-tag">Edge case</span>If you want to remove more background</summary>
-            <p>The <strong>false positive rate</strong>, <code>--fpr</code>, sets how much real signal CellBender may remove along with the background. Its default, 0.01, is what the documentation calls a fairly conservative setting, appropriate for most analyses; 0.05 or 0.1 remove more background at the cost of some signal. CellBender's help adds that 0 suits a group of samples that will be compared together for differential expression. You do not need to train again. Copy the first results aside, add <code>--fpr 0.05</code> to the <code>cellbender</code> command in the script, and start it again in the same folder: CellBender reuses <code>ckpt.tar.gz</code>, whose match ignores the false positive rate, and only writes the new counts over the old ones.</p>
+            <p>The <strong>false positive rate</strong>, <code>--fpr</code>, sets how much real signal CellBender may remove along with the background. Its default, 0.01, is what the documentation calls a fairly conservative setting, appropriate for most analyses; 0.05 or 0.1 remove more background at the cost of some signal. CellBender's help adds that 0 suits a group of samples that will be compared together for differential expression. You do not need to train again. Copy the first results aside, add <code>--fpr 0.05</code> to the <code>cellbender</code> command in the script, and start it again in the same folder: CellBender reuses <code>ckpt.tar.gz</code>, whose match ignores the false positive rate, and only writes the new counts over the old ones. The converted file is removed first, because ptrepack does not write over an existing one.</p>
             <figure class="code" data-lang="bash">
               <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
               <pre><code>cp -r "$CELLBENDER_DIR/$SAMPLE" "$CELLBENDER_DIR/${SAMPLE}_fpr001"
+rm "$CELLBENDER_DIR/$SAMPLE/output_filtered_seurat.h5"
 cd "$CELLBENDER_DIR"
 nohup bash run_cellbender.sh "$SAMPLE" "$EXPECTED_CELLS" &gt; "$SAMPLE.log" 2&gt;&amp;1 &amp;</code></pre>
             </figure>
@@ -466,11 +467,18 @@ nohup bash run_cellbender.sh "$SAMPLE" "$EXPECTED_CELLS" &gt; "$SAMPLE.log" 2&gt
             <li>the report raises no warning you have not looked into, the learning curve levels off without large dips, and the cell probabilities sit near 0 or 1;</li>
             <li><code>found_cells</code> is at least close to Cell Ranger ARC's estimate, and the share of counts removed fits what the ambient plateau suggested: small for a clean sample, larger for one with a lot of background.</li>
           </ul>
+          <p>Signs that something went wrong, and what to do:</p>
+          <ul>
+            <li><strong>The run stops with an error:</strong> its log names the cause; the edge cases of <a href="#run">5.2</a> cover running out of GPU memory and a run that stops partway.</li>
+            <li><strong>The learning curve has large dips, or the report warns about it:</strong> run again with a lower learning rate, as the edge case of <a href="#check">5.4</a> shows.</li>
+            <li><strong><code>found_cells</code> is far from Cell Ranger ARC's estimate:</strong> check the expected number of cells you gave the script.</li>
+            <li><strong>The results do not convince you:</strong> Chapter 6 uses Cell Ranger ARC's own counts by default, so you can go on without CellBender's.</li>
+          </ul>
           <div class="io">
             <div>
               <p class="io-title">You now have</p>
               <ul>
-                <li><code>output_filtered_seurat.h5</code> for each sample (used in Chapter 6)</li>
+                <li><code>output_filtered_seurat.h5</code> for each sample (used in Chapter 6 when you set <code>rna_source</code> to <code>"cellbender"</code> in 6.2)</li>
                 <li>CellBender's report and metrics, to compare with what you see in Chapter 6</li>
               </ul>
             </div>

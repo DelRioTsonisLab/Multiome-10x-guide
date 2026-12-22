@@ -256,7 +256,7 @@
               <li>Cell Ranger ARC's filtered matrix and fragments file for each sample (Chapter 3)</li>
               <li>souporcell's <code>clusters.tsv</code> for each pooled library (Chapter 4)</li>
               <li>CellBender's corrected counts, if you ran Chapter 5</li>
-              <li>The GTF, <code>chrom_sizes.tsv</code> and the <code>multiome-r</code> environment (Chapter 1)</li>
+              <li>The Ensembl GTF, the file of gene positions, <code>chrom_sizes.tsv</code> and the <code>multiome-r</code> environment (Chapter 1)</li>
             </ul>
           </div>
           <div>
@@ -279,9 +279,9 @@
           </ul>
           <p>For the chromatin, three more:</p>
           <ul>
-            <li><strong>Fragments in peaks</strong> (<code>nCount_ATAC</code>), read like the UMIs: too few or too many are both suspicious.</li>
-            <li><strong>TSS enrichment</strong> (<code>TSS.enrichment</code>), how much more signal sits at gene start sites than in the DNA around them, measured per cell. A real nucleus has open chromatin at the start sites of its active genes; a low score means mostly background.</li>
-            <li><strong>Nucleosome signal</strong> (<code>nucleosome_signal</code>). DNA is wrapped around <strong>nucleosomes</strong>, and Tn5 cuts mostly between them, so fragment lengths come in steps: shorter than one nucleosome, then spanning one, two or three (Figure 6.2). Signac's nucleosome signal is the number of fragments spanning one nucleosome divided by the number of nucleosome-free ones; a high ratio is a sign of a poor sample.</li>
+            <li><strong>Transposition events in peaks</strong> (<code>nCount_ATAC</code>), the Tn5 cuts that fall in the peaks, the regions where Cell Ranger ARC found open DNA; read them like the UMIs: too few or too many are both suspicious.</li>
+            <li><strong>TSS enrichment</strong> (<code>TSS.enrichment</code>), how much more signal sits at transcription start sites (TSS), where genes start, than in the DNA around them, measured per cell. A real nucleus has open chromatin at the start sites of its active genes; a low score means mostly background.</li>
+            <li><strong>Nucleosome signal</strong> (<code>nucleosome_signal</code>). DNA is wrapped around <strong>nucleosomes</strong>, and Tn5, the enzyme that makes the ATAC library (Chapter 2), cuts mostly between them, so fragment lengths come in steps: shorter than one nucleosome, then spanning one, two or three (Figure 6.2). Signac's nucleosome signal is the number of fragments spanning one nucleosome divided by the number of nucleosome-free ones; a high ratio is a sign of a poor sample.</li>
           </ul>
           <p>Figure 6.1 shows how thresholds on these numbers separate the cells you keep from the ones you remove.</p>
           <figure class="fig" id="fig-6-1">
@@ -682,7 +682,7 @@ with(atac_data, c(
   kept = sum(kept)
 ))</code></pre>
           </figure>
-          <p>The second line treats a cell whose nucleosome signal could not be computed, because it had no nucleosome-free fragments, as not kept. Next, the three distributions with your thresholds:</p>
+          <p>The <code>is.na</code> line treats a cell whose nucleosome signal could not be computed, because it had no nucleosome-free fragments, as not kept. Next, the three distributions with your thresholds:</p>
           <figure class="code" data-lang="r">
             <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
             <pre><code>atac_thresholds &lt;- data.frame(
