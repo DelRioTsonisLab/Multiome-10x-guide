@@ -216,7 +216,7 @@ def roadmap() -> str:
                         "Python · optional; CellBender on a GPU", 5, dashed=True)
 
     spine = [
-        (y_ch6, "Ch 6 · Joint quality control", "R · Seurat + Signac", 6),
+        (y_ch6, "Ch 6 · Quality control", "R · Seurat + Signac", 6),
         (y_ch7, "Ch 7 · Clustering and annotation", "R · Seurat + Signac", 7),
         (y_ch9, "Ch 9 · Handing off to Python", "R → Python · plain files", 9),
         (y_ch10, "Ch 10 · Chromatin topics", "Python · pycisTopic", 10),
@@ -1676,9 +1676,9 @@ def tss_profile() -> str:
     )
 
 
-def threshold_histograms() -> str:
-    rng = random.Random(SEED + 8)
-    width, height = 720, 440
+def threshold_histograms(part: int) -> str:
+    rng = random.Random(SEED + 8 + part)
+    width, height = 720, 262
     c6 = chapter_colors(6)
     panels = (
         ("nCount_RNA", lambda: 10 ** rng.gauss(3.6, 0.32), (0, 22000), (900, 20000),
@@ -1696,7 +1696,7 @@ def threshold_histograms() -> str:
     )
     body: list[str] = []
     pw, ph, gx, gy = 188, 130, 38, 74
-    for i, (name, draw, xr, cuts, ticks) in enumerate(panels):
+    for i, (name, draw, xr, cuts, ticks) in enumerate(panels[part * 3:(part + 1) * 3]):
         col, row = i % 3, i // 3
         left = 56 + col * (pw + gx)
         top = 40 + row * (ph + gy)
@@ -1741,11 +1741,13 @@ def threshold_histograms() -> str:
     body.append(simulated_label(width, height))
     return svg(
         width, height,
-        "Mock histograms of the six QC metrics with thresholds",
-        "Six histograms of simulated cells: RNA UMIs, genes, mitochondrial percentage, "
-        "ATAC fragments in peaks, TSS enrichment and nucleosome signal. Dashed lines mark "
-        "the thresholds; each cuts off a thin tail, and the bulk of every distribution "
-        "lies between them.",
+        ("Mock histograms of the RNA QC metrics with thresholds", "Mock histograms of the "
+         "chromatin QC metrics with thresholds")[part],
+        ("Three histograms of simulated cells: RNA UMIs, genes and mitochondrial "
+         "percentage.", "Three histograms of simulated cells: ATAC fragments in peaks, "
+         "TSS enrichment and nucleosome signal.")[part]
+        + " Dashed lines mark the thresholds; each cuts off a thin tail, and the bulk "
+        "of every distribution lies on the kept side.",
         body,
     )
 
@@ -1774,8 +1776,6 @@ def joint_counts() -> str:
         pts.append((x, 0.7 * x + 1.25 + rng.gauss(0, 0.18), True))
     for _ in range(35):
         pts.append((rng.gauss(3.5, 0.3), rng.gauss(2.55, 0.15), False))
-    for _ in range(35):
-        pts.append((rng.gauss(2.7, 0.12), rng.gauss(3.8, 0.3), False))
     for _ in range(10):
         x = rng.gauss(4.5, 0.1)
         pts.append((x, 0.7 * x + 1.35 + rng.gauss(0, 0.1), False))
@@ -1784,23 +1784,24 @@ def joint_counts() -> str:
         y = min(max(y, yr[0] + 0.03), yr[1] - 0.03)
         body.append(f'<circle cx="{px(x):.1f}" cy="{py(y):.1f}" r="2.5" '
                     f'fill="{kept if ok else removed}" fill-opacity="0.9"/>')
-    notes = ((3.5, 2.28, "good RNA, too few fragments"), (2.7, 4.35, "good chromatin, few UMIs"),
-             (4.55, 4.95, "high on both"))
+    notes = ((3.5, 2.28, "good RNA, too few fragments"), (4.55, 4.95, "too many fragments"))
     for x, y, label in notes:
         body.append(text(px(x), py(y), label, size=11.5, anchor="middle", weight=600,
                          halo=True))
     body.append(f'<circle cx="566" cy="120" r="4" fill="{kept}"/>')
-    body.append(text(576, 124.5, "passes every threshold", size=12))
-    body.append(f'<circle cx="566" cy="146" r="4" fill="{removed}"/>')
-    body.append(text(576, 150.5, "fails at least one", size=12))
+    body.append(text(576, 124.5, "passes the chromatin", size=12))
+    body.append(text(576, 139.5, "thresholds too", size=12))
+    body.append(f'<circle cx="566" cy="166" r="4" fill="{removed}"/>')
+    body.append(text(576, 170.5, "fails a chromatin", size=12))
+    body.append(text(576, 185.5, "threshold", size=12))
     body.append(simulated_label(width, height))
     return svg(
         width, height,
         "Mock RNA against chromatin counts",
-        "Simulated cells plotted by RNA UMIs against ATAC fragments in peaks, both on log "
-        "scales. Most cells form a diagonal cloud and pass every threshold. Three groups "
-        "fail: cells with normal RNA but too few fragments, cells with normal chromatin "
-        "but few UMIs, and a few cells high on both.",
+        "Simulated cells that passed the RNA checks, plotted by RNA UMIs against ATAC "
+        "fragments in peaks, both on log scales. Most form a diagonal cloud and pass the "
+        "chromatin thresholds too. Two groups fail: cells with normal RNA but too few "
+        "fragments, and a few cells with too many fragments.",
         body,
     )
 
@@ -1887,9 +1888,9 @@ def violin_path(cx: float, values: list[float], lo: float, hi: float, top: float
     return "M" + " L".join(f"{px:.1f},{py:.1f}" for px, py in pts) + " Z"
 
 
-def qc_violins() -> str:
-    rng = random.Random(SEED + 11)
-    width, height = 720, 470
+def qc_violins(part: int) -> str:
+    rng = random.Random(SEED + 11 + part)
+    width, height = 720, 262
     c6 = chapter_colors(6)
     before_col, after_col = "#c9c9c9", c6["mark"]
     rows = (
@@ -1912,7 +1913,7 @@ def qc_violins() -> str:
     )
     body: list[str] = []
     pw, ph, gx = 196, 150, 36
-    for r, (row_title, panels) in enumerate(rows):
+    for r, (row_title, panels) in enumerate(rows[part:part + 1]):
         top0 = 40 + r * 205
         body.append(text(20, top0 - 14, row_title, size=13.5, weight=600))
         for i, (name, draw, rng_y, keep, scale) in enumerate(panels):
@@ -1943,12 +1944,14 @@ def qc_violins() -> str:
     body.append(simulated_label(width, height))
     return svg(
         width, height,
-        "Mock QC violin plots before and after filtering",
-        "Two rows of violin plots of simulated cells. RNA row: UMIs, genes and "
-        "mitochondrial percentage; chromatin row: fragments in peaks, TSS enrichment and "
-        "nucleosome signal. Each panel shows a grey violin before filtering, with long "
-        "thin tails, next to a coloured violin after filtering, whose body is the same but "
-        "whose tails are trimmed.",
+        ("Mock RNA QC violin plots before and after filtering",
+         "Mock chromatin QC violin plots before and after filtering")[part],
+        ("Violin plots of simulated cells for UMIs, genes and mitochondrial percentage.",
+         "Violin plots of simulated cells for fragments in peaks, TSS enrichment and "
+         "nucleosome signal.")[part]
+        + " Each panel shows a grey violin before filtering, with long thin tails, next "
+        "to a coloured violin after filtering, whose body is the same but whose tails are "
+        "trimmed.",
         body,
     )
 
@@ -2029,13 +2032,15 @@ FIGURES = {
     "fig-5-2-barcode-rank.svg": barcode_rank,
     "fig-6-1-qc-scatter.svg": qc_scatter,
     "fig-6-2-fragment-lengths.svg": fragment_lengths,
-    "fig-6-3-violins.svg": qc_violins,
+    "fig-6-3-violins-rna.svg": lambda: qc_violins(0),
     "fig-6-4-rna-mt.svg": rna_mt_scatter,
-    "fig-6-5-tss-profile.svg": tss_profile,
-    "fig-6-6-thresholds.svg": threshold_histograms,
-    "fig-6-7-rna-vs-atac.svg": joint_counts,
-    "fig-6-8-pca.svg": pca_qc,
-    "fig-6-9-junk-umap.svg": junk_umap,
+    "fig-6-5-thresholds-rna.svg": lambda: threshold_histograms(0),
+    "fig-6-6-pca.svg": pca_qc,
+    "fig-6-7-junk-umap.svg": junk_umap,
+    "fig-6-8-violins-atac.svg": lambda: qc_violins(1),
+    "fig-6-9-tss-profile.svg": tss_profile,
+    "fig-6-10-thresholds-atac.svg": lambda: threshold_histograms(1),
+    "fig-6-11-rna-vs-atac.svg": joint_counts,
 }
 
 
