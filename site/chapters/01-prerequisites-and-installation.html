@@ -157,7 +157,19 @@
         </ol>
         <p class="toc-part"><span>Part IV</span> Gene regulatory networks</p>
         <ol>
-          <li class="toc-planned" data-chapter="10"><span class="planned"><span class="num">10</span><span>Chromatin topics</span><span class="tag">planned</span></span></li>
+          <li class="toc-chapter" data-chapter="10">
+            <div class="toc-row"><a href="../chapters/10-chromatin-topics.html"><span class="num">10</span><span>Chromatin topics</span></a></div>
+            <ol class="subchapters" id="toc-ch-10">
+              <li><a href="../chapters/10-chromatin-topics.html#what-topics-are">10.1 What topic modelling finds</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#peaks">10.2 Call peaks for each cell type</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#object">10.3 Count fragments in the consensus peaks</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#topics">10.4 Find topics with Mallet</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#choose">10.5 Choose a model and look at the topics</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#region-sets">10.6 Write the region sets</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#checkpoint">10.7 Checkpoint</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#further-reading">10.8 Further reading</a></li>
+            </ol>
+          </li>
           <li class="toc-planned" data-chapter="11"><span class="planned"><span class="num">11</span><span>Motif enrichment</span><span class="tag">planned</span></span></li>
           <li class="toc-planned" data-chapter="12"><span class="planned"><span class="num">12</span><span>SCENIC+</span><span class="tag">planned</span></span></li>
           <li class="toc-planned" data-chapter="13"><span class="planned"><span class="num">13</span><span>Interpreting the results</span><span class="tag">planned</span></span></li>
@@ -188,7 +200,7 @@
               <li data-chapter="7"><a class="segment" href="../chapters/07-clustering-and-annotation.html" title="Chapter 7 · Clustering and annotation"><span class="visually-hidden">Chapter 7 · Clustering and annotation</span></a></li>
               <li data-chapter="8"><a class="segment" href="../chapters/08-side-analyses.html" title="Chapter 8 · Side analyses in R (optional)"><span class="visually-hidden">Chapter 8 · Side analyses in R (optional)</span></a></li>
               <li data-chapter="9"><a class="segment" href="../chapters/09-handing-off-to-python.html" title="Chapter 9 · Handing off to Python"><span class="visually-hidden">Chapter 9 · Handing off to Python</span></a></li>
-              <li data-chapter="10" class="is-planned"><span class="segment" title="Chapter 10 · Chromatin topics (planned)"><span class="visually-hidden">Chapter 10 · Chromatin topics (planned)</span></span></li>
+              <li data-chapter="10"><a class="segment" href="../chapters/10-chromatin-topics.html" title="Chapter 10 · Chromatin topics"><span class="visually-hidden">Chapter 10 · Chromatin topics</span></a></li>
               <li data-chapter="11" class="is-planned"><span class="segment" title="Chapter 11 · Motif enrichment (planned)"><span class="visually-hidden">Chapter 11 · Motif enrichment (planned)</span></span></li>
               <li data-chapter="12" class="is-planned"><span class="segment" title="Chapter 12 · SCENIC+ (planned)"><span class="visually-hidden">Chapter 12 · SCENIC+ (planned)</span></span></li>
               <li data-chapter="13" class="is-planned"><span class="segment" title="Chapter 13 · Interpreting the results (planned)"><span class="visually-hidden">Chapter 13 · Interpreting the results (planned)</span></span></li>
@@ -603,7 +615,7 @@ Rscript -e 'stopifnot(reticulate::py_module_available("umap")); cat("umap-learn 
 
         <section aria-labelledby="python-environment">
           <h2 id="python-environment"><span class="secnum">1.7</span>Create the SCENIC+ environment</h2>
-          <p>Chapters 9 to 13 use <strong>SCENIC+</strong> and the tools it is built on: <strong>pycisTopic</strong> for chromatin topics, <strong>pycistarget</strong> for motif enrichment, and <strong>MACS2</strong> for peak calling. Installing SCENIC+ brings all of them in. The steps follow the SCENIC+ installation page, with three changes: uv in place of conda, a fixed Python version, and a fixed commit (one exact snapshot of the code) instead of the development branch. The commit is the one I used, from SCENIC+'s main branch:</p>
+          <p>Chapters 9 to 13 use <strong>SCENIC+</strong> and the tools it is built on: <strong>pycisTopic</strong> for chromatin topics, <strong>pycistarget</strong> for motif enrichment, and <strong>MACS2</strong> for peak calling. Installing SCENIC+ brings all of them in. The steps follow the SCENIC+ installation page, with three changes: uv in place of conda, a fixed Python version, and a fixed commit (one exact snapshot of the code) instead of the development branch, plus three version limits explained below the block. The commit is the one I used, from SCENIC+'s main branch:</p>
           <figure class="code" data-lang="bash">
             <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
             <pre><code>cd "$TOOLS_DIR"
@@ -612,11 +624,19 @@ cd scenicplus
 git checkout <span class="swap">840dab85de3044846234c157e327b6ea0290abfb</span>
 uv venv --python 3.11.8 "$ENVS_DIR/scenicplus"
 source "$ENVS_DIR/scenicplus/bin/activate"
-uv pip install .
+echo "pycistarget @ git+https://github.com/aertslab/pycistarget@5aa517604e4842539a7531c16905825dc7cb80fb" &gt; overrides.txt
+echo "setuptools&lt;82" &gt; build-constraints.txt
+uv pip install . --override overrides.txt --build-constraint build-constraints.txt
 uv pip install "numpy&lt;2.0.0" "pandas&lt;3.0" "pyarrow&gt;=7.0.0" "numba&gt;=0.55.1" \
-  "dask==<span class="swap">2024.5.0</span>" "ruamel.yaml==<span class="swap">0.19.1</span>" "flatbuffers==<span class="swap">25.12.19</span>" "scatac_fragment_tools==<span class="swap">0.1.5</span>"</code></pre>
+  "dask==<span class="swap">2024.5.0</span>" "ruamel.yaml==<span class="swap">0.19.1</span>" "flatbuffers==<span class="swap">25.12.19</span>" "scatac_fragment_tools==<span class="swap">0.1.5</span>" \
+  "polars&lt;2" "setuptools&lt;82"</code></pre>
           </figure>
-          <p>The second <code>uv pip install</code> adds the packages the motif-database scripts below need (pyarrow, numba and flatbuffers, with NumPy and pandas held to versions SCENIC+ works with), plus the other packages and versions I ran SCENIC+ with.</p>
+          <p>The second <code>uv pip install</code> adds the packages the motif-database scripts below need (pyarrow, numba and flatbuffers, with NumPy and pandas held to versions SCENIC+ works with), plus the other packages and versions I ran SCENIC+ with. The three version limits keep the environment working with packages released since then:</p>
+          <ul>
+            <li><strong>pycistarget</strong>: SCENIC+ asks for pycistarget, one of its own tools, straight from GitHub without naming a version, so a plain install takes whatever its newest code is. pycistarget was rewritten in October 2026 and since November 2026 needs Python 3.12, which SCENIC+ does not accept, so the plain install now stops with an error. <code>overrides.txt</code> makes uv take pycistarget at its last commit before the rewrite, from April 2026.</li>
+            <li><strong>setuptools below 82</strong>: setuptools 82 removed a module called <code>pkg_resources</code>. One SCENIC+ dependency, pybedtools, needs it to build, which <code>build-constraints.txt</code> takes care of, and pycisTopic needs it every time it starts, which the second install takes care of.</li>
+            <li><strong>polars below 2</strong>: pycisTopic reads fragments files with polars, using an option polars 2 removed, while <code>scatac_fragment_tools</code> 0.1.5 needs polars 1.32 or newer, so polars has to stay at a 1.x version.</li>
+          </ul>
           <aside class="callout callout-warning" aria-label="Warning">
             <p class="callout-title">Warning</p>
             <p>The SCENIC+ documentation says Python 3.11, but the package itself only accepts Python up to 3.11.8. Asking for a plain 3.11 can give a newer 3.11 release, and the install then refuses SCENIC+. Pinning 3.11.8 avoids that; uv downloads that exact version if your server does not have it.</p>
@@ -627,7 +647,7 @@ uv pip install "numpy&lt;2.0.0" "pandas&lt;3.0" "pyarrow&gt;=7.0.0" "numba&gt;=0
             <pre><code>python -c "import scenicplus, pycisTopic; print(scenicplus.__version__, pycisTopic.__version__)"
 macs2 --version</code></pre>
           </figure>
-          <p>Both commands should print version numbers. Whenever a chapter shows Python code for SCENIC+, first run <code>source "$ENVS_DIR/scenicplus/bin/activate"</code>; <code>deactivate</code> leaves the environment again. Use one environment at a time: run <code>deactivate</code> or <code>conda deactivate</code> before switching between R and Python work.</p>
+          <p>Both commands should print version numbers; a warning that <code>pkg_resources</code> is deprecated may appear above them, and is expected. Whenever a chapter shows Python code for SCENIC+, first run <code>source "$ENVS_DIR/scenicplus/bin/activate"</code>; <code>deactivate</code> leaves the environment again. Use one environment at a time: run <code>deactivate</code> or <code>conda deactivate</code> before switching between R and Python work.</p>
 
           <h3>Tools for building a motif database</h3>
           <p>Chapter 11 builds a <strong>cisTarget database</strong> for your own genome: a table that scores every open region in your data for every motif. The Aerts lab publishes ready-made databases only for human, mouse and fly, and they cover those genomes' regions, not yours. Building one takes two things: the lab's <code>create_cisTarget_databases</code> scripts, which run in this environment, and <strong>Cluster-Buster</strong>, the program that scores motifs in DNA sequence.</p>
@@ -917,7 +937,9 @@ ls <span class="swap">v10nr_clust_public</span></code></pre>
                 <tr><td>CellChat, SeuratWrappers</td><td><span class="swap">2.1.2</span>, <span class="swap">0.3.2</span></td><td>What I used, from GitHub at fixed commits.</td></tr>
                 <tr><td>JASPAR2024 (R package)</td><td><span class="swap">0.99.6</span></td><td>What I used.</td></tr>
                 <tr><td>Python, for SCENIC+</td><td>3.11.8</td><td>The highest version SCENIC+ accepts.</td></tr>
-                <tr><td>SCENIC+</td><td>commit <span class="swap">840dab8</span></td><td>What I used, from the main branch; pycisTopic and pycistarget come from GitHub with it.</td></tr>
+                <tr><td>SCENIC+</td><td>commit <span class="swap">840dab8</span></td><td>What I used, from the main branch; pycisTopic comes from GitHub with it.</td></tr>
+                <tr><td>pycistarget</td><td>commit 5aa5176</td><td>Pinned by this guide: the last commit before the October 2026 rewrite; newer ones need Python 3.12. Checked on 22 December 2026.</td></tr>
+                <tr><td>polars, setuptools</td><td>below 2, below 82</td><td>Pinned by this guide, because pycisTopic does not run with newer ones. Checked on 22 December 2026.</td></tr>
                 <tr><td>MACS2</td><td>2.2.9.1</td><td>Pinned by SCENIC+; the same version in the R environment.</td></tr>
                 <tr><td>create_cisTarget_databases</td><td>commit <span class="swap">304d5dc</span></td><td>What I used.</td></tr>
                 <tr><td>Mallet</td><td><span class="swap">202108</span></td><td>What I used.</td></tr>

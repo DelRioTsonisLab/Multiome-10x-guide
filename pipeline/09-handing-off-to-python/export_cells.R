@@ -11,7 +11,7 @@ umap <- Embeddings(obj, reduction = "umap_wnn")
 cell_metadata <- data.frame(
   barcode = colnames(obj),
   sample_id = sample,
-  celltype = obj$celltype,
+  celltype = gsub("[^A-Za-z0-9_.-]", "_", obj$celltype),
   cluster = as.character(obj$seurat_clusters),
   individual = obj$individual,
   umap_1 = umap[, 1],

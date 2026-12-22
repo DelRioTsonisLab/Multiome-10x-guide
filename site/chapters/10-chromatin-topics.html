@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chromatin topics · From FASTQ to SCENIC+</title>
+  <meta name="description" content="Call peaks per cell type, build a cisTopic object from the 10x Multiome fragments, find chromatin topics with pycisTopic and Mallet, and export the region sets for motif enrichment and SCENIC+.">
+  <link rel="stylesheet" href="../assets/css/book.css">
+  <script src="../assets/js/book.js" defer></script>
+</head>
+<body data-chapter="10">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="book">
+    <nav class="sidebar" aria-label="Book contents">
+      <a class="book-title" href="../index.html">From FASTQ to SCENIC+</a>
+      <p class="book-subtitle">A beginner's guide to 10x Multiome analysis</p>
+      <div class="toc" id="toc">
+        <p class="toc-part"><span>Part I</span> Getting ready</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="0">
+            <div class="toc-row"><a href="../index.html"><span class="num">0</span><span>Introduction</span></a></div>
+            <ol class="subchapters" id="toc-ch-0">
+              <li><a href="../index.html#about-the-author">0.1 About the author</a></li>
+              <li><a href="../index.html#purpose">0.2 Why this guide exists</a></li>
+              <li><a href="../index.html#before-you-start">0.3 Before you start</a></li>
+              <li><a href="../index.html#how-chapters-connect">0.4 How the chapters connect</a></li>
+              <li><a href="../index.html#where-you-are-headed">0.5 Where you are headed</a></li>
+              <li><a href="../index.html#how-to-read">0.6 How to read this book</a></li>
+              <li><a href="../index.html#further-reading">0.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="1">
+            <div class="toc-row"><a href="../chapters/01-prerequisites-and-installation.html"><span class="num">1</span><span>Prerequisites and installation</span></a></div>
+            <ol class="subchapters" id="toc-ch-1">
+              <li><a href="../chapters/01-prerequisites-and-installation.html#what-you-need">1.1 What you need</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#project-folder">1.2 Set up a project folder</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#package-managers">1.3 Install uv and conda</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellranger-arc">1.4 Install Cell Ranger ARC</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#reference">1.5 Build a reference genome</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#r-environment">1.6 Create the R environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#python-environment">1.7 Create the SCENIC+ environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellbender">1.8 Create the CellBender environment (optional)</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#velocyto">1.9 Create the velocyto environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#souporcell">1.10 Get the souporcell container</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#network-files">1.11 Download the files for the network chapters</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#versions">1.12 Versions used in this guide</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#checkpoint">1.13 Checkpoint</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#further-reading">1.14 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="2">
+            <div class="toc-row"><a href="../chapters/02-the-assay-and-your-data.html"><span class="num">2</span><span>The assay and your data</span></a></div>
+            <ol class="subchapters" id="toc-ch-2">
+              <li><a href="../chapters/02-the-assay-and-your-data.html#what-it-measures">2.1 What the assay measures</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#fastq-in-place">2.2 Put your FASTQ files in place</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-names">2.3 Read the file names</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-contents">2.4 What each file holds</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#libraries-csv">2.5 Write the libraries CSV</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#checkpoint">2.6 Checkpoint</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#further-reading">2.7 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part II</span> From reads to clean cells</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="3">
+            <div class="toc-row"><a href="../chapters/03-cellranger-arc.html"><span class="num">3</span><span>Cell Ranger ARC</span></a></div>
+            <ol class="subchapters" id="toc-ch-3">
+              <li><a href="../chapters/03-cellranger-arc.html#what-it-does">3.1 What Cell Ranger ARC does</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#run">3.2 Run Cell Ranger ARC</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#outputs">3.3 What comes out</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#web-summary">3.4 Read the web summary</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#velocyto">3.5 Count spliced and unspliced reads</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#checkpoint">3.6 Checkpoint</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#further-reading">3.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="4">
+            <div class="toc-row"><a href="../chapters/04-souporcell.html"><span class="num">4</span><span>Splitting pooled samples</span></a></div>
+            <ol class="subchapters" id="toc-ch-4">
+              <li><a href="../chapters/04-souporcell.html#why">4.1 Why split a pooled library</a></li>
+              <li><a href="../chapters/04-souporcell.html#run">4.2 Run souporcell</a></li>
+              <li><a href="../chapters/04-souporcell.html#outputs">4.3 What comes out</a></li>
+              <li><a href="../chapters/04-souporcell.html#results">4.4 Read the results</a></li>
+              <li><a href="../chapters/04-souporcell.html#checkpoint">4.5 Checkpoint</a></li>
+              <li><a href="../chapters/04-souporcell.html#further-reading">4.6 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="5">
+            <div class="toc-row"><a href="../chapters/05-cellbender.html"><span class="num">5</span><span>Removing ambient RNA</span><span class="tag">optional</span></a></div>
+            <ol class="subchapters" id="toc-ch-5">
+              <li><a href="../chapters/05-cellbender.html#what-it-removes">5.1 What ambient RNA is</a></li>
+              <li><a href="../chapters/05-cellbender.html#run">5.2 Run CellBender</a></li>
+              <li><a href="../chapters/05-cellbender.html#outputs">5.3 What comes out</a></li>
+              <li><a href="../chapters/05-cellbender.html#check">5.4 Check the result</a></li>
+              <li><a href="../chapters/05-cellbender.html#checkpoint">5.5 Checkpoint</a></li>
+              <li><a href="../chapters/05-cellbender.html#further-reading">5.6 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part III</span> Cells and cell types</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="6">
+            <div class="toc-row"><a href="../chapters/06-quality-control.html"><span class="num">6</span><span>Quality control</span></a></div>
+            <ol class="subchapters" id="toc-ch-6">
+              <li><a href="../chapters/06-quality-control.html#what-qc-checks">6.1 What quality control looks for</a></li>
+              <li><a href="../chapters/06-quality-control.html#load">6.2 Load the data into R</a></li>
+              <li><a href="../chapters/06-quality-control.html#rna-qc">6.3 RNA quality control with Seurat</a></li>
+              <li><a href="../chapters/06-quality-control.html#junk-clusters">6.4 Look for junk clusters</a></li>
+              <li><a href="../chapters/06-quality-control.html#atac-qc">6.5 Chromatin quality control with Signac</a></li>
+              <li><a href="../chapters/06-quality-control.html#checkpoint">6.6 Checkpoint</a></li>
+              <li><a href="../chapters/06-quality-control.html#further-reading">6.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="7">
+            <div class="toc-row"><a href="../chapters/07-clustering-and-annotation.html"><span class="num">7</span><span>Clustering and annotation</span></a></div>
+            <ol class="subchapters" id="toc-ch-7">
+              <li><a href="../chapters/07-clustering-and-annotation.html#what-this-chapter-does">7.1 What this chapter does</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#rna">7.2 Reduce the RNA</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#chromatin">7.3 Reduce the chromatin</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#wnn">7.4 Combine them with WNN</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#clusters">7.5 Cluster the cells</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#evidence">7.6 Collect evidence for each cluster</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#name">7.7 Name the cell types</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#checkpoint">7.8 Checkpoint</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#further-reading">7.9 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="8">
+            <div class="toc-row"><a href="../chapters/08-side-analyses.html"><span class="num">8</span><span>Side analyses in R</span><span class="tag">optional</span></a></div>
+            <ol class="subchapters" id="toc-ch-8">
+              <li><a href="../chapters/08-side-analyses.html#what-this-chapter-does">8.1 What this chapter does</a></li>
+              <li><a href="../chapters/08-side-analyses.html#peaks">8.2 Call peaks for each cell type</a></li>
+              <li><a href="../chapters/08-side-analyses.html#genes">8.3 Genes that differ between cell types</a></li>
+              <li><a href="../chapters/08-side-analyses.html#chromatin">8.4 Chromatin that differs between cell types</a></li>
+              <li><a href="../chapters/08-side-analyses.html#links">8.5 Link peaks to genes</a></li>
+              <li><a href="../chapters/08-side-analyses.html#motifs">8.6 Motif activity with chromVAR</a></li>
+              <li><a href="../chapters/08-side-analyses.html#trajectories">8.7 Trajectories</a></li>
+              <li><a href="../chapters/08-side-analyses.html#velocity">8.8 Spliced and unspliced RNA</a></li>
+              <li><a href="../chapters/08-side-analyses.html#communication">8.9 Cell-cell communication with CellChat</a></li>
+              <li><a href="../chapters/08-side-analyses.html#overlaps">8.10 How the gene lists overlap</a></li>
+              <li><a href="../chapters/08-side-analyses.html#checkpoint">8.11 Checkpoint</a></li>
+              <li><a href="../chapters/08-side-analyses.html#further-reading">8.12 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="9">
+            <div class="toc-row"><a href="../chapters/09-handing-off-to-python.html"><span class="num">9</span><span>Handing off to Python</span></a></div>
+            <ol class="subchapters" id="toc-ch-9">
+              <li><a href="../chapters/09-handing-off-to-python.html#why-files">9.1 Why the hand-off uses plain files</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#export">9.2 Write the cells and their labels from R</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#build">9.3 Build the RNA data in Python</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#check">9.4 Check that both sides agree</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#checkpoint">9.5 Checkpoint</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#further-reading">9.6 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part IV</span> Gene regulatory networks</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="10">
+            <div class="toc-row"><a href="../chapters/10-chromatin-topics.html" aria-current="page"><span class="num">10</span><span>Chromatin topics</span></a></div>
+            <ol class="subchapters" id="toc-ch-10">
+              <li><a href="#what-topics-are">10.1 What topic modelling finds</a></li>
+              <li><a href="#peaks">10.2 Call peaks for each cell type</a></li>
+              <li><a href="#object">10.3 Count fragments in the consensus peaks</a></li>
+              <li><a href="#topics">10.4 Find topics with Mallet</a></li>
+              <li><a href="#choose">10.5 Choose a model and look at the topics</a></li>
+              <li><a href="#region-sets">10.6 Write the region sets</a></li>
+              <li><a href="#checkpoint">10.7 Checkpoint</a></li>
+              <li><a href="#further-reading">10.8 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-planned" data-chapter="11"><span class="planned"><span class="num">11</span><span>Motif enrichment</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="12"><span class="planned"><span class="num">12</span><span>SCENIC+</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="13"><span class="planned"><span class="num">13</span><span>Interpreting the results</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part">Appendices</p>
+        <ol>
+          <li class="toc-planned"><span class="planned"><span class="num">A</span><span>Glossary</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned"><span class="planned"><span class="num">B</span><span>Troubleshooting</span><span class="tag">planned</span></span></li>
+        </ol>
+      </div>
+    </nav>
+
+    <main id="main" class="content">
+      <article class="chapter">
+        <header class="chapter-header">
+          <p class="eyebrow">Chapter 10 · Part IV · Gene regulatory networks</p>
+          <h1><span class="chapter-number" aria-hidden="true">10</span>Chromatin topics</h1>
+          <p class="lede">The regulatory networks start from the chromatin. In this chapter you will call peaks for each cell type, count every cell's fragments in them with pycisTopic, find topics, the groups of regions that open and close together, and write out the sets of regions that the motif search and SCENIC+ use next.</p>
+          <nav class="chapter-strip" aria-label="Where this chapter sits in the book">
+            <ol>
+              <li data-chapter="0"><a class="segment" href="../index.html" title="Chapter 0 · Introduction"><span class="visually-hidden">Chapter 0 · Introduction</span></a></li>
+              <li data-chapter="1"><a class="segment" href="../chapters/01-prerequisites-and-installation.html" title="Chapter 1 · Prerequisites and installation"><span class="visually-hidden">Chapter 1 · Prerequisites and installation</span></a></li>
+              <li data-chapter="2"><a class="segment" href="../chapters/02-the-assay-and-your-data.html" title="Chapter 2 · The assay and your data"><span class="visually-hidden">Chapter 2 · The assay and your data</span></a></li>
+              <li data-chapter="3"><a class="segment" href="../chapters/03-cellranger-arc.html" title="Chapter 3 · Cell Ranger ARC"><span class="visually-hidden">Chapter 3 · Cell Ranger ARC</span></a></li>
+              <li data-chapter="4"><a class="segment" href="../chapters/04-souporcell.html" title="Chapter 4 · Splitting pooled samples"><span class="visually-hidden">Chapter 4 · Splitting pooled samples</span></a></li>
+              <li data-chapter="5"><a class="segment" href="../chapters/05-cellbender.html" title="Chapter 5 · Removing ambient RNA (optional)"><span class="visually-hidden">Chapter 5 · Removing ambient RNA (optional)</span></a></li>
+              <li data-chapter="6"><a class="segment" href="../chapters/06-quality-control.html" title="Chapter 6 · Quality control"><span class="visually-hidden">Chapter 6 · Quality control</span></a></li>
+              <li data-chapter="7"><a class="segment" href="../chapters/07-clustering-and-annotation.html" title="Chapter 7 · Clustering and annotation"><span class="visually-hidden">Chapter 7 · Clustering and annotation</span></a></li>
+              <li data-chapter="8"><a class="segment" href="../chapters/08-side-analyses.html" title="Chapter 8 · Side analyses in R (optional)"><span class="visually-hidden">Chapter 8 · Side analyses in R (optional)</span></a></li>
+              <li data-chapter="9"><a class="segment" href="../chapters/09-handing-off-to-python.html" title="Chapter 9 · Handing off to Python"><span class="visually-hidden">Chapter 9 · Handing off to Python</span></a></li>
+              <li data-chapter="10"><a class="segment" href="../chapters/10-chromatin-topics.html" aria-current="page" title="Chapter 10 · Chromatin topics"><span class="visually-hidden">Chapter 10 · Chromatin topics</span></a></li>
+              <li data-chapter="11" class="is-planned"><span class="segment" title="Chapter 11 · Motif enrichment (planned)"><span class="visually-hidden">Chapter 11 · Motif enrichment (planned)</span></span></li>
+              <li data-chapter="12" class="is-planned"><span class="segment" title="Chapter 12 · SCENIC+ (planned)"><span class="visually-hidden">Chapter 12 · SCENIC+ (planned)</span></span></li>
+              <li data-chapter="13" class="is-planned"><span class="segment" title="Chapter 13 · Interpreting the results (planned)"><span class="visually-hidden">Chapter 13 · Interpreting the results (planned)</span></span></li>
+            </ol>
+          </nav>
+        </header>
+
+        <div class="io">
+          <div>
+            <p class="io-title">You will need</p>
+            <ul>
+              <li><code>atac_fragments.tsv.gz</code> and its index, Cell Ranger ARC's fragments file (Chapter 3)</li>
+              <li><code>sample1_cell_metadata.csv</code> and <code>sample1_barcodes.txt</code>, the cells and their labels (Chapter 9)</li>
+              <li><code>chrom_sizes.tsv</code>, Mallet and the <code>scenicplus</code> environment (Chapter 1)</li>
+            </ul>
+          </div>
+          <div>
+            <p class="io-title">You will have</p>
+            <ul>
+              <li><code>sample1_cistopic_obj.pkl</code>: the cisTopic object, with the cells' fragment counts and the chosen topic model</li>
+              <li><code>region_sets/</code>: one BED file per topic and per cell type, the regions the next chapters search</li>
+              <li>Consensus peaks, and one coverage track per cell type to view in a genome browser</li>
+            </ul>
+          </div>
+        </div>
+
+        <section aria-labelledby="what-topics-are">
+          <h2 id="what-topics-are"><span class="secnum">10.1</span>What topic modelling finds</h2>
+          <p>Regulatory regions rarely act alone. The enhancers of one cell type tend to open and close together, because the same transcription factors work on all of them. <strong>pycisTopic</strong> finds these groups with a <strong>topic model</strong>, a method first made for text: it reads a collection of documents and finds topics, groups of words that tend to appear together. Here each cell is a document and each open region a word. The model returns two things (Figure 10.1):</p>
+          <ul>
+            <li>the <strong>topics</strong>: for each topic, how strongly each region belongs to it;</li>
+            <li>for each cell, how much of each topic it has. A cell is a mixture of topics: some shared by all cells, some specific to its cell type.</li>
+          </ul>
+          <figure class="fig" id="fig-10-1">
+            <img src="../assets/img/fig-10-1-topics.svg" width="720" height="330" alt="Left, a grid of cells by regions with a dot where a region is open in a cell. A topic model turns it into two things. Topics, top right: four topics, each a set of regions that tend to be open together. Cells, bottom right: each cell is a mixture of topics, drawn as a bar split by topic; cells of the same cell type share a main topic, and topic 4 is present in all of them.">
+            <figcaption><span class="fig-num">Figure 10.1</span>What a topic model finds. Notice that a cell is not assigned to one topic: it carries several, and cells of one cell type share the same main ones. A topic present in every cell, like topic 4, holds regions open everywhere.</figcaption>
+          </figure>
+          <p>The method, LDA (latent Dirichlet allocation), is the one the <a href="https://doi.org/10.1038/s41592-019-0367-1">cisTopic paper</a> brought to single-cell chromatin data, and pycisTopic is its Python version, written for SCENIC+. The chapter follows pycisTopic's own tutorial and my scripts, in five steps, each a script you start on the server: call peaks for each cell type (<a href="#peaks">10.2</a>), count fragments in them (<a href="#object">10.3</a>), find topics (<a href="#topics">10.4</a>), choose a model (<a href="#choose">10.5</a>), and write the region sets (<a href="#region-sets">10.6</a>).</p>
+          <p>Open a terminal, set up a folder for this chapter and activate the <code>scenicplus</code> environment:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>PROJECT_DIR=$HOME/multiome
+TOPICS_DIR=$PROJECT_DIR/results/topics
+mkdir -p "$TOPICS_DIR"
+cd "$TOPICS_DIR"
+source "$PROJECT_DIR/envs/scenicplus/bin/activate"</code></pre>
+          </figure>
+          <p>Every script below goes in <code>$TOPICS_DIR</code>, either downloaded with its Download link or pasted into <code>nano</code>, and writes its results there.</p>
+        </section>
+
+        <section aria-labelledby="peaks">
+          <h2 id="peaks"><span class="secnum">10.2</span>Call peaks for each cell type</h2>
+          <p>The topic model needs a set of regions to count fragments in. As in Chapter 8, peaks called separately for each cell type catch regions that only a rare cell type opens. This script splits the fragments file by cell type, calls peaks on each part with MACS2, and merges the results into one set of <strong>consensus peaks</strong>. It reads the fragments file from Chapter 3, Chapter 9's table of cells and <code>chrom_sizes.tsv</code> from Chapter 1. Save it as <code>call_peaks.py</code>; the red <code>n_cpu</code> is the number of cores I used for this step:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>file: call_peaks.py</span><a class="code-download" href="../pipeline/10-chromatin-topics/call_peaks.py" download>Download</a></figcaption>
+            <pre><code>from pathlib import Path
+
+import pandas as pd
+from pycisTopic.iterative_peak_calling import get_consensus_peaks
+from pycisTopic.pseudobulk_peak_calling import export_pseudobulk, peak_calling
+
+project_dir = Path.home() / "multiome"
+sample = "sample1"
+n_cpu = <span class="swap">16</span>
+topics_dir = project_dir / "results" / "topics"
+fragments = project_dir / "results" / "cellranger-arc" / sample / "outs" / "atac_fragments.tsv.gz"
+(topics_dir / "tmp").mkdir(parents=True, exist_ok=True)
+(topics_dir / "macs").mkdir(parents=True, exist_ok=True)
+
+cell_metadata = pd.read_csv(project_dir / "results" / "handoff" / f"{sample}_cell_metadata.csv")
+chromsizes = pd.read_csv(project_dir / "reference" / "chrom_sizes.tsv", sep="\t", header=None,
+                         names=["Chromosome", "End"], dtype={"Chromosome": str})
+chromsizes.insert(1, "Start", 0)
+
+bw_paths, bed_paths = export_pseudobulk(
+    input_data=cell_metadata,
+    variable="celltype",
+    chromsizes=chromsizes,
+    bed_path=str(topics_dir / "pseudobulk_bed_files"),
+    bigwig_path=str(topics_dir / "pseudobulk_bw_files"),
+    path_to_fragments={sample: str(fragments)},
+    sample_id_col="sample_id",
+    n_cpu=n_cpu,
+    normalize_bigwig=True,
+    temp_dir=str(topics_dir / "tmp"),
+)
+
+narrow_peaks = peak_calling(
+    macs_path="macs2",
+    bed_paths=bed_paths,
+    outdir=str(topics_dir / "macs"),
+    genome_size=str(chromsizes["End"].sum()),
+    n_cpu=n_cpu,
+    input_format="BEDPE",
+    shift=73,
+    ext_size=146,
+    keep_dup="all",
+    q_value=0.05,
+    nolambda=True,
+)
+for celltype, peaks in narrow_peaks.items():
+    print(celltype, len(peaks), "peaks")
+
+consensus = get_consensus_peaks(
+    narrow_peaks_dict={celltype: peaks for celltype, peaks in narrow_peaks.items() if len(peaks) &gt; 0},
+    peak_half_width=250,
+    chromsizes=chromsizes,
+)
+consensus.to_bed(path=str(topics_dir / f"{sample}_consensus_regions.bed"), keep=True,
+                 compression="infer", chain=False)
+print(len(consensus), "consensus regions")</code></pre>
+          </figure>
+          <p>What each part does:</p>
+          <ul>
+            <li><code>export_pseudobulk</code> collects, for each cell type, the fragments of its cells into one file, a <strong>pseudobulk</strong> profile of the chromatin, in <code>pseudobulk_bed_files/</code>. It finds each cell's fragments by the <code>barcode</code> column of Chapter 9's table and the right fragments file by its <code>sample_id</code>. It also writes one coverage track per cell type, a bigWig file, in <code>pseudobulk_bw_files/</code>, scaled to the number of fragments so cell types can be compared. You can open these in a genome browser such as <a href="https://igv.org/">IGV</a> to look at any region.</li>
+            <li><code>peak_calling</code> runs MACS2 on each cell type, with the settings from pycisTopic's tutorial, which I used: the fragments' own two ends mark each fragment (<code>BEDPE</code>); every fragment is kept (<code>keep_dup="all"</code>), because Cell Ranger ARC has already collapsed duplicate reads into one fragment; peaks need a q-value below 0.05; and <code>nolambda</code> compares each region with the background of the whole genome rather than of its surroundings, which suits sparse chromatin data. pycisTopic also asks MACS2 for each peak's <strong>summit</strong>, its highest point. As in Chapter 8, the genome size is the total length of your sequences. The script prints the number of peaks per cell type.</li>
+            <li><code>get_consensus_peaks</code> builds the consensus (Figure 10.2). It centres a region of 250 bases on either side of every summit, so all regions are 500 bases wide, then wherever regions overlap it keeps only the most significant one. Each cell type's scores are scaled first, so that a cell type with more cells does not win every overlap. The last line prints how many regions the consensus has.</li>
+          </ul>
+          <figure class="fig" id="fig-10-2">
+            <img src="../assets/img/fig-10-2-consensus.svg" width="720" height="300" alt="Three tracks, one per cell type, each with peak summits drawn as lines whose height is the peak's significance, and a box of 250 bases on either side of each summit. Where boxes from different cell types overlap, only the most significant one is kept in the consensus track at the bottom: cell type A's summit on the left, cell type B's in the middle, and two regions from cell type C on the right.">
+            <figcaption><span class="fig-num">Figure 10.2</span>How consensus peaks are built. Look at the overlaps: of two regions that overlap, the consensus keeps the one from the cell type where the peak was strongest, so every region is centred on a real summit and none is counted twice.</figcaption>
+          </figure>
+          <p>pycisTopic can also remove a <strong>blacklist</strong>, a list of regions known to give false signal in every experiment, but it ships these only for the human, mouse and fly genomes; for other species, such as my chicken, the script runs without one. Start it and follow its log:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal, <code>scenicplus</code> environment</span></figcaption>
+            <pre><code>nohup python call_peaks.py &gt; call_peaks.log 2&gt;&amp;1 &amp;
+tail -f call_peaks.log</code></pre>
+          </figure>
+          <p>Press Ctrl+C to stop following the log; the run continues. It reads the whole fragments file and calls peaks once per cell type, so on a large sample it can take hours. When it finishes, the log ends with the number of peaks per cell type and of consensus regions, and <code>sample1_consensus_regions.bed</code> is in <code>$TOPICS_DIR</code>.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you have several samples</summary>
+            <p>If you combined your samples with Cell Ranger ARC's <code>aggr</code> and named them <code>all_samples</code> from Chapter 6 on, set <code>sample = "all_samples"</code> at the top of each Python script in this chapter, and pass <code>all_samples</code> to <code>run_topics.sh</code>. The scripts then read the combined fragments file as one sample, which matches the <code>sample_id</code> Chapter 9 gave every cell. This is how I ran my combined samples.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="object">
+          <h2 id="object"><span class="secnum">10.3</span>Count fragments in the consensus peaks</h2>
+          <p>Next, a <strong>cisTopic object</strong>: pycisTopic's container for the counts of every cell's fragments in every consensus region, with the cells' metadata. It uses the consensus peaks from <a href="#peaks">10.2</a>, the fragments file and Chapter 9's files. Save this as <code>make_cistopic_object.py</code>:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>file: make_cistopic_object.py</span><a class="code-download" href="../pipeline/10-chromatin-topics/make_cistopic_object.py" download>Download</a></figcaption>
+            <pre><code>import pickle
+from pathlib import Path
+
+import pandas as pd
+from pycisTopic.cistopic_class import create_cistopic_object_from_fragments
+
+project_dir = Path.home() / "multiome"
+sample = "sample1"
+handoff_dir = project_dir / "results" / "handoff"
+topics_dir = project_dir / "results" / "topics"
+fragments = project_dir / "results" / "cellranger-arc" / sample / "outs" / "atac_fragments.tsv.gz"
+
+barcodes = (handoff_dir / f"{sample}_barcodes.txt").read_text().split()
+cistopic_obj = create_cistopic_object_from_fragments(
+    path_to_fragments=str(fragments),
+    path_to_regions=str(topics_dir / f"{sample}_consensus_regions.bed"),
+    valid_bc=barcodes,
+    project=sample,
+)
+cell_metadata = pd.read_csv(handoff_dir / f"{sample}_cell_metadata.csv", index_col="barcode")
+cistopic_obj.add_cell_data(cell_metadata)
+print(cistopic_obj)
+print(cistopic_obj.cell_data["celltype"].value_counts())
+
+with open(topics_dir / f"{sample}_cistopic_obj.pkl", "wb") as fh:
+    pickle.dump(cistopic_obj, fh)</code></pre>
+          </figure>
+          <p><code>valid_bc</code> limits the counting to the cells you handed over in Chapter 9, the ones that passed quality control in Chapter 6. pycisTopic's tutorial runs its own quality control at this point, to choose cells from the fragments alone; here that choice is already made, with similar measures, so the barcode list takes its place. pycisTopic names each cell by its barcode and the sample, such as <code>AAACAGCCAAACATAG-1___sample1</code>, so that cells from different samples can never clash; <code>add_cell_data</code> matches Chapter 9's table to those names by the barcode part. The object is saved with Python's <code>pickle</code>, the format pycisTopic and SCENIC+ read it in. Run it:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal, <code>scenicplus</code> environment</span></figcaption>
+            <pre><code>nohup python make_cistopic_object.py &gt; make_cistopic_object.log 2&gt;&amp;1 &amp;
+tail -f make_cistopic_object.log</code></pre>
+          </figure>
+          <p>When it finishes, the log shows the object's size, cells by regions, and the number of cells per cell type. Both cell counts should match Chapter 9 exactly; the message that the column <code>sample_id</code> will be overwritten is expected, because pycisTopic adds the same column itself.</p>
+        </section>
+
+        <section aria-labelledby="topics">
+          <h2 id="topics"><span class="secnum">10.4</span>Find topics with Mallet</h2>
+          <p>Now the topic models. No one knows in advance how many topics the data holds, so pycisTopic fits several models, each with a different number of topics, and <a href="#choose">10.5</a> compares them. The fitting runs in <strong>Mallet</strong>, the Java program you downloaded in Chapter 1, through pycisTopic's command-line tool. It is the longest step of this chapter, so it is a Bash script. Save it as <code>run_topics.sh</code>; like Chapter 3's scripts, it takes the sample name as its argument:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>file: run_topics.sh</span><a class="code-download" href="../pipeline/10-chromatin-topics/run_topics.sh" download>Download</a></figcaption>
+            <pre><code>#!/usr/bin/env bash
+set -euo pipefail
+
+SAMPLE=${1:?usage: run_topics.sh SAMPLE}
+PYCISTOPIC=$HOME/multiome/envs/scenicplus/bin/pycistopic
+MALLET=$HOME/multiome/tools/<span class="swap">Mallet-202108</span>/bin/mallet
+TOPICS_DIR=$HOME/multiome/results/topics
+THREADS=<span class="swap">31</span>
+MEMORY_GB=<span class="swap">192</span>
+
+mkdir -p "$TOPICS_DIR/mallet_tmp"
+"$PYCISTOPIC" topic_modeling mallet \
+  --input "$TOPICS_DIR/${SAMPLE}_cistopic_obj.pkl" \
+  --output "$TOPICS_DIR/${SAMPLE}_models.pkl" \
+  --topics 2 5 10 15 20 25 30 35 40 45 50 \
+  --parallel "$THREADS" \
+  --iterations 500 \
+  --alpha 50 \
+  --alpha_by_topic True \
+  --eta 0.1 \
+  --eta_by_topic False \
+  --seed 555 \
+  --temp_dir "$TOPICS_DIR/mallet_tmp" \
+  --memory "$MEMORY_GB" \
+  --mallet_path "$MALLET"</code></pre>
+          </figure>
+          <p>What the settings mean:</p>
+          <ul>
+            <li><code>--topics</code>: the numbers of topics to try, one model each. This range, 2 to 50, is pycisTopic tutorial's. On my larger dataset, which pooled several conditions, I tried models up to 250 topics; more cells and more cell types can support more topics.</li>
+            <li><code>--iterations 500</code>: how many rounds the fitting runs; <code>--seed 555</code> fixes its random start, so a rerun gives the same topics.</li>
+            <li><code>--alpha 50</code> divided by the number of topics, and <code>--eta 0.1</code>: the model's prior expectations, how evenly topics spread over a cell and regions over a topic. These are pycisTopic's defaults and what I used.</li>
+            <li><code>THREADS</code> and <code>MEMORY_GB</code>: the cores and memory Mallet may use, here what I gave it; set them to what your server can spare. <code>mallet_tmp</code> holds Mallet's working files.</li>
+          </ul>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>nohup bash run_topics.sh sample1 &gt; run_topics.log 2&gt;&amp;1 &amp;
+tail -f run_topics.log</code></pre>
+          </figure>
+          <p>The log first prints the settings, then a line as each model starts. The whole run can take many hours. It ends by writing <code>sample1_models.pkl</code>.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If Mallet stops with <code>java.lang.OutOfMemoryError</code></summary>
+            <p>Mallet needed more memory than <code>MEMORY_GB</code> allows. Raise it if your server has more, or lower <code>THREADS</code>, and start the script again.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="choose">
+          <h2 id="choose"><span class="secnum">10.5</span>Choose a model and look at the topics</h2>
+          <p>There is no single right number of topics, and pycisTopic's documentation notes that the exact number is not critical. It scores each model with four measures from the topic-modelling literature, such as how consistently a topic's regions are open together in the same cells, and picks the model on which they agree best. This script uses that choice, as I did, adds the model to the cisTopic object and draws the topics. Save it as <code>choose_model.py</code>:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>file: choose_model.py</span><a class="code-download" href="../pipeline/10-chromatin-topics/choose_model.py" download>Download</a></figcaption>
+            <pre><code>import pickle
+from pathlib import Path
+
+from pycisTopic.clust_vis import cell_topic_heatmap, plot_topic
+from pycisTopic.lda_models import evaluate_models
+
+project_dir = Path.home() / "multiome"
+sample = "sample1"
+select_model = None
+topics_dir = project_dir / "results" / "topics"
+with open(topics_dir / f"{sample}_cistopic_obj.pkl", "rb") as fh:
+    cistopic_obj = pickle.load(fh)
+with open(topics_dir / f"{sample}_models.pkl", "rb") as fh:
+    models = pickle.load(fh)
+
+model = evaluate_models(models, select_model=select_model, return_model=True, plot=False,
+                        save=str(topics_dir / f"{sample}_model_selection.pdf"))
+cistopic_obj.add_LDA_model(model)
+print(model.n_topic, "topics")
+
+cistopic_obj.projections["cell"]["UMAP_WNN"] = cistopic_obj.cell_data[["umap_1", "umap_2"]]
+plot_topic(cistopic_obj, reduction_name="UMAP_WNN", target="cell", num_columns=5,
+           save=str(topics_dir / f"{sample}_topics_umap.png"))
+cell_topic_heatmap(cistopic_obj, variables=["celltype"], scale=False, figsize=(10, 10),
+                   save=str(topics_dir / f"{sample}_topics_heatmap.png"))
+
+with open(topics_dir / f"{sample}_cistopic_obj.pkl", "wb") as fh:
+    pickle.dump(cistopic_obj, fh)</code></pre>
+          </figure>
+          <p>It runs in a few minutes, so start it directly:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal, <code>scenicplus</code> environment</span></figcaption>
+            <pre><code>python choose_model.py</code></pre>
+          </figure>
+          <p>It prints the number of topics chosen and writes three plots; copy them to your own computer as in Chapter 6:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal on your own computer</span></figcaption>
+            <pre><code>scp "you@your-server:~/multiome/results/topics/sample1_model_*" "you@your-server:~/multiome/results/topics/sample1_topics_*" .</code></pre>
+          </figure>
+          <ul>
+            <li><code>sample1_model_selection.pdf</code> shows the four measures for each number of topics, each rescaled from 0 to 1 so that higher is better, and a dashed line at the chosen model (Figure 10.3). The coherence measure, Mimno_2011, starts at 5 topics, because it is computed only from there.</li>
+            <li><code>sample1_topics_umap.png</code> draws each topic on the WNN map from Chapter 7: each cell coloured by how much of that topic it carries.</li>
+            <li><code>sample1_topics_heatmap.png</code> shows every topic in every cell, with the cells grouped by cell type (Figure 10.4).</li>
+          </ul>
+          <figure class="fig" id="fig-10-3">
+            <img src="../assets/img/fig-10-3-model-selection.svg" width="720" height="320" alt="Four model-quality metrics for simulated topic models with 2 to 50 topics, each rescaled from 0 to 1 so that higher is better: Mimno_2011, Loglikelihood, Inv_Cao_Juan_2009 and Inv_Arun_2010. Three of them peak around 25 to 30 topics while the log-likelihood keeps rising slowly. A dashed line marks the chosen model, 30 topics, where they are highest together.">
+            <figcaption><span class="fig-num">Figure 10.3</span>A mock model selection plot. Look for the region where most measures are high together; the log-likelihood usually keeps rising with more topics, so it rarely decides alone. If the chosen model sits at the largest number you tried, try a few larger ones.</figcaption>
+          </figure>
+          <figure class="fig" id="fig-10-4">
+            <img src="../assets/img/fig-10-4-cell-topic.svg" width="720" height="320" alt="A heat map with one column per simulated cell, grouped into cell types A, B and C, and one row per topic. Topics 1 and 2 are high only in cell type A, topic 3 only in B, topics 4 and 6 only in C, and topic 5 is at a medium level in every cell.">
+            <figcaption><span class="fig-num">Figure 10.4</span>A mock cell-topic heat map. Look for topics that light up one cell type, which hold that cell type's regulatory regions, and for topics at the same level in every cell, which hold regions open everywhere, such as many promoters. A cell type with no topic of its own may be too small, or too similar to another, for the model to separate.</figcaption>
+          </figure>
+          <p>If the automatic choice looks wrong, for example far too few topics to separate cell types that Chapter 7 told apart clearly, set <code>select_model</code> to the number of topics you prefer, such as <code>select_model = 30</code>, and run the script again; it then uses that model instead.</p>
+        </section>
+
+        <section aria-labelledby="region-sets">
+          <h2 id="region-sets"><span class="secnum">10.6</span>Write the region sets</h2>
+          <p>The next chapters do not use the topics directly: they search sets of regions for transcription-factor motifs. This script makes three kinds of sets from the cisTopic object of <a href="#choose">10.5</a>:</p>
+          <ul>
+            <li><strong>Topics, Otsu</strong>: for each topic, the regions that clearly belong to it. A topic gives every region a score, and the Otsu method finds, for each topic separately, the cut that best separates its high scores from its low ones.</li>
+            <li><strong>Topics, top 3,000</strong>: for each topic, its 3,000 highest-scoring regions, so every topic gives a set of the same size.</li>
+            <li><strong>Differentially accessible regions (DARs) per cell type</strong>: regions more accessible in one cell type than in all the others, as in Chapter 8 but computed from the topic model.</li>
+          </ul>
+          <p>Save it as <code>region_sets.py</code>; <code>n_cpu</code> is the same as in <a href="#peaks">10.2</a>:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>file: region_sets.py</span><a class="code-download" href="../pipeline/10-chromatin-topics/region_sets.py" download>Download</a></figcaption>
+            <pre><code>import pickle
+from pathlib import Path
+
+import numpy as np
+from pycisTopic.diff_features import (find_diff_features, find_highly_variable_features,
+                                      impute_accessibility, normalize_scores)
+from pycisTopic.topic_binarization import binarize_topics
+from pycisTopic.utils import region_names_to_coordinates
+
+project_dir = Path.home() / "multiome"
+sample = "sample1"
+n_cpu = <span class="swap">16</span>
+topics_dir = project_dir / "results" / "topics"
+with open(topics_dir / f"{sample}_cistopic_obj.pkl", "rb") as fh:
+    cistopic_obj = pickle.load(fh)
+
+topics_otsu = binarize_topics(cistopic_obj, method="otsu")
+topics_top_3k = binarize_topics(cistopic_obj, method="ntop", ntop=3000)
+
+imputed_acc_obj = impute_accessibility(cistopic_obj, scale_factor=10**6)
+normalized_imputed_acc_obj = normalize_scores(imputed_acc_obj, scale_factor=10**4)
+variable_regions = find_highly_variable_features(normalized_imputed_acc_obj, min_disp=0.05,
+                                                 min_mean=0.0125, max_mean=3, max_disp=np.inf,
+                                                 n_bins=30, plot=False)
+dars = find_diff_features(cistopic_obj, imputed_acc_obj, variable="celltype",
+                          var_features=variable_regions, adjpval_thr=0.05, log2fc_thr=0,
+                          n_cpu=n_cpu)
+
+for set_type, region_sets in {"Topics_otsu": topics_otsu, "Topics_top_3k": topics_top_3k,
+                              "DARs_cell_type": dars}.items():
+    out_dir = topics_dir / "region_sets" / set_type
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for name, regions in region_sets.items():
+        print(set_type, name, len(regions), "regions")
+        coordinates = region_names_to_coordinates(regions.index)
+        coordinates.sort_values(["Chromosome", "Start", "End"]).to_csv(
+            out_dir / f"{name}.bed", sep="\t", header=False, index=False)</code></pre>
+          </figure>
+          <p>The DARs take three steps, as in pycisTopic's tutorial:</p>
+          <ul>
+            <li><code>impute_accessibility</code> estimates how accessible every region is in every cell from the topic model, by combining how much of each topic the cell has with how strongly the region belongs to each topic. Single-cell chromatin data is mostly zeros; the estimate fills them in from what similar cells and regions show. The scale factor sets very small values to 0.</li>
+            <li><code>normalize_scores</code> and <code>find_highly_variable_features</code> keep the regions whose accessibility varies most between cells, which speeds up the test; the thresholds are the tutorial's, with 30 bins as I used.</li>
+            <li><code>find_diff_features</code> compares each cell type with all the others by a Wilcoxon test on the estimated accessibility. I kept every region with an adjusted p-value below 0.05 that is more accessible in the cell type (<code>log2fc_thr=0</code>); the tutorial also asks for 1.5 times higher accessibility, <code>log2fc_thr=np.log2(1.5)</code>.</li>
+          </ul>
+          <p>Each set becomes a BED file in <code>region_sets/</code>, named after its topic or cell type, which is why Chapter 9 made the cell-type names safe for file names. Run it:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal, <code>scenicplus</code> environment</span></figcaption>
+            <pre><code>nohup python region_sets.py &gt; region_sets.log 2&gt;&amp;1 &amp;
+tail -f region_sets.log</code></pre>
+          </figure>
+          <p>The log lists every set with its number of regions. The result is this layout:</p>
+          <figure class="code output" data-lang="text">
+            <figcaption><span class="code-lang">Output</span><span>region_sets/ in <code>results/topics</code></span></figcaption>
+            <pre><code>region_sets/
+├── Topics_otsu/      Topic1.bed, Topic2.bed, ...
+├── Topics_top_3k/    Topic1.bed, Topic2.bed, ...
+└── DARs_cell_type/   one BED file per cell type</code></pre>
+          </figure>
+        </section>
+
+        <section aria-labelledby="checkpoint">
+          <h2 id="checkpoint"><span class="secnum">10.7</span>Checkpoint</h2>
+          <p>Before moving on, make sure that:</p>
+          <ul>
+            <li>every cell type got peaks in <code>call_peaks.log</code>, and <code>sample1_consensus_regions.bed</code> is not empty;</li>
+            <li>the cisTopic object has exactly the cells handed over in Chapter 9;</li>
+            <li>in the model selection plot, the chosen model is not at the edge of the range you tried;</li>
+            <li>in the heat map, most cell types have at least one topic of their own;</li>
+            <li><code>region_sets/</code> holds BED files for every topic and every cell type, and most are not empty.</li>
+          </ul>
+          <p>Signs that something went wrong, and what to do:</p>
+          <ul>
+            <li><strong><code>call_peaks.py</code> stops with an error from MACS2 that names part of a cell type:</strong> a cell-type name contains a space or a symbol. Rerun Chapter 9's export, which replaces them, and this chapter from <a href="#peaks">10.2</a>.</li>
+            <li><strong>A cell type has very few peaks, or none:</strong> it has too few cells or fragments for MACS2. The consensus then has no regions of its own from it; consider merging it with a related cell type in Chapter 7 if it matters to you.</li>
+            <li><strong>pycisTopic stops with an error about <code>pkg_resources</code>, or about polars and an argument called <code>dtypes</code>:</strong> the environment has a setuptools or a polars that is too new. Run Chapter 1's second <code>uv pip install</code> line again, which keeps both below the versions that break pycisTopic.</li>
+            <li><strong>The cisTopic object has fewer cells than Chapter 9:</strong> some barcodes have no fragments in the consensus regions, which happens when <code>sample</code> points at another run's fragments file. Check the paths at the top of the scripts.</li>
+            <li><strong>A DAR file is empty:</strong> that cell type differs little in its chromatin from the rest, or has few cells. Its topics may still carry its regions.</li>
+          </ul>
+          <div class="io">
+            <div>
+              <p class="io-title">You now have</p>
+              <ul>
+                <li><code>sample1_cistopic_obj.pkl</code>, with the fragment counts and the chosen topic model (used in Chapter 12)</li>
+                <li><code>region_sets/</code>, the topic and cell-type region sets (used in Chapters 11 and 12)</li>
+                <li><code>sample1_consensus_regions.bed</code>, the consensus peaks (used in Chapter 11), and the coverage tracks per cell type, for viewing</li>
+              </ul>
+            </div>
+            <div>
+              <p class="io-title">Next</p>
+              <ul>
+                <li>Chapter 11 searches the region sets for transcription-factor motifs, which tells which factors may act on each topic and cell type.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="further-reading">
+          <h2 id="further-reading"><span class="secnum">10.8</span>Further reading</h2>
+          <ul class="reading">
+            <li>pycisTopic: <a href="https://pycistopic.readthedocs.io/en/latest/">documentation</a> and its <a href="https://pycistopic.readthedocs.io/en/latest/notebooks/human_cerebellum.html">tutorial on 10x Multiome data</a>, which this chapter follows</li>
+            <li>Bravo González-Blas and others, 2019, Nature Methods: <a href="https://doi.org/10.1038/s41592-019-0367-1">cisTopic: cis-regulatory topic modeling on single-cell ATAC-seq data</a></li>
+            <li>Bravo González-Blas and others, 2023, Nature Methods: <a href="https://doi.org/10.1038/s41592-023-01938-4">SCENIC+: single-cell multiomic inference of enhancers and gene regulatory networks</a>, which explains how topics and region sets feed the networks</li>
+            <li>Mallet: <a href="https://mimno.github.io/Mallet/">documentation</a>; MACS: <a href="https://github.com/macs3-project/MACS">project page</a>; IGV: <a href="https://igv.org/">genome browser</a></li>
+          </ul>
+        </section>
+
+        <nav class="pager" aria-label="Chapters">
+          <a class="prev" href="../chapters/09-handing-off-to-python.html" data-chapter="9">
+            <span class="label">Previous</span>
+            <span class="title">Chapter 9 · Handing off to Python</span>
+          </a>
+          <span class="next planned" data-chapter="11">
+            <span class="label">Next · planned</span>
+            <span class="title">Chapter 11 · Motif enrichment</span>
+          </span>
+        </nav>
+      </article>
+
+      <footer class="site-footer">
+        <p>Stacy Kelly Bendezu Sayas · <a href="https://www.eyeregenerationlab.com/">KDRT's lab</a></p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

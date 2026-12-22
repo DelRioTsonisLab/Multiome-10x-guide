@@ -3036,6 +3036,221 @@ def anndata_anatomy() -> str:
     )
 
 
+TOPIC_COLORS = (SERIES[0], SERIES[1], SERIES[2], TF_COLOR)
+
+
+def topics_schematic() -> str:
+    rng = random.Random(SEED + 40)
+    width, height = 720, 330
+    body: list[str] = [arrow_marker("arrow10", INK_2)]
+    n_cells, n_regions = 12, 16
+    region_topic = [r % 4 for r in range(n_regions)]
+    rng.shuffle(region_topic)
+    cell_mix = []
+    for c in range(n_cells):
+        main = 0 if c < 4 else (1 if c < 8 else 2)
+        mix = [0.08, 0.08, 0.08, 0.2]
+        mix[main] += 0.56
+        cell_mix.append(mix)
+    left, top, cw, rh = 40, 70, 13, 17
+    body.append(text(left + n_regions * cw / 2, 40, "Open regions in each cell", size=13.5,
+                     anchor="middle", weight=600))
+    body.append(text(left + n_regions * cw / 2, 58, "regions", size=11, anchor="middle",
+                     fill=INK_2))
+    body.append(text(left - 10, top + n_cells * rh / 2, "cells", size=11, anchor="middle",
+                     fill=INK_2, extra=f'transform="rotate(-90 {left - 10} {top + n_cells * rh / 2})"'))
+    for c in range(n_cells):
+        for r in range(n_regions):
+            x, y = left + r * cw, top + c * rh
+            body.append(f'<rect x="{x}" y="{y}" width="{cw - 1}" height="{rh - 1}" '
+                        f'fill="{NEUTRAL_FILL}"/>')
+            if rng.random() < cell_mix[c][region_topic[r]] * 1.2:
+                body.append(f'<circle cx="{x + cw / 2 - 0.5}" cy="{y + rh / 2 - 0.5}" r="3.6" '
+                            f'fill="{INK}"/>')
+    body.append(f'<path d="M262 170 H330" stroke="{INK_2}" stroke-width="1.6" '
+                'marker-end="url(#arrow10)"/>')
+    body.append(text(296, 160, "topic model", size=11, anchor="middle", fill=INK_2))
+    tx = 350
+    body.append(text(tx, 40, "Topics: regions open together", size=13.5, weight=600))
+    for t in range(4):
+        y = 58 + t * 24
+        body.append(text(tx, y + 13, f"Topic {t + 1}", size=12, weight=600, fill=TOPIC_COLORS[t]))
+        regions = [r for r in range(n_regions) if region_topic[r] == t]
+        for k, r in enumerate(regions):
+            body.append(f'<rect x="{tx + 70 + k * 24}" y="{y + 2}" width="20" height="14" rx="2" '
+                        f'fill="{TOPIC_COLORS[t]}" fill-opacity="0.85"/>')
+            body.append(f'<text class="mono" x="{tx + 80 + k * 24}" y="{y + 13}" font-size="8.5" '
+                        f'text-anchor="middle" fill="{SURFACE}">r{r + 1}</text>')
+    body.append(text(tx, 182, "Cells: mixtures of topics", size=13.5, weight=600))
+    for k, c in enumerate((0, 1, 4, 5, 8, 9)):
+        y = 196 + k * 20
+        x = tx + 70
+        label = ("cell type A", "cell type B", "cell type C")[c // 4]
+        body.append(text(tx, y + 12, f"cell {k + 1}", size=11.5, fill=INK_2))
+        total = sum(cell_mix[c])
+        for t in range(4):
+            w = 220 * cell_mix[c][t] / total
+            body.append(f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="14" '
+                        f'fill="{TOPIC_COLORS[t]}" fill-opacity="0.85"/>')
+            x += w
+        body.append(text(tx + 300, y + 12, label, size=11, fill=INK_2))
+    return svg(
+        width, height,
+        "What a topic model finds",
+        "Left, a grid of cells by regions with a dot where a region is open in a cell. A topic "
+        "model turns it into two things. Topics, top right: four topics, each a set of regions "
+        "that tend to be open together. Cells, bottom right: each cell is a mixture of topics, "
+        "drawn as a bar split by topic; cells of the same cell type share a main topic, and "
+        "topic 4 is present in all of them.",
+        body,
+    )
+
+
+def consensus_schematic() -> str:
+    width, height = 720, 300
+    body: list[str] = []
+    left, right = 140, 690
+
+    def px(v: float) -> float:
+        return left + v * (right - left)
+
+    tracks = (
+        ("cell type A", 0, ((0.18, 0.9), (0.47, 0.5), (0.74, 0.35))),
+        ("cell type B", 1, ((0.21, 0.55), (0.5, 0.95))),
+        ("cell type C", 2, ((0.48, 0.4), (0.76, 0.8), (0.9, 0.6))),
+    )
+    half = 0.045
+    for k, (name, t, summits) in enumerate(tracks):
+        y0 = 40 + k * 62
+        body.append(text(left - 12, y0 + 32, name, size=12, anchor="end"))
+        body.append(f'<path d="M{left} {y0 + 44} H{right}" stroke="#dddddd"/>')
+        for x, sig in summits:
+            h = 34 * sig
+            body.append(f'<rect x="{px(x - half):.1f}" y="{y0 + 44 - h:.1f}" '
+                        f'width="{px(x + half) - px(x - half):.1f}" height="{h:.1f}" '
+                        f'fill="{SERIES[t]}" fill-opacity="0.35"/>')
+            body.append(f'<path d="M{px(x):.1f} {y0 + 44} V{y0 + 44 - h:.1f}" '
+                        f'stroke="{SERIES[t]}" stroke-width="2.5"/>')
+    yc = 40 + 3 * 62 + 10
+    body.append(text(left - 12, yc + 18, "consensus", size=12, anchor="end", weight=600))
+    body.append(f'<path d="M{left} {yc + 24} H{right}" stroke="#dddddd"/>')
+    kept = ((0.18, 0), (0.5, 1), (0.76, 2), (0.9, 2))
+    for x, t in kept:
+        body.append(f'<rect x="{px(x - half):.1f}" y="{yc + 6}" width="{px(x + half) - px(x - half):.1f}" '
+                    f'height="18" fill="{SERIES[t]}"/>')
+    body.append(text(px(0.18), yc + 46, "A's summit wins", size=11, anchor="middle", fill=INK_2))
+    body.append(text(px(0.5), yc + 46, "B's summit wins", size=11, anchor="middle", fill=INK_2))
+    body.append(text(px(0.83), yc + 46, "C's two regions", size=11, anchor="middle", fill=INK_2))
+    body.append(text(left, 22, "line: summit, height = significance; box: summit \u00b1 250 bp",
+                     size=11.5, fill=INK_2))
+    return svg(
+        width, height,
+        "How consensus peaks are built",
+        "Three tracks, one per cell type, each with peak summits drawn as lines whose height is "
+        "the peak's significance, and a box of 250 bases on either side of each summit. Where "
+        "boxes from different cell types overlap, only the most significant one is kept in the "
+        "consensus track at the bottom: cell type A's summit on the left, cell type B's in the "
+        "middle, and two regions from cell type C on the right.",
+        body,
+    )
+
+
+def model_selection_mock() -> str:
+    width, height = 720, 320
+    left, right, top, bottom = 80, 560, 24, 260
+    body: list[str] = []
+    axis_frame(body, left, right, top, bottom, "number of topics", "rescaled metric")
+    ks = [2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50]
+
+    def px(k: float) -> float:
+        return left + (k - 2) / 48 * (right - left)
+
+    def py(v: float) -> float:
+        return bottom - v * (bottom - top)
+
+    curves = {
+        "Mimno_2011": [0.0, 0.25, 0.55, 0.75, 0.86, 0.94, 1.0, 0.92, 0.8, 0.7, 0.6],
+        "Loglikelihood": [0.0, 0.3, 0.55, 0.7, 0.8, 0.88, 0.93, 0.96, 0.98, 0.99, 1.0],
+        "Inv_Cao_Juan_2009": [0.2, 0.45, 0.7, 0.85, 0.95, 1.0, 0.97, 0.85, 0.7, 0.55, 0.4],
+        "Inv_Arun_2010": [0.0, 0.2, 0.45, 0.62, 0.78, 0.9, 1.0, 0.86, 0.66, 0.42, 0.2],
+    }
+    for v in (0, 0.25, 0.5, 0.75, 1):
+        body.append(text(left - 8, py(v) + 4, f"{v:g}", size=11, anchor="end", fill=INK_2))
+    for k in (2, 10, 20, 30, 40, 50):
+        body.append(text(px(k), bottom + 16, str(k), size=11, anchor="middle", fill=INK_2))
+    colors = (SERIES[0], SERIES[1], SERIES[2], TF_COLOR)
+    for (name, vals), color in zip(curves.items(), colors):
+        d = "M" + " L".join(f"{px(k):.1f},{py(v):.1f}" for k, v in zip(ks, vals))
+        body.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="2" '
+                    'stroke-dasharray="5 3"/>')
+        for k, v in zip(ks, vals):
+            body.append(f'<circle cx="{px(k):.1f}" cy="{py(v):.1f}" r="3.2" fill="{color}"/>')
+    body.append(f'<path d="M{px(30):.1f} {top} V{bottom}" stroke="{INK_2}" stroke-width="1.5" '
+                'stroke-dasharray="6 4"/>')
+    body.append(text(px(30) + 6, bottom - 12, "chosen: 30 topics", size=12, weight=600, halo=True))
+    for i, (name, color) in enumerate(zip(curves, colors)):
+        y = 60 + i * 26
+        body.append(f'<circle cx="582" cy="{y}" r="4.5" fill="{color}"/>')
+        body.append(text(592, y + 4.5, name, size=11.5))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock model selection plot",
+        "Four model-quality metrics for simulated topic models with 2 to 50 topics, each "
+        "rescaled from 0 to 1 so that higher is better: Mimno_2011, Loglikelihood, "
+        "Inv_Cao_Juan_2009 and Inv_Arun_2010. Three of them peak around 25 to 30 topics while "
+        "the log-likelihood keeps rising slowly. A dashed line marks the chosen model, 30 "
+        "topics, where they are highest together.",
+        body,
+    )
+
+
+def cell_topic_heatmap_mock() -> str:
+    rng = random.Random(SEED + 41)
+    width, height = 720, 320
+    left, top, cell_w, row_h = 110, 52, 9, 34
+    n_per = 18
+    groups = ("cell type A", "cell type B", "cell type C")
+    owners = {"Topic 1": 0, "Topic 2": 0, "Topic 3": 1, "Topic 4": 2, "Topic 5": None,
+              "Topic 6": 2}
+    body: list[str] = []
+    for g, name in enumerate(groups):
+        x0 = left + g * n_per * cell_w
+        body.append(f'<rect x="{x0}" y="{top - 16}" width="{n_per * cell_w - 2}" height="10" '
+                    f'fill="{SERIES[g]}"/>')
+        body.append(text(x0 + n_per * cell_w / 2, top - 22, name, size=11.5, anchor="middle"))
+    for r, (topic, owner) in enumerate(owners.items()):
+        y = top + r * row_h
+        body.append(text(left - 10, y + row_h / 2 + 4, topic, size=12, anchor="end"))
+        for g in range(3):
+            for c in range(n_per):
+                if owner is None:
+                    v = rng.uniform(0.35, 0.55)
+                else:
+                    v = rng.uniform(0.65, 0.95) if owner == g else rng.uniform(0.0, 0.18)
+                x = left + (g * n_per + c) * cell_w
+                body.append(f'<rect x="{x}" y="{y}" width="{cell_w}" height="{row_h - 2}" '
+                            f'fill="{viridis(v)}"/>')
+    lx = left + 3 * n_per * cell_w + 30
+    body.append(text(lx, top + 6, "topic in cell", size=11.5, fill=INK_2))
+    for i in range(20):
+        body.append(f'<rect x="{lx}" y="{top + 16 + i * 7}" width="14" height="7.5" '
+                    f'fill="{viridis(1 - i / 19)}"/>')
+    body.append(text(lx + 20, top + 26, "high", size=11, fill=INK_2))
+    body.append(text(lx + 20, top + 158, "low", size=11, fill=INK_2))
+    body.append(text(left, top + 6 * row_h + 22, "cells, grouped by cell type", size=11.5,
+                     fill=INK_2))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock cell-topic heat map",
+        "A heat map with one column per simulated cell, grouped into cell types A, B and C, and "
+        "one row per topic. Topics 1 and 2 are high only in cell type A, topic 3 only in B, "
+        "topics 4 and 6 only in C, and topic 5 is at a medium level in every cell.",
+        body,
+    )
+
+
 FIGURES = {
     "fig-0-1-roadmap.svg": roadmap,
     "fig-0-2-experiment.svg": experiment,
@@ -3081,6 +3296,10 @@ FIGURES = {
     "fig-8-8-upset.svg": upset_mock,
     "fig-9-1-handoff.svg": handoff_map,
     "fig-9-2-anndata.svg": anndata_anatomy,
+    "fig-10-1-topics.svg": topics_schematic,
+    "fig-10-2-consensus.svg": consensus_schematic,
+    "fig-10-3-model-selection.svg": model_selection_mock,
+    "fig-10-4-cell-topic.svg": cell_topic_heatmap_mock,
 }
 
 
