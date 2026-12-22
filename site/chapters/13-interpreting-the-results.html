@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interpreting the results · From FASTQ to SCENIC+</title>
+  <meta name="description" content="Read SCENIC+'s results: keep the reliable eRegulons, map their activity across cells, rank them by how specific they are to each cell type, compare gene and region activity, and look inside one eRegulon link by link.">
+  <link rel="stylesheet" href="../assets/css/book.css">
+  <script src="../assets/js/book.js" defer></script>
+</head>
+<body data-chapter="13">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="book">
+    <nav class="sidebar" aria-label="Book contents">
+      <a class="book-title" href="../index.html">From FASTQ to SCENIC+</a>
+      <p class="book-subtitle">A beginner's guide to 10x Multiome analysis</p>
+      <div class="toc" id="toc">
+        <p class="toc-part"><span>Part I</span> Getting ready</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="0">
+            <div class="toc-row"><a href="../index.html"><span class="num">0</span><span>Introduction</span></a></div>
+            <ol class="subchapters" id="toc-ch-0">
+              <li><a href="../index.html#about-the-author">0.1 About the author</a></li>
+              <li><a href="../index.html#purpose">0.2 Why this guide exists</a></li>
+              <li><a href="../index.html#before-you-start">0.3 Before you start</a></li>
+              <li><a href="../index.html#how-chapters-connect">0.4 How the chapters connect</a></li>
+              <li><a href="../index.html#where-you-are-headed">0.5 Where you are headed</a></li>
+              <li><a href="../index.html#how-to-read">0.6 How to read this book</a></li>
+              <li><a href="../index.html#further-reading">0.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="1">
+            <div class="toc-row"><a href="../chapters/01-prerequisites-and-installation.html"><span class="num">1</span><span>Prerequisites and installation</span></a></div>
+            <ol class="subchapters" id="toc-ch-1">
+              <li><a href="../chapters/01-prerequisites-and-installation.html#what-you-need">1.1 What you need</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#project-folder">1.2 Set up a project folder</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#package-managers">1.3 Install uv and conda</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellranger-arc">1.4 Install Cell Ranger ARC</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#reference">1.5 Build a reference genome</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#r-environment">1.6 Create the R environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#python-environment">1.7 Create the SCENIC+ environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellbender">1.8 Create the CellBender environment (optional)</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#velocyto">1.9 Create the velocyto environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#souporcell">1.10 Get the souporcell container</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#network-files">1.11 Download the files for the network chapters</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#versions">1.12 Versions used in this guide</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#checkpoint">1.13 Checkpoint</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#further-reading">1.14 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="2">
+            <div class="toc-row"><a href="../chapters/02-the-assay-and-your-data.html"><span class="num">2</span><span>The assay and your data</span></a></div>
+            <ol class="subchapters" id="toc-ch-2">
+              <li><a href="../chapters/02-the-assay-and-your-data.html#what-it-measures">2.1 What the assay measures</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#fastq-in-place">2.2 Put your FASTQ files in place</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-names">2.3 Read the file names</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-contents">2.4 What each file holds</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#libraries-csv">2.5 Write the libraries CSV</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#checkpoint">2.6 Checkpoint</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#further-reading">2.7 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part II</span> From reads to clean cells</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="3">
+            <div class="toc-row"><a href="../chapters/03-cellranger-arc.html"><span class="num">3</span><span>Cell Ranger ARC</span></a></div>
+            <ol class="subchapters" id="toc-ch-3">
+              <li><a href="../chapters/03-cellranger-arc.html#what-it-does">3.1 What Cell Ranger ARC does</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#run">3.2 Run Cell Ranger ARC</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#outputs">3.3 What comes out</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#web-summary">3.4 Read the web summary</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#velocyto">3.5 Count spliced and unspliced reads</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#checkpoint">3.6 Checkpoint</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#further-reading">3.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="4">
+            <div class="toc-row"><a href="../chapters/04-souporcell.html"><span class="num">4</span><span>Splitting pooled samples</span></a></div>
+            <ol class="subchapters" id="toc-ch-4">
+              <li><a href="../chapters/04-souporcell.html#why">4.1 Why split a pooled library</a></li>
+              <li><a href="../chapters/04-souporcell.html#run">4.2 Run souporcell</a></li>
+              <li><a href="../chapters/04-souporcell.html#outputs">4.3 What comes out</a></li>
+              <li><a href="../chapters/04-souporcell.html#results">4.4 Read the results</a></li>
+              <li><a href="../chapters/04-souporcell.html#checkpoint">4.5 Checkpoint</a></li>
+              <li><a href="../chapters/04-souporcell.html#further-reading">4.6 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="5">
+            <div class="toc-row"><a href="../chapters/05-cellbender.html"><span class="num">5</span><span>Removing ambient RNA</span><span class="tag">optional</span></a></div>
+            <ol class="subchapters" id="toc-ch-5">
+              <li><a href="../chapters/05-cellbender.html#what-it-removes">5.1 What ambient RNA is</a></li>
+              <li><a href="../chapters/05-cellbender.html#run">5.2 Run CellBender</a></li>
+              <li><a href="../chapters/05-cellbender.html#outputs">5.3 What comes out</a></li>
+              <li><a href="../chapters/05-cellbender.html#check">5.4 Check the result</a></li>
+              <li><a href="../chapters/05-cellbender.html#checkpoint">5.5 Checkpoint</a></li>
+              <li><a href="../chapters/05-cellbender.html#further-reading">5.6 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part III</span> Cells and cell types</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="6">
+            <div class="toc-row"><a href="../chapters/06-quality-control.html"><span class="num">6</span><span>Quality control</span></a></div>
+            <ol class="subchapters" id="toc-ch-6">
+              <li><a href="../chapters/06-quality-control.html#what-qc-checks">6.1 What quality control looks for</a></li>
+              <li><a href="../chapters/06-quality-control.html#load">6.2 Load the data into R</a></li>
+              <li><a href="../chapters/06-quality-control.html#rna-qc">6.3 RNA quality control with Seurat</a></li>
+              <li><a href="../chapters/06-quality-control.html#junk-clusters">6.4 Look for junk clusters</a></li>
+              <li><a href="../chapters/06-quality-control.html#atac-qc">6.5 Chromatin quality control with Signac</a></li>
+              <li><a href="../chapters/06-quality-control.html#checkpoint">6.6 Checkpoint</a></li>
+              <li><a href="../chapters/06-quality-control.html#further-reading">6.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="7">
+            <div class="toc-row"><a href="../chapters/07-clustering-and-annotation.html"><span class="num">7</span><span>Clustering and annotation</span></a></div>
+            <ol class="subchapters" id="toc-ch-7">
+              <li><a href="../chapters/07-clustering-and-annotation.html#what-this-chapter-does">7.1 What this chapter does</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#rna">7.2 Reduce the RNA</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#chromatin">7.3 Reduce the chromatin</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#wnn">7.4 Combine them with WNN</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#clusters">7.5 Cluster the cells</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#evidence">7.6 Collect evidence for each cluster</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#name">7.7 Name the cell types</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#checkpoint">7.8 Checkpoint</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#further-reading">7.9 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="8">
+            <div class="toc-row"><a href="../chapters/08-side-analyses.html"><span class="num">8</span><span>Side analyses in R</span><span class="tag">optional</span></a></div>
+            <ol class="subchapters" id="toc-ch-8">
+              <li><a href="../chapters/08-side-analyses.html#what-this-chapter-does">8.1 What this chapter does</a></li>
+              <li><a href="../chapters/08-side-analyses.html#peaks">8.2 Call peaks for each cell type</a></li>
+              <li><a href="../chapters/08-side-analyses.html#genes">8.3 Genes that differ between cell types</a></li>
+              <li><a href="../chapters/08-side-analyses.html#chromatin">8.4 Chromatin that differs between cell types</a></li>
+              <li><a href="../chapters/08-side-analyses.html#links">8.5 Link peaks to genes</a></li>
+              <li><a href="../chapters/08-side-analyses.html#motifs">8.6 Motif activity with chromVAR</a></li>
+              <li><a href="../chapters/08-side-analyses.html#trajectories">8.7 Trajectories</a></li>
+              <li><a href="../chapters/08-side-analyses.html#velocity">8.8 Spliced and unspliced RNA</a></li>
+              <li><a href="../chapters/08-side-analyses.html#communication">8.9 Cell-cell communication with CellChat</a></li>
+              <li><a href="../chapters/08-side-analyses.html#overlaps">8.10 How the gene lists overlap</a></li>
+              <li><a href="../chapters/08-side-analyses.html#checkpoint">8.11 Checkpoint</a></li>
+              <li><a href="../chapters/08-side-analyses.html#further-reading">8.12 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="9">
+            <div class="toc-row"><a href="../chapters/09-handing-off-to-python.html"><span class="num">9</span><span>Handing off to Python</span></a></div>
+            <ol class="subchapters" id="toc-ch-9">
+              <li><a href="../chapters/09-handing-off-to-python.html#why-files">9.1 Why the hand-off uses plain files</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#export">9.2 Write the cells and their labels from R</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#build">9.3 Build the RNA data in Python</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#check">9.4 Check that both sides agree</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#checkpoint">9.5 Checkpoint</a></li>
+              <li><a href="../chapters/09-handing-off-to-python.html#further-reading">9.6 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part IV</span> Gene regulatory networks</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="10">
+            <div class="toc-row"><a href="../chapters/10-chromatin-topics.html"><span class="num">10</span><span>Chromatin topics</span></a></div>
+            <ol class="subchapters" id="toc-ch-10">
+              <li><a href="../chapters/10-chromatin-topics.html#what-topics-are">10.1 What topic modelling finds</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#peaks">10.2 Call peaks for each cell type</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#object">10.3 Count fragments in the consensus peaks</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#topics">10.4 Find topics with Mallet</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#choose">10.5 Choose a model and look at the topics</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#region-sets">10.6 Write the region sets</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#checkpoint">10.7 Checkpoint</a></li>
+              <li><a href="../chapters/10-chromatin-topics.html#further-reading">10.8 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="11">
+            <div class="toc-row"><a href="../chapters/11-motif-enrichment.html"><span class="num">11</span><span>Motif enrichment</span></a></div>
+            <ol class="subchapters" id="toc-ch-11">
+              <li><a href="../chapters/11-motif-enrichment.html#what-it-asks">11.1 What motif enrichment asks</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#collection">11.2 The motif collection</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#build">11.3 Build the motif database</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#check">11.4 Check the database</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#scenicplus">11.5 How SCENIC+ will use the database</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#checkpoint">11.6 Checkpoint</a></li>
+              <li><a href="../chapters/11-motif-enrichment.html#further-reading">11.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="12">
+            <div class="toc-row"><a href="../chapters/12-scenicplus.html"><span class="num">12</span><span>SCENIC+</span></a></div>
+            <ol class="subchapters" id="toc-ch-12">
+              <li><a href="../chapters/12-scenicplus.html#what-it-finds">12.1 What SCENIC+ finds</a></li>
+              <li><a href="../chapters/12-scenicplus.html#setup">12.2 Set up the workflow</a></li>
+              <li><a href="../chapters/12-scenicplus.html#run">12.3 Run SCENIC+</a></li>
+              <li><a href="../chapters/12-scenicplus.html#steps">12.4 What each step does</a></li>
+              <li><a href="../chapters/12-scenicplus.html#results">12.5 Check the results</a></li>
+              <li><a href="../chapters/12-scenicplus.html#checkpoint">12.6 Checkpoint</a></li>
+              <li><a href="../chapters/12-scenicplus.html#further-reading">12.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="13">
+            <div class="toc-row"><a href="../chapters/13-interpreting-the-results.html" aria-current="page"><span class="num">13</span><span>Interpreting the results</span></a></div>
+            <ol class="subchapters" id="toc-ch-13">
+              <li><a href="#contents">13.1 What SCENIC+ gave you</a></li>
+              <li><a href="#load">13.2 Load the results and keep the eRegulons to read</a></li>
+              <li><a href="#map">13.3 A map of eRegulon activity</a></li>
+              <li><a href="#specificity">13.4 Which eRegulons mark each cell type</a></li>
+              <li><a href="#dotplot">13.5 Expression and accessibility together</a></li>
+              <li><a href="#one-eregulon">13.6 One eRegulon, link by link</a></li>
+              <li><a href="#checkpoint">13.7 Checkpoint</a></li>
+              <li><a href="#further-reading">13.8 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part">Appendices</p>
+        <ol>
+          <li class="toc-planned"><span class="planned"><span class="num">A</span><span>Glossary</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned"><span class="planned"><span class="num">B</span><span>Troubleshooting</span><span class="tag">planned</span></span></li>
+        </ol>
+      </div>
+    </nav>
+
+    <main id="main" class="content">
+      <article class="chapter">
+        <header class="chapter-header">
+          <p class="eyebrow">Chapter 13 · Part IV · Gene regulatory networks</p>
+          <h1><span class="chapter-number" aria-hidden="true">13</span>Interpreting the results</h1>
+          <p class="lede">SCENIC+ has given you a long list of eRegulons. This chapter turns it into a shortlist of regulators worth your attention: you will keep the eRegulons SCENIC+ considers reliable, see how they separate your cell types, rank them by how specific they are to each cell type, and look inside one of them, link by link.</p>
+          <nav class="chapter-strip" aria-label="Where this chapter sits in the book">
+            <ol>
+              <li data-chapter="0"><a class="segment" href="../index.html" title="Chapter 0 · Introduction"><span class="visually-hidden">Chapter 0 · Introduction</span></a></li>
+              <li data-chapter="1"><a class="segment" href="../chapters/01-prerequisites-and-installation.html" title="Chapter 1 · Prerequisites and installation"><span class="visually-hidden">Chapter 1 · Prerequisites and installation</span></a></li>
+              <li data-chapter="2"><a class="segment" href="../chapters/02-the-assay-and-your-data.html" title="Chapter 2 · The assay and your data"><span class="visually-hidden">Chapter 2 · The assay and your data</span></a></li>
+              <li data-chapter="3"><a class="segment" href="../chapters/03-cellranger-arc.html" title="Chapter 3 · Cell Ranger ARC"><span class="visually-hidden">Chapter 3 · Cell Ranger ARC</span></a></li>
+              <li data-chapter="4"><a class="segment" href="../chapters/04-souporcell.html" title="Chapter 4 · Splitting pooled samples"><span class="visually-hidden">Chapter 4 · Splitting pooled samples</span></a></li>
+              <li data-chapter="5"><a class="segment" href="../chapters/05-cellbender.html" title="Chapter 5 · Removing ambient RNA (optional)"><span class="visually-hidden">Chapter 5 · Removing ambient RNA (optional)</span></a></li>
+              <li data-chapter="6"><a class="segment" href="../chapters/06-quality-control.html" title="Chapter 6 · Quality control"><span class="visually-hidden">Chapter 6 · Quality control</span></a></li>
+              <li data-chapter="7"><a class="segment" href="../chapters/07-clustering-and-annotation.html" title="Chapter 7 · Clustering and annotation"><span class="visually-hidden">Chapter 7 · Clustering and annotation</span></a></li>
+              <li data-chapter="8"><a class="segment" href="../chapters/08-side-analyses.html" title="Chapter 8 · Side analyses in R (optional)"><span class="visually-hidden">Chapter 8 · Side analyses in R (optional)</span></a></li>
+              <li data-chapter="9"><a class="segment" href="../chapters/09-handing-off-to-python.html" title="Chapter 9 · Handing off to Python"><span class="visually-hidden">Chapter 9 · Handing off to Python</span></a></li>
+              <li data-chapter="10"><a class="segment" href="../chapters/10-chromatin-topics.html" title="Chapter 10 · Chromatin topics"><span class="visually-hidden">Chapter 10 · Chromatin topics</span></a></li>
+              <li data-chapter="11"><a class="segment" href="../chapters/11-motif-enrichment.html" title="Chapter 11 · Motif enrichment"><span class="visually-hidden">Chapter 11 · Motif enrichment</span></a></li>
+              <li data-chapter="12"><a class="segment" href="../chapters/12-scenicplus.html" title="Chapter 12 · SCENIC+"><span class="visually-hidden">Chapter 12 · SCENIC+</span></a></li>
+              <li data-chapter="13"><a class="segment" href="../chapters/13-interpreting-the-results.html" aria-current="page" title="Chapter 13 · Interpreting the results"><span class="visually-hidden">Chapter 13 · Interpreting the results</span></a></li>
+            </ol>
+          </nav>
+        </header>
+
+        <div class="io">
+          <div>
+            <p class="io-title">You will need</p>
+            <ul>
+              <li><code>scplusmdata.h5mu</code> in <code>results/scenicplus/Snakemake</code> (Chapter 12), which also carries each cell's type from Chapters 7 and 9</li>
+              <li>The <code>scenicplus</code> environment (Chapter 1)</li>
+            </ul>
+          </div>
+          <div>
+            <p class="io-title">You will have</p>
+            <ul>
+              <li>In <code>results/scenicplus/plots</code>: maps of eRegulon activity, a specificity ranking per cell type, heatmap-dotplots of the eRegulons, and their tables</li>
+              <li><code>eregulon_summary.csv</code>: every eRegulon you kept, with the cell type it is most specific to</li>
+              <li>The links of one eRegulon, region by region and gene by gene</li>
+            </ul>
+          </div>
+        </div>
+
+        <section aria-labelledby="contents">
+          <h2 id="contents"><span class="secnum">13.1</span>What SCENIC+ gave you</h2>
+          <p>Chapter 12 ended with one file, <code>scplusmdata.h5mu</code>, a MuData file holding several AnnData objects for the same cells. Two hold the data SCENIC+ worked from: <code>scRNA_counts</code>, the gene expression, and <code>scATAC_counts</code>, the accessibility of the regions, each with the cells' labels from Chapter 9. Four hold the activity scores of the eRegulons, one column per eRegulon and one row per cell:</p>
+          <ul>
+            <li><code>direct_gene_based_AUC</code> and <code>extended_gene_based_AUC</code>: how strongly each cell expresses the eRegulon's target genes;</li>
+            <li><code>direct_region_based_AUC</code> and <code>extended_region_based_AUC</code>: how open each cell has the eRegulon's regions.</li>
+          </ul>
+          <p>The eRegulon tables from Chapter 12 travel with them, as <code>direct_e_regulon_metadata</code> and <code>extended_e_regulon_metadata</code>.</p>
+          <p>Not every eRegulon is equally easy to read. The two signs in its name, as Chapter 12 explained, give the direction of the TF-to-gene and the region-to-gene links:</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th scope="col">Signs</th><th scope="col">TF to gene</th><th scope="col">Region to gene</th><th scope="col">What it suggests</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>+/+</code></td><td>targets on where the factor is</td><td>regions open where targets are on</td><td>an <strong>activator</strong>: the factor switches its targets on through these regions</td></tr>
+                <tr><td><code>-/+</code></td><td>targets off where the factor is</td><td>regions open where targets are on</td><td>a <strong>repressor</strong>: the targets are on where the factor is absent</td></tr>
+                <tr><td><code>+/-</code>, <code>-/-</code></td><td>either</td><td>regions close where targets are on</td><td>no simple explanation through these regions</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>SCENIC+'s plots call the first two kinds activators and repressors. Its standard filter keeps only links whose region opens as the gene comes on, so only those two kinds; I did the same.</p>
+        </section>
+
+        <section aria-labelledby="load">
+          <h2 id="load"><span class="secnum">13.2</span>Load the results and keep the eRegulons to read</h2>
+          <p>This chapter runs in a Python session in the <code>scenicplus</code> environment. Its code is also in one file, <a href="../pipeline/13-interpreting-the-results/interpret_eregulons.py" download>interpret_eregulons.py</a>, which you can run with <code>python</code> instead, once you know what each part does. Open a terminal and start Python:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
+            <pre><code>PROJECT_DIR=$HOME/multiome
+cd "$PROJECT_DIR/results/scenicplus"
+source "$PROJECT_DIR/envs/scenicplus/bin/activate"
+python</code></pre>
+          </figure>
+          <p>Load the packages and the results:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>Python session, <code>scenicplus</code> environment</span></figcaption>
+            <pre><code>from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import anndata
+import matplotlib.pyplot as plt
+import mudata
+import pandas as pd
+import scanpy as sc
+from scenicplus.plotting.dotplot import heatmap_dotplot
+from scenicplus.preprocessing.filtering import apply_std_filtering_to_eRegulons
+from scenicplus.RSS import plot_rss, regulon_specificity_scores
+
+project_dir = Path.home() / "multiome"
+scenic_dir = project_dir / "results" / "scenicplus"
+plot_dir = scenic_dir / "plots"
+plot_dir.mkdir(exist_ok=True)
+group = "scRNA_counts:celltype"
+
+scplus_mdata = mudata.read(str(scenic_dir / "Snakemake" / "scplusmdata.h5mu"))
+print(scplus_mdata)</code></pre>
+          </figure>
+          <ul>
+            <li><code>matplotlib.use("Agg")</code> makes every plot go to a file and never to a window, which a server without a screen cannot open. It has to come before the other plotting imports.</li>
+            <li><code>group</code> names the column that holds each cell's type: <code>celltype</code> from Chapter 9's table, prefixed with the part of the file it comes from. Every plot in this chapter groups the cells by it.</li>
+            <li>Reading the file loads the expression and accessibility too, so on a large dataset it takes a while and a lot of memory.</li>
+          </ul>
+          <p>The printout lists the parts of the file, with the number of cells and of genes, regions or eRegulons in each. This is it for the small simulated dataset used to test this chapter:</p>
+          <figure class="code output" data-lang="text">
+            <figcaption><span class="code-lang">Output</span><span>simulated data</span></figcaption>
+            <pre><code>MuData object with n_obs × n_vars = 180 × 287
+  uns:	'direct_e_regulon_metadata', 'extended_e_regulon_metadata'
+  6 modalities
+    scRNA_counts:	180 x 153
+      obs:	'sample_id', 'celltype', 'cluster', 'individual', 'umap_1', 'umap_2'
+      obsm:	'X_umap'
+    scATAC_counts:	180 x 120
+      obs:	'cisTopic_nr_frag', 'cisTopic_log_nr_frag', 'barcode', 'Unique_nr_frag', 'cisTopic_nr_acc', 'cisTopic_log_nr_acc', 'sample_id', 'celltype', 'cluster', 'individual', 'umap_1', 'umap_2'
+      var:	'Chromosome', 'Start', 'End', 'Width', 'cisTopic_nr_frag', 'cisTopic_log_nr_frag', 'cisTopic_nr_acc', 'cisTopic_log_nr_acc'
+      obsm:	'UMAP_WNN'
+    direct_gene_based_AUC:	180 x 5
+    direct_region_based_AUC:	180 x 5
+    extended_gene_based_AUC:	180 x 2
+    extended_region_based_AUC:	180 x 2</code></pre>
+          </figure>
+          <p>Now apply SCENIC+'s standard filter:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>Python session</span></figcaption>
+            <pre><code>apply_std_filtering_to_eRegulons(scplus_mdata)
+kept = scplus_mdata.uns["e_regulon_metadata_filtered"]
+all_names = pd.concat([scplus_mdata.uns["direct_e_regulon_metadata"],
+                       scplus_mdata.uns["extended_e_regulon_metadata"]])["eRegulon_name"]
+print(all_names.nunique(), "eRegulons,", kept["eRegulon_name"].nunique(), "kept")
+print(kept.drop_duplicates("eRegulon_name")["eRegulon_name"].str.split("_").str[-1].value_counts())</code></pre>
+          </figure>
+          <p><code>apply_std_filtering_to_eRegulons</code> keeps the links whose region-to-gene correlation is positive, which leaves the <code>+/+</code> and <code>-/+</code> eRegulons. It also drops an extended eRegulon when a direct one exists for the same factor and signs, since the direct one rests on stronger evidence. It writes the result as one table, <code>e_regulon_metadata_filtered</code>, and leaves the original tables as they were; <code>kept</code> is that table. The script prints how many eRegulons there were and how many it kept, then the kept ones by their signs:</p>
+          <figure class="code output" data-lang="text">
+            <figcaption><span class="code-lang">Output</span><span>simulated data</span></figcaption>
+            <pre><code>7 eRegulons, 3 kept
++/+    3
+Name: eRegulon_name, dtype: int64</code></pre>
+          </figure>
+        </section>
+
+        <section aria-labelledby="map">
+          <h2 id="map"><span class="secnum">13.3</span>A map of eRegulon activity</h2>
+          <p>A first question: do your cell types differ in which eRegulons they use? A map answers it. This block lays the cells out by the gene-based activity of all their eRegulons, direct and extended, the same way Chapter 7 laid them out by their genes, and colours them by cell type. As I did, it uses every eRegulon here, before the filter, to give an overall picture:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>Python session</span></figcaption>
+            <pre><code>gene_auc = anndata.concat([scplus_mdata["direct_gene_based_AUC"],
+                           scplus_mdata["extended_gene_based_AUC"]], axis=1)
+gene_auc.obs = scplus_mdata.obs.loc[gene_auc.obs_names]
+sc.pp.neighbors(gene_auc, use_rep="X")
+sc.tl.umap(gene_auc)
+fig = sc.pl.umap(gene_auc, color=group, return_fig=True)
+fig.savefig(plot_dir / "eregulon_umap_celltype.png", dpi=150, bbox_inches="tight")
+plt.close(fig)</code></pre>
+          </figure>
+          <p><code>use_rep="X"</code> tells scanpy to find each cell's neighbours from the activity scores themselves, as there is no PCA here. The map is saved as <code>eregulon_umap_celltype.png</code>; its left half in Figure 13.1 shows what to expect.</p>
+          <figure class="fig" id="fig-13-1">
+            <img src="../assets/img/fig-13-1-auc-umap.svg" width="720" height="340" alt="Two copies of the same UMAP of simulated cells, laid out by their eRegulon activity. On the left the cells are coloured by cell type and form three separate groups, cell types A, B and C. On the right they are coloured by the gene-based AUC of one eRegulon, TF1_direct_+/+, which is high only in the cells of cell type A.">
+            <figcaption><span class="fig-num">Figure 13.1</span>A mock map of eRegulon activity, coloured by cell type (left) and by one eRegulon (right). Look at whether each cell type forms its own group: then its regulatory programs differ from the others'. On the right, an eRegulon active in one group only is a candidate regulator of that cell type.</figcaption>
+          </figure>
+          <p>Compare it with your map from Chapter 7. Cell types that stay apart here are told apart by their regulators, not only by their genes; cell types that merge use much the same eRegulons, which is common for closely related cells, such as two stages of one lineage.</p>
+        </section>
+
+        <section aria-labelledby="specificity">
+          <h2 id="specificity"><span class="secnum">13.4</span>Which eRegulons mark each cell type</h2>
+          <p>To find the eRegulons that belong to one cell type, SCENIC+ computes a <strong>regulon specificity score</strong> (<strong>RSS</strong>) for every eRegulon and cell type. It compares how the eRegulon's activity is spread over the cells with how that cell type is spread over them. It is 1 when the eRegulon is active in that cell type only, evenly across its cells, and falls towards 0 as its activity spreads to other cells. This block scores the eRegulons you kept, saves the scores as a table and plots them, one panel per cell type:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>Python session</span></figcaption>
+            <pre><code>rss = regulon_specificity_scores(scplus_mudata=scplus_mdata, variable=group,
+                                 modalities=["direct_gene_based_AUC", "extended_gene_based_AUC"],
+                                 selected_regulons=sorted(kept["Gene_signature_name"].unique()))
+rss.to_csv(plot_dir / "eregulon_rss.csv")
+plot_rss(data_matrix=rss, top_n=10, num_columns=2, save=str(plot_dir / "eregulon_rss.png"))
+plt.close("all")</code></pre>
+          </figure>
+          <p>The scores use the gene-based activity, and the eRegulons are named as in the activity scores, with their number of target genes, such as <code>TF1_direct_+/+_(32g)</code>. <code>top_n=10</code> labels the 10 highest in each panel. Figure 13.2 shows one panel.</p>
+          <figure class="fig" id="fig-13-2">
+            <img src="../assets/img/fig-13-2-rss.svg" width="720" height="300" alt="The panel for cell type A: forty eRegulons ranked by their specificity score for cell type A, highest first. Three eRegulons at the top stand clearly above the rest and are labelled TF1_direct_+/+, TF4_direct_+/+ and TF6_extended_-/+; the scores of the others fall off to a low plateau.">
+            <figcaption><span class="fig-num">Figure 13.2</span>A mock specificity plot for one cell type. Look for a few eRegulons standing clearly above the rest: they are the regulators most specific to that cell type. A panel where the scores fall off smoothly from the start means no eRegulon is special to that cell type.</figcaption>
+          </figure>
+          <p>To see where the top eRegulons are active, colour the map of <a href="#map">13.3</a> by the three most specific eRegulons of each cell type:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>Python session</span></figcaption>
+            <pre><code>top = sorted({name for celltype in rss.index for name in rss.loc[celltype].nlargest(3).index})
+fig = sc.pl.umap(gene_auc, color=top, ncols=3, return_fig=True)
+fig.savefig(plot_dir / "eregulon_umap_top.png", dpi=150, bbox_inches="tight")
+plt.close(fig)</code></pre>
+          </figure>
+          <p><code>nlargest(3)</code> picks each cell type's three highest scores; an eRegulon at the top for two cell types appears once. If you compare with SCENIC+'s tutorial, note that it picks them with <code>sort_values()[0:2]</code>, which sorts from lowest to highest and so takes the two least specific; I used <code>nlargest</code> in my own script for that reason. Each panel of <code>eregulon_umap_top.png</code> is one eRegulon, coloured as in the right half of Figure 13.1: an eRegulon specific to a cell type lights up that cell type's cells and stays dark elsewhere.</p>
+        </section>
+
+        <section aria-labelledby="dotplot">
+          <h2 id="dotplot"><span class="secnum">13.5</span>Expression and accessibility together</h2>
+          <p>So far the scores came from the target genes alone. An eRegulon is most convincing when its regions are open in the same cells where its genes are on. The <strong>heatmap-dotplot</strong> shows both at once, one plot for the direct eRegulons and one for the extended ones:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>Python session</span></figcaption>
+            <pre><code>for flavour in ("direct", "extended"):
+    names = sorted(kept.loc[kept["is_extended"] == (flavour == "extended"), "eRegulon_name"].unique())
+    if not names:
+        continue
+    plot = heatmap_dotplot(
+        scplus_mudata=scplus_mdata,
+        color_modality=f"{flavour}_gene_based_AUC",
+        size_modality=f"{flavour}_region_based_AUC",
+        group_variable=group,
+        eRegulon_metadata_key=f"{flavour}_e_regulon_metadata",
+        color_feature_key="Gene_signature_name",
+        size_feature_key="Region_signature_name",
+        feature_name_key="eRegulon_name",
+        sort_data_by=f"{flavour}_gene_based_AUC",
+        subset_feature_names=names,
+        orientation="horizontal",
+        figsize=(max(8, 0.3 * len(names) + 4), 5),
+    )
+    plot.save(str(plot_dir / f"eregulon_dotplot_{flavour}.png"), dpi=200, limitsize=False,
+              verbose=False)</code></pre>
+          </figure>
+          <ul>
+            <li>Each plot shows only the eRegulons you kept (<code>subset_feature_names</code>), and is skipped when none of that kind remain.</li>
+            <li>The tile colours are the gene-based scores and the dots the region-based ones, each averaged over the cells of a cell type.</li>
+            <li>The plot grows wider with the number of eRegulons, so that their names stay readable. <code>plot.save</code> writes it with <code>limitsize=False</code>, because the plotting package refuses figures wider than 25 inches by default, which a long list of eRegulons can exceed.</li>
+          </ul>
+          <figure class="fig" id="fig-13-3">
+            <img src="../assets/img/fig-13-3-dotplot.svg" width="720" height="300" alt="A grid with cell types A, B and C as rows and five eRegulons as columns, four activators and one repressor. Each tile's colour is the eRegulon's gene-based AUC in that cell type, from blue for low to red for high, and the dot on it is the region-based AUC. TF1 and TF4 are red with large dots in cell type A, TF3 in cell type C, and the repressor TF6 in cell type A. TF2 is red in cell type B but its dot there is small: its target genes are on, but its regions are not clearly open.">
+            <figcaption><span class="fig-num">Figure 13.3</span>A mock heatmap-dotplot. Look for red tiles with large dots: there the target genes are on and the regions open, the strongest support an eRegulon can have. A red tile with a small dot, like TF2's in cell type B, rests on the genes alone and deserves more caution.</figcaption>
+          </figure>
+          <p>Figure 13.3 shows how to read it. The eRegulons are ordered by the cell type where their genes are most active, so each cell type's eRegulons sit together, and activators and repressors are drawn in separate panels. For a repressor, red means its targets are on, which is where the factor itself is low. Both scores are scaled for each eRegulon separately, from its lowest cell type to its highest, so the plot tells you where an eRegulon is active, not how active it is compared with other eRegulons. An eRegulon whose score is the same in every cell type cannot be scaled and is left out.</p>
+        </section>
+
+        <section aria-labelledby="one-eregulon">
+          <h2 id="one-eregulon"><span class="secnum">13.6</span>One eRegulon, link by link</h2>
+          <p>The plots point to candidates; the tables tell you what they are made of. This block lists every eRegulon you kept with its number of target genes and regions, the cell type it is most specific to and that specificity score, saves the list as <code>eregulon_summary.csv</code> and prints the first 20:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>Python session</span></figcaption>
+            <pre><code>summary = kept.groupby("Gene_signature_name").agg(eRegulon=("eRegulon_name", "first"),
+                                                  genes=("Gene", "nunique"),
+                                                  regions=("Region", "nunique"))
+summary["cell_type"] = rss.idxmax()[summary.index]
+summary["rss"] = rss.max()[summary.index].round(3)
+summary = summary.sort_values("rss", ascending=False)
+summary.to_csv(plot_dir / "eregulon_summary.csv", index=False)
+print(summary.head(20).to_string(index=False))</code></pre>
+          </figure>
+          <figure class="code output" data-lang="text">
+            <figcaption><span class="code-lang">Output</span><span>simulated data, factor names replaced</span></figcaption>
+            <pre><code>      eRegulon  genes  regions   cell_type   rss
+TF3_direct_+/+     39       35 cell_type_C 1.000
+TF2_direct_+/+     30       27 cell_type_B 1.000
+TF1_direct_+/+     32       30 cell_type_A 0.998</code></pre>
+          </figure>
+          <p>In the simulated data, each of the three factors built in to drive one cell type came out on top for exactly that cell type. With your data, open <code>eregulon_summary.csv</code> in a spreadsheet and go through it cell type by cell type.</p>
+          <p>Then look inside one eRegulon. This block takes the first of the list, saves all its links in a table named after it, and prints the 15 strongest:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>Python session</span></figcaption>
+            <pre><code>eregulon = summary["eRegulon"].iloc[0]
+links = kept[kept["eRegulon_name"] == eregulon].sort_values("triplet_rank")
+links.to_csv(plot_dir / f"{eregulon.replace('/', '')}_links.csv", index=False)
+print(links[["Region", "Gene", "importance_R2G", "rho_R2G", "importance_TF2G", "rho_TF2G",
+             "triplet_rank"]].head(15).to_string(index=False))</code></pre>
+          </figure>
+          <figure class="code output" data-lang="text">
+            <figcaption><span class="code-lang">Output</span><span>simulated data, factor names replaced</span></figcaption>
+            <pre><code>         Region    Gene  importance_R2G  rho_R2G  importance_TF2G  rho_TF2G  triplet_rank
+2:254856-255356     TF3        0.047280 0.675957        23.341047  1.000000             0
+2:194856-195356     TF3        0.131155 0.705453        23.341047  1.000000             6
+1:274848-275348  GENE40        0.137218 0.691165        19.342594  0.889021             7
+2:264847-265347     TF3        0.103606 0.713150        23.341047  1.000000             8
+2:254856-255356 GENE103        0.039047 0.635582        15.319414  0.881800            12
+  2:86878-87378     TF3        0.057373 0.731218        23.341047  1.000000            13
+2:206846-207346     TF3        0.067528 0.716953        23.341047  1.000000            15
+2:112850-113350     TF3        0.031268 0.558122        23.341047  1.000000            18
+2:254856-255356  GENE86        0.049922 0.658106        18.631261  0.866461            19
+2:124856-125356     TF3        0.049946 0.721662        23.341047  1.000000            26
+2:254856-255356 GENE106        0.062919 0.669058        18.182045  0.850112            28
+1:296854-297354  GENE19        0.086752 0.650948        23.341037  0.862172            29
+2:254856-255356  GENE90        0.016628 0.698191        19.528150  0.877694            30
+  2:10842-11342  GENE73        0.103905 0.704766        18.077300  0.864732            31
+1:222845-223345  GENE19        0.106138 0.677565        23.341037  0.862172            32</code></pre>
+          </figure>
+          <p>Each row is one link from the factor through a region to a gene. The columns ending in <code>R2G</code> are the region-to-gene importance and correlation, those ending in <code>TF2G</code> the TF-to-gene ones, from Chapter 12. <code>triplet_rank</code> combines the three kinds of evidence of Figure 12.1, the TF-to-gene importance, the region-to-gene importance and how well the region matches the factor's motifs, into one rank across all links of the table: the lower, the stronger, 0 being the strongest. Sorting by it puts the best-supported links first.</p>
+          <p>Notice what a single eRegulon can hold. One region can be linked to several genes, as <code>2:254856-255356</code> is here, and a factor can be among its own targets, as TF3 is: many factors regulate their own gene. To look at another eRegulon, set <code>eregulon</code> to its name from the summary, such as <code>eregulon = "TF1_direct_+/+"</code>, and run the block again. The regions of the strongest links are worth looking at in a genome browser such as IGV, next to the coverage tracks per cell type from Chapter 10.</p>
+        </section>
+
+        <section aria-labelledby="checkpoint">
+          <h2 id="checkpoint"><span class="secnum">13.7</span>Checkpoint</h2>
+          <p>Before you trust your shortlist, make sure that:</p>
+          <ul>
+            <li>on the map of eRegulon activity, the cell types that were clearly apart in Chapter 7 mostly stay apart;</li>
+            <li>most cell types have a few eRegulons with clearly higher specificity than the rest;</li>
+            <li>for the eRegulons you care about, the heatmap-dotplot shows red tiles with large dots in the same cell type;</li>
+            <li>factors you would expect for your cell types, from the literature or from Chapter 7's markers, appear among the top of the list.</li>
+          </ul>
+          <p>Signs that something went wrong, and what to do:</p>
+          <ul>
+            <li><strong>Python stops with a <code>KeyError</code> naming <code>scRNA_counts:celltype</code>:</strong> your cell-type column has another name. The printout of <a href="#load">13.2</a> lists the columns under <code>scRNA_counts</code>; set <code>group</code> to <code>"scRNA_counts:"</code> followed by the right one.</li>
+            <li><strong>Warnings mention fonts, a non-GUI backend, or colour mapping:</strong> they come from the plotting packages and are harmless; the plots are still written.</li>
+            <li><strong>No eRegulon stands out for a cell type:</strong> that cell type may have few cells, or share its regulators with a related cell type. Check its number of cells in Chapter 9, and whether it merges with another on the map.</li>
+            <li><strong>Few eRegulons are left after the filter:</strong> SCENIC+ found few in Chapter 12. Its checkpoint lists the usual causes.</li>
+          </ul>
+          <div class="io">
+            <div>
+              <p class="io-title">You now have</p>
+              <ul>
+                <li>In <code>results/scenicplus/plots</code>: <code>eregulon_umap_celltype.png</code> and <code>eregulon_umap_top.png</code>, the maps of eRegulon activity; <code>eregulon_rss.png</code> and <code>eregulon_rss.csv</code>, the specificity of every kept eRegulon for every cell type; <code>eregulon_dotplot_direct.png</code> and, when extended eRegulons remain, <code>eregulon_dotplot_extended.png</code></li>
+                <li><code>eregulon_summary.csv</code>, your shortlist, and the links of the eRegulons you looked at, one table each</li>
+              </ul>
+            </div>
+            <div>
+              <p class="io-title">Next</p>
+              <ul>
+                <li>This is the end of the guide's main path. The eRegulons at the top of your list are hypotheses: their regions and target genes are where to look next, in the literature and in your own experiments.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="further-reading">
+          <h2 id="further-reading"><span class="secnum">13.8</span>Further reading</h2>
+          <ul class="reading">
+            <li>SCENIC+: <a href="https://scenicplus.readthedocs.io/en/latest/human_cerebellum.html">Running SCENIC+</a>, whose last part, Downstream analysis, explores the results with the same functions as this chapter, apart from the filter</li>
+            <li>Bravo González-Blas and others, 2023, Nature Methods: <a href="https://doi.org/10.1038/s41592-023-01938-4">SCENIC+: single-cell multiomic inference of enhancers and gene regulatory networks</a></li>
+            <li>Suo and others, 2018, Cell Reports: <a href="https://doi.org/10.1016/j.celrep.2018.10.045">Revealing the critical regulators of cell identity in the mouse cell atlas</a>, which introduced the regulon specificity score</li>
+            <li><a href="https://igv.org/">IGV</a>, the Integrative Genomics Viewer, for looking at regions and coverage tracks</li>
+          </ul>
+        </section>
+
+        <nav class="pager" aria-label="Chapters">
+          <a class="prev" href="../chapters/12-scenicplus.html" data-chapter="12">
+            <span class="label">Previous</span>
+            <span class="title">Chapter 12 · SCENIC+</span>
+          </a>
+        </nav>
+      </article>
+
+      <footer class="site-footer">
+        <p>Stacy Kelly Bendezu Sayas · <a href="https://www.eyeregenerationlab.com/">KDRT's lab</a></p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

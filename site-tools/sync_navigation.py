@@ -22,7 +22,7 @@ CHAPTERS: dict[int, tuple[str, str | None]] = {
     10: ("Chromatin topics", "chapters/10-chromatin-topics.html"),
     11: ("Motif enrichment", "chapters/11-motif-enrichment.html"),
     12: ("SCENIC+", "chapters/12-scenicplus.html"),
-    13: ("Interpreting the results", None),
+    13: ("Interpreting the results", "chapters/13-interpreting-the-results.html"),
 }
 
 APPENDICES = (("A", "Glossary"), ("B", "Troubleshooting"))

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" role="img">
+<title>Mock heatmap-dotplot of eRegulons</title>
+<desc>A grid with cell types A, B and C as rows and five eRegulons as columns, four activators and one repressor. Each tile's colour is the eRegulon's gene-based AUC in that cell type, from blue for low to red for high, and the dot on it is the region-based AUC. TF1 and TF4 are red with large dots in cell type A, TF3 in cell type C, and the repressor TF6 in cell type A. TF2 is red in cell type B but its dot there is small: its target genes are on, but its regions are not clearly open.</desc>
+<style>text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }</style>
+<rect width="720" height="300" fill="#ffffff"/>
+<text x="130.0" y="77.0" font-size="12" fill="#191919" text-anchor="end">Cell type A</text>
+<text x="130.0" y="131.0" font-size="12" fill="#191919" text-anchor="end">Cell type B</text>
+<text x="130.0" y="185.0" font-size="12" fill="#191919" text-anchor="end">Cell type C</text>
+<rect x="140" y="46" width="70" height="52" fill="#b32f2b"/>
+<circle cx="175.0" cy="72.0" r="13.7" fill="#191919"/>
+<rect x="140" y="100" width="70" height="52" fill="#4b81ca"/>
+<circle cx="175.0" cy="126.0" r="4.0" fill="#191919"/>
+<rect x="140" y="154" width="70" height="52" fill="#1b64be"/>
+<circle cx="175.0" cy="180.0" r="2.6" fill="#191919"/>
+<text class="mono" x="176.0" y="222" font-size="9.5" text-anchor="end" fill="#191919" transform="rotate(-30 176.0 222)">TF1_direct_+/+</text>
+<rect x="212" y="46" width="70" height="52" fill="#d28178"/>
+<circle cx="247.0" cy="72.0" r="15.0" fill="#191919"/>
+<rect x="212" y="100" width="70" height="52" fill="#9cb8df"/>
+<circle cx="247.0" cy="126.0" r="4.6" fill="#191919"/>
+<rect x="212" y="154" width="70" height="52" fill="#1b64be"/>
+<circle cx="247.0" cy="180.0" r="3.3" fill="#191919"/>
+<text class="mono" x="248.0" y="222" font-size="9.5" text-anchor="end" fill="#191919" transform="rotate(-30 248.0 222)">TF4_direct_+/+</text>
+<rect x="284" y="46" width="70" height="52" fill="#1b64be"/>
+<circle cx="319.0" cy="72.0" r="2.6" fill="#191919"/>
+<rect x="284" y="100" width="70" height="52" fill="#b32f2b"/>
+<circle cx="319.0" cy="126.0" r="5.2" fill="#191919"/>
+<rect x="284" y="154" width="70" height="52" fill="#749dd5"/>
+<circle cx="319.0" cy="180.0" r="3.3" fill="#191919"/>
+<text class="mono" x="320.0" y="222" font-size="9.5" text-anchor="end" fill="#191919" transform="rotate(-30 320.0 222)">TF2_direct_+/+</text>
+<rect x="356" y="46" width="70" height="52" fill="#4b81ca"/>
+<circle cx="391.0" cy="72.0" r="2.0" fill="#191919"/>
+<rect x="356" y="100" width="70" height="52" fill="#1b64be"/>
+<circle cx="391.0" cy="126.0" r="3.3" fill="#191919"/>
+<rect x="356" y="154" width="70" height="52" fill="#b32f2b"/>
+<circle cx="391.0" cy="180.0" r="14.3" fill="#191919"/>
+<text class="mono" x="392.0" y="222" font-size="9.5" text-anchor="end" fill="#191919" transform="rotate(-30 392.0 222)">TF3_extended_+/+</text>
+<rect x="442" y="46" width="70" height="52" fill="#c45b52"/>
+<circle cx="477.0" cy="72.0" r="15.0" fill="#191919"/>
+<rect x="442" y="100" width="70" height="52" fill="#1b64be"/>
+<circle cx="477.0" cy="126.0" r="2.0" fill="#191919"/>
+<rect x="442" y="154" width="70" height="52" fill="#c5d4e7"/>
+<circle cx="477.0" cy="180.0" r="5.9" fill="#191919"/>
+<text class="mono" x="478.0" y="222" font-size="9.5" text-anchor="end" fill="#191919" transform="rotate(-30 478.0 222)">TF6_extended_-/+</text>
+<text x="284.0" y="34.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">activators</text>
+<text x="478.0" y="34.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="600">repressors</text>
+<text x="540.0" y="54.0" font-size="11.5" fill="#666666">colour: gene-based AUC</text>
+<rect x="540.0" y="62" width="3.6" height="12" fill="#1b64be"/>
+<rect x="543.5" y="62" width="3.6" height="12" fill="#296cc1"/>
+<rect x="547.0" y="62" width="3.6" height="12" fill="#3573c4"/>
+<rect x="550.5" y="62" width="3.6" height="12" fill="#417ac7"/>
+<rect x="554.0" y="62" width="3.6" height="12" fill="#4c82ca"/>
+<rect x="557.5" y="62" width="3.6" height="12" fill="#5789cd"/>
+<rect x="561.0" y="62" width="3.6" height="12" fill="#6190d0"/>
+<rect x="564.5" y="62" width="3.6" height="12" fill="#6b97d3"/>
+<rect x="568.0" y="62" width="3.6" height="12" fill="#769ed5"/>
+<rect x="571.5" y="62" width="3.6" height="12" fill="#80a5d8"/>
+<rect x="575.0" y="62" width="3.6" height="12" fill="#8bacda"/>
+<rect x="578.5" y="62" width="3.6" height="12" fill="#95b3dd"/>
+<rect x="582.0" y="62" width="3.6" height="12" fill="#9fbadf"/>
+<rect x="585.5" y="62" width="3.6" height="12" fill="#aac1e2"/>
+<rect x="589.0" y="62" width="3.6" height="12" fill="#b4c8e4"/>
+<rect x="592.5" y="62" width="3.6" height="12" fill="#bfcfe6"/>
+<rect x="596.0" y="62" width="3.6" height="12" fill="#cad6e8"/>
+<rect x="599.5" y="62" width="3.6" height="12" fill="#d4ddea"/>
+<rect x="603.0" y="62" width="3.6" height="12" fill="#dfe4ec"/>
+<rect x="606.5" y="62" width="3.6" height="12" fill="#eaebee"/>
+<rect x="610.0" y="62" width="3.6" height="12" fill="#eeeaea"/>
+<rect x="613.5" y="62" width="3.6" height="12" fill="#ede1df"/>
+<rect x="617.0" y="62" width="3.6" height="12" fill="#ebd7d5"/>
+<rect x="620.5" y="62" width="3.6" height="12" fill="#e9ceca"/>
+<rect x="624.0" y="62" width="3.6" height="12" fill="#e7c5c0"/>
+<rect x="627.5" y="62" width="3.6" height="12" fill="#e4bbb6"/>
+<rect x="631.0" y="62" width="3.6" height="12" fill="#e2b2ac"/>
+<rect x="634.5" y="62" width="3.6" height="12" fill="#dfa9a2"/>
+<rect x="638.0" y="62" width="3.6" height="12" fill="#dc9f98"/>
+<rect x="641.5" y="62" width="3.6" height="12" fill="#d9968e"/>
+<rect x="645.0" y="62" width="3.6" height="12" fill="#d68d84"/>
+<rect x="648.5" y="62" width="3.6" height="12" fill="#d3837a"/>
+<rect x="652.0" y="62" width="3.6" height="12" fill="#d07a70"/>
+<rect x="655.5" y="62" width="3.6" height="12" fill="#cc7066"/>
+<rect x="659.0" y="62" width="3.6" height="12" fill="#c8665d"/>
+<rect x="662.5" y="62" width="3.6" height="12" fill="#c45c53"/>
+<rect x="666.0" y="62" width="3.6" height="12" fill="#c05249"/>
+<rect x="669.5" y="62" width="3.6" height="12" fill="#bc473f"/>
+<rect x="673.0" y="62" width="3.6" height="12" fill="#b83c35"/>
+<rect x="676.5" y="62" width="3.6" height="12" fill="#b32f2b"/>
+<text x="540.0" y="88.0" font-size="11" fill="#666666">low</text>
+<text x="680.0" y="88.0" font-size="11" fill="#666666" text-anchor="end">high</text>
+<text x="540.0" y="122.0" font-size="11.5" fill="#666666">dot: region-based AUC</text>
+<circle cx="552" cy="146" r="3.3" fill="#191919"/>
+<circle cx="596" cy="146" r="8.5" fill="#191919"/>
+<circle cx="640" cy="146" r="15.0" fill="#191919"/>
+<text x="540.0" y="178.0" font-size="11" fill="#666666">each scaled per eRegulon</text>
+<text x="540.0" y="194.0" font-size="11" fill="#666666">across cell types</text>
+<text x="708.0" y="290.0" font-size="11" fill="#666666" text-anchor="end" font-style="italic">Illustrative - simulated data</text>
+</svg>

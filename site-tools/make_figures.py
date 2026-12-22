@@ -3580,6 +3580,147 @@ def gsea_mock() -> str:
     )
 
 
+def auc_umap_mock() -> str:
+    rng = random.Random(SEED + 70)
+    width, height = 720, 340
+    centres = ((0.25, 0.70), (0.72, 0.66), (0.48, 0.24))
+    cells = [(t, cx + rng.gauss(0, 0.07), cy + rng.gauss(0, 0.06))
+             for t, (cx, cy) in enumerate(centres) for _ in range(90)]
+    body: list[str] = []
+    panels = ((20, "coloured by cell type"), (370, "coloured by TF1_direct_+/+_(32g)"))
+    top, size = 44, 250
+    for k, (left, title) in enumerate(panels):
+        body.append(f'<rect x="{left}" y="{top}" width="{size}" height="{size}" '
+                    f'fill="{SURFACE}" stroke="{AXIS}"/>')
+        body.append(text(left + size / 2, top - 12, title, size=12.5, anchor="middle",
+                         weight=600))
+        for t, x, y in cells:
+            if k == 0:
+                color = SERIES[t]
+            else:
+                auc = (0.75 + rng.uniform(-0.2, 0.25)) if t == 0 else rng.uniform(0, 0.15)
+                color = viridis(min(1.0, max(0.0, auc)))
+            body.append(f'<circle cx="{left + x * size:.1f}" cy="{top + size - y * size:.1f}" '
+                        f'r="2.4" fill="{color}" fill-opacity="0.9"/>')
+    for t, name in enumerate(CELL_TYPES):
+        x = 30 + t * 92
+        body.append(f'<circle cx="{x}" cy="{top + size + 22}" r="5" fill="{SERIES[t]}"/>')
+        body.append(text(x + 10, top + size + 26.5, name, size=11.5))
+    bar_x = 636
+    for i in range(50):
+        body.append(f'<rect x="{bar_x}" y="{top + 200 - i * 4}" width="14" height="4.5" '
+                    f'fill="{viridis(i / 49)}"/>')
+    body.append(text(bar_x + 20, top + 10, "high", size=11, fill=INK_2))
+    body.append(text(bar_x + 20, top + 204, "low", size=11, fill=INK_2))
+    body.append(text(bar_x + 20, top + 106, "AUC", size=11, fill=INK_2))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock map of eRegulon activity",
+        "Two copies of the same UMAP of simulated cells, laid out by their eRegulon activity. "
+        "On the left the cells are coloured by cell type and form three separate groups, cell "
+        "types A, B and C. On the right they are coloured by the gene-based AUC of one "
+        "eRegulon, TF1_direct_+/+, which is high only in the cells of cell type A.",
+        body,
+    )
+
+
+def rss_mock() -> str:
+    rng = random.Random(SEED + 71)
+    width, height = 720, 300
+    left, right, top, bottom = 80, 520, 30, 250
+    n = 40
+    values = sorted((0.62 * math.exp(-i / 5) + 0.18 + rng.uniform(-0.01, 0.01)
+                     for i in range(n)), reverse=True)
+    lo, hi = 0.15, 0.85
+    body: list[str] = []
+    axis_frame(body, left, right, top, bottom, "eRegulon rank, most specific first",
+               "specificity (RSS)")
+
+    def px(i: int) -> float:
+        return left + 10 + i / (n - 1) * (right - left - 20)
+
+    def py(v: float) -> float:
+        return bottom - (v - lo) / (hi - lo) * (bottom - top)
+
+    labels = ("TF1_direct_+/+_(32g)", "TF4_direct_+/+_(57g)", "TF6_extended_-/+_(14g)")
+    for i, v in enumerate(values):
+        color = TF_COLOR if i < 3 else EDGE
+        body.append(f'<circle cx="{px(i):.1f}" cy="{py(v):.1f}" r="3.6" fill="{color}"/>')
+        if i < 3:
+            body.append(f'<text class="mono" x="{px(i) + 10:.1f}" y="{py(v) + 4:.1f}" '
+                        f'font-size="11" fill="{INK}">{escape(labels[i])}</text>')
+    body.append(text((left + right) / 2, 22, "Cell type A", size=13, anchor="middle", weight=600))
+    body.append(text(548, 80, "One panel per cell type.", size=11.5, fill=INK_2))
+    body.append(text(548, 104, "The eRegulons at the", size=11.5, fill=INK_2))
+    body.append(text(548, 120, "top left are the most", size=11.5, fill=INK_2))
+    body.append(text(548, 136, "specific to this cell type", size=11.5, fill=INK_2))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock regulon specificity plot",
+        "The panel for cell type A: forty eRegulons ranked by their specificity score for "
+        "cell type A, highest first. Three eRegulons at the top stand clearly above the rest "
+        "and are labelled TF1_direct_+/+, TF4_direct_+/+ and TF6_extended_-/+; the scores of "
+        "the others fall off to a low plateau.",
+        body,
+    )
+
+
+def dotplot_mock() -> str:
+    width, height = 720, 300
+    eregulons = (("TF1_direct_+/+", (1.0, 0.1, 0.0), (0.9, 0.15, 0.05)),
+                 ("TF4_direct_+/+", (0.8, 0.3, 0.0), (1.0, 0.2, 0.1)),
+                 ("TF2_direct_+/+", (0.0, 1.0, 0.2), (0.05, 0.25, 0.1)),
+                 ("TF3_extended_+/+", (0.1, 0.0, 1.0), (0.0, 0.1, 0.95)),
+                 ("TF6_extended_-/+", (0.9, 0.0, 0.4), (1.0, 0.0, 0.3)))
+    left, top, cw, rh = 140, 46, 72, 54
+    body: list[str] = []
+    for r, name in enumerate(CELL_TYPES):
+        body.append(text(left - 10, top + r * rh + rh / 2 + 4, name, size=12, anchor="end"))
+    for c, (name, colors, sizes) in enumerate(eregulons):
+        x = left + c * cw + (14 if c == 4 else 0)
+        for r in range(3):
+            y = top + r * rh
+            body.append(f'<rect x="{x}" y="{y}" width="{cw - 2}" height="{rh - 2}" '
+                        f'fill="{diverging(colors[r] * 2 * Z_MAX - Z_MAX)}"/>')
+            body.append(f'<circle cx="{x + cw / 2 - 1}" cy="{y + rh / 2 - 1}" '
+                        f'r="{2 + sizes[r] * 13:.1f}" fill="{INK}"/>')
+        body.append(f'<text class="mono" x="{x + cw / 2}" y="{top + 3 * rh + 14}" '
+                    f'font-size="9.5" text-anchor="end" fill="{INK}" '
+                    f'transform="rotate(-30 {x + cw / 2} {top + 3 * rh + 14})">'
+                    f"{escape(name)}</text>")
+    body.append(text(left + 2 * cw, top - 12, "activators", size=12, anchor="middle",
+                     weight=600))
+    body.append(text(left + 4 * cw + 14 + cw / 2, top - 12, "repressors", size=12,
+                     anchor="middle", weight=600))
+    lx = 540
+    body.append(text(lx, 54, "colour: gene-based AUC", size=11.5, fill=INK_2))
+    for i in range(40):
+        body.append(f'<rect x="{lx + i * 3.5}" y="62" width="3.6" height="12" '
+                    f'fill="{diverging(i / 39 * 2 * Z_MAX - Z_MAX)}"/>')
+    body.append(text(lx, 88, "low", size=11, fill=INK_2))
+    body.append(text(lx + 140, 88, "high", size=11, anchor="end", fill=INK_2))
+    body.append(text(lx, 122, "dot: region-based AUC", size=11.5, fill=INK_2))
+    for k, s in enumerate((0.1, 0.5, 1.0)):
+        body.append(f'<circle cx="{lx + 12 + k * 44}" cy="146" r="{2 + s * 13:.1f}" '
+                    f'fill="{INK}"/>')
+    body.append(text(lx, 178, "each scaled per eRegulon", size=11, fill=INK_2))
+    body.append(text(lx, 194, "across cell types", size=11, fill=INK_2))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock heatmap-dotplot of eRegulons",
+        "A grid with cell types A, B and C as rows and five eRegulons as columns, four "
+        "activators and one repressor. Each tile's colour is the eRegulon's gene-based AUC in "
+        "that cell type, from blue for low to red for high, and the dot on it is the "
+        "region-based AUC. TF1 and TF4 are red with large dots in cell type A, TF3 in cell "
+        "type C, and the repressor TF6 in cell type A. TF2 is red in cell type B but its dot "
+        "there is small: its target genes are on, but its regions are not clearly open.",
+        body,
+    )
+
+
 FIGURES = {
     "fig-0-1-roadmap.svg": roadmap,
     "fig-0-2-experiment.svg": experiment,
@@ -3635,6 +3776,9 @@ FIGURES = {
     "fig-12-1-evidence.svg": evidence_schematic,
     "fig-12-2-workflow.svg": scenicplus_workflow,
     "fig-12-3-gsea.svg": gsea_mock,
+    "fig-13-1-auc-umap.svg": auc_umap_mock,
+    "fig-13-2-rss.svg": rss_mock,
+    "fig-13-3-dotplot.svg": dotplot_mock,
 }
 
 
