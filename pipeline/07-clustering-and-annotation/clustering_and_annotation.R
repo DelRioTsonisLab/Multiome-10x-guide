@@ -102,11 +102,34 @@ ggsave(file.path(annotation_dir, paste0(sample, "_marker_scores.png")),
   FeaturePlot(obj, reduction = "umap_wnn", features = score_cols, order = TRUE, min.cutoff = "q05", max.cutoff = "q95", ncol = 4),
   width = 20, height = 15)
 
+for (set_name in names(marker_sets)) {
+  genes <- marker_sets[[set_name]]
+  if (length(genes) == 0) next
+  ggsave(file.path(annotation_dir, paste0(sample, "_markers_umap_", set_name, ".png")),
+    FeaturePlot(obj, reduction = "umap_wnn", features = genes, order = TRUE, ncol = length(genes)),
+    width = 6 * length(genes), height = 5)
+}
+
+ggsave(file.path(annotation_dir, paste0(sample, "_markers_violins.png")),
+  VlnPlot(obj, features = unique(unlist(marker_sets, use.names = FALSE)), stack = TRUE, flip = TRUE, fill.by = "ident") + NoLegend(),
+  width = 14, height = 22)
+
 DefaultAssay(obj) <- "ATAC"
 obj[["GeneActivity"]] <- CreateAssayObject(counts = GeneActivity(obj))
 obj <- NormalizeData(obj, assay = "GeneActivity", normalization.method = "LogNormalize", scale.factor = median(obj$nCount_GeneActivity))
 activity_sets <- lapply(marker_sets, intersect, rownames(obj[["GeneActivity"]]))
 ggsave(file.path(annotation_dir, paste0(sample, "_marker_dotplot_activity.png")), DotPlot(obj, assay = "GeneActivity", features = activity_sets) + RotatedAxis(), width = 22, height = 8)
+
+for (set_name in names(marker_sets)) {
+  gene <- marker_sets[[set_name]][1]
+  if (is.na(gene)) next
+  tryCatch(
+    ggsave(file.path(annotation_dir, paste0(sample, "_coverage_", gene, ".png")),
+      CoveragePlot(obj, region = gene, features = gene, expression.assay = "RNA", extend.upstream = 10000, extend.downstream = 10000),
+      width = 10, height = 8),
+    error = function(e) message("Skipped ", gene, ": ", conditionMessage(e))
+  )
+}
 
 score_means <- aggregate(obj[[score_cols]], by = list(cluster = Idents(obj)), FUN = mean)
 score_means$best <- sub("^score_(.*)_1$", "\\1", score_cols[apply(score_means[, score_cols], 1, which.max)])

@@ -194,7 +194,7 @@
           <ol>
             <li><strong>Reduce each kind of data.</strong> Each cell has thousands of genes and tens of thousands of peaks. Both are summarised in a few dozen numbers per cell: <strong>principal components</strong> for the RNA and <strong>LSI components</strong> for the chromatin (latent semantic indexing, the chromatin equivalent; both are explained below).</li>
             <li><strong>Combine them with weighted nearest neighbours</strong> (<strong>WNN</strong>). For every cell, WNN finds its most similar cells by RNA and by chromatin, and learns for that cell which of the two is more informative (Figure 7.1). The combined neighbours form one graph: the clustering groups cells on it, and the <strong>UMAP</strong>, the two-dimensional map you will look at, is drawn from it.</li>
-            <li><strong>Name the clusters.</strong> A cluster is only a number until you look at which genes mark it. You collect evidence, marker genes from the data itself and known markers for the cell types you expect, and give each cluster a cell-type label.</li>
+            <li><strong>Name the clusters, by hand.</strong> A cluster is only a number until you look at which genes mark it. Nothing in this chapter names cells automatically: the code draws dot plots and expression plots, you go through them cluster by cluster and decide, and the code records your decisions.</li>
           </ol>
           <figure class="fig" id="fig-7-1">
             <img src="../assets/img/fig-7-1-wnn.svg" width="720" height="352" alt="Three panels of the same cells. In the first, a cell is linked to its five nearest neighbours by RNA expression; in the second, by open chromatin, which picks partly different neighbours. In the third, WNN picks the cell's neighbours from a weighted mix of the two, and the combined neighbours make the one graph that the clustering and the UMAP both use.">
@@ -358,7 +358,7 @@ table(Idents(obj), obj$individual)</code></pre>
 
         <section aria-labelledby="evidence">
           <h2 id="evidence"><span class="secnum">7.6</span>Collect evidence for each cluster</h2>
-          <p>A cell-type label should rest on more than one kind of evidence. I collected three: genes that mark each cluster in this data, known markers of the cell types I expected, and the chromatin around those same markers.</p>
+          <p>Annotation is done by hand, by looking. I named my clusters by going through dot plots and expression plots of marker genes, and this section draws all of them. A cell-type label should rest on more than one kind of evidence, so there are three: genes that mark each cluster in this data, known markers of the cell types you expect, and the chromatin around those same markers. Run the blocks first, then go through the plots cluster by cluster, with the checklist in <a href="#name">7.7</a>.</p>
 
           <h3>Marker genes from the data</h3>
           <p><code>FindAllMarkers</code> compares each cluster with all the others and returns the genes expressed more highly in it. It uses the log-normalised RNA, and presto, installed in Chapter 1, makes it fast. The block saves the full table, prints the five strongest markers per cluster, and draws them as a heat map:</p>
@@ -415,6 +415,36 @@ ggsave(file.path(annotation_dir, paste0(sample, "_marker_scores.png")),
           </figure>
           <p>A panel needs at least two genes present to be scored; the loop skips the others. Each score column is named after its panel, such as <code>score_RPE_1</code>. On the map, each panel should light up one region.</p>
 
+          <h3>Marker expression, gene by gene</h3>
+          <p>Scores and dot plots average over cells; before you trust a name, look at the markers one at a time. This loop draws every gene of every panel on the WNN map, one file per panel, each cell coloured by its expression:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>for (set_name in names(marker_sets)) {
+  genes &lt;- marker_sets[[set_name]]
+  if (length(genes) == 0) next
+  ggsave(file.path(annotation_dir, paste0(sample, "_markers_umap_", set_name, ".png")),
+    FeaturePlot(obj, reduction = "umap_wnn", features = genes, order = TRUE, ncol = length(genes)),
+    width = 6 * length(genes), height = 5)
+}</code></pre>
+          </figure>
+          <p><code>order = TRUE</code> draws the expressing cells on top, so a small group is not hidden under the rest. A good marker is bright in one region and dark everywhere else; a gene expressed everywhere is no help in telling cell types apart, however well known it is (Figure 7.6).</p>
+          <figure class="fig" id="fig-7-6">
+            <img src="../assets/img/fig-7-6-marker-umaps.svg" width="720" height="330" alt="Two copies of the same simulated UMAP with three groups of cells, coloured by expression. Left, geneA is high in one group only and low elsewhere, a good marker. Right, geneB is at medium levels in all three groups, which makes it useless for telling them apart.">
+            <figcaption><span class="fig-num">Figure 7.6</span>Mock marker expression on the WNN map. Look for genes that light up one region only, like geneA. A gene at similar levels everywhere, like geneB, cannot tell your cell types apart.</figcaption>
+          </figure>
+          <p>The maps show where a gene is expressed; violins show how strongly, cluster by cluster. This stacked violin plot has one row per marker gene and one column per cluster:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>ggsave(file.path(annotation_dir, paste0(sample, "_markers_violins.png")),
+  VlnPlot(obj, features = unique(unlist(marker_sets, use.names = FALSE)), stack = TRUE, flip = TRUE, fill.by = "ident") + NoLegend(),
+  width = 14, height = 22)</code></pre>
+          </figure>
+          <p>Look along each row for the clusters where the gene is high, and down each column for the set of genes that defines that cluster (Figure 7.7). Unlike a dot plot, a violin also shows whether a gene is high in the whole cluster or only in some of its cells, which can mean the cluster mixes two cell types.</p>
+          <figure class="fig" id="fig-7-7">
+            <img src="../assets/img/fig-7-7-stacked-violins.svg" width="720" height="380" alt="Stacked violins of six simulated marker genes, one row per gene, across clusters 0 to 5. Each pair of genes is high in two clusters and near zero elsewhere: geneA and geneB in clusters 0 and 1, geneC and geneD in clusters 2 and 3, geneE and geneF in clusters 4 and 5.">
+            <figcaption><span class="fig-num">Figure 7.7</span>Mock stacked violins of markers. Look for each marker's high violins falling in the same clusters as the other markers of its cell type; a cluster where a marker's violin is split into a high and a low part may hold two kinds of cells.</figcaption>
+          </figure>
+
           <h3>The chromatin around the markers</h3>
           <p>Multiome gives a second, independent view of the same markers: whether the chromatin around them is open. Signac's <code>GeneActivity</code> counts each cell's fragments over every protein-coding gene and the 2 kb before it, as an estimate of how open that gene is. It is an estimate of accessibility, not of expression, so it gets its own assay. It reads the whole fragments file and takes a while:</p>
           <figure class="code" data-lang="r">
@@ -426,6 +456,25 @@ activity_sets &lt;- lapply(marker_sets, intersect, rownames(obj[["GeneActivity"]
 ggsave(file.path(annotation_dir, paste0(sample, "_marker_dotplot_activity.png")), DotPlot(obj, assay = "GeneActivity", features = activity_sets) + RotatedAxis(), width = 22, height = 8)</code></pre>
           </figure>
           <p>The scale factor is the median activity count per cell, as I set it. Compare this dot plot with the RNA one: where both agree, a label is well supported. Activity is usually less sharp than expression, so expect weaker blocks.</p>
+          <p>To see the chromatin itself, Signac's <strong>coverage plot</strong> draws the fragments of each cluster along the genome, around a gene, with the gene's expression per cluster beside the tracks. This loop draws one for the first marker of each panel, with 10 kb on either side; a gene that is not in the annotation is skipped with a message:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>for (set_name in names(marker_sets)) {
+  gene &lt;- marker_sets[[set_name]][1]
+  if (is.na(gene)) next
+  tryCatch(
+    ggsave(file.path(annotation_dir, paste0(sample, "_coverage_", gene, ".png")),
+      CoveragePlot(obj, region = gene, features = gene, expression.assay = "RNA", extend.upstream = 10000, extend.downstream = 10000),
+      width = 10, height = 8),
+    error = function(e) message("Skipped ", gene, ": ", conditionMessage(e))
+  )
+}</code></pre>
+          </figure>
+          <p>Each track is one cluster. Look for peaks that are tall in the clusters that express the gene and low in the others, at its promoter and sometimes at a distant region that may be an enhancer; peaks open in every cluster say nothing about cell type (Figure 7.8).</p>
+          <figure class="fig" id="fig-7-8">
+            <img src="../assets/img/fig-7-8-coverage.svg" width="720" height="300" alt="Chromatin signal around simulated geneA for clusters 0 to 3, one track per cluster, above the gene's exons. Cluster 2 has a tall peak at the promoter and another at a possible enhancer inside the gene; the other clusters are low there. A peak further right is open in every cluster. A side panel shows geneA expression, high only in cluster 2.">
+            <figcaption><span class="fig-num">Figure 7.8</span>A mock coverage plot at a marker gene. Look for peaks that are open only in the cluster that expresses the gene, here cluster 2 at the promoter and a possible enhancer; that agreement between chromatin and expression is strong support for a label.</figcaption>
+          </figure>
 
           <h3>A summary per cluster</h3>
           <p>Last, the average of each panel score per cluster, and the panel that scores highest in each, as a first guess to check against the plots:</p>
@@ -445,7 +494,14 @@ score_means[, c("cluster", "best")]</code></pre>
 
         <section aria-labelledby="name">
           <h2 id="name"><span class="secnum">7.7</span>Name the cell types</h2>
-          <p>Now decide on a name for each cluster from the evidence above. The block starts every cluster as <code>unassigned</code>; then each line gives a cell type to one or more clusters. The red lines show the form, with clusters and names from my data: replace them with one line per cell type of yours. Clusters of the same cell type get the same name:</p>
+          <p>This is the manual step. Take one cluster at a time and go through its evidence:</p>
+          <ol>
+            <li><strong>Its own markers</strong>, in the marker table and the heat map: do you recognise the top genes, and do they belong to one cell type?</li>
+            <li><strong>The known markers</strong>, in the dot plot and the stacked violins: which panel is high in this cluster, and low elsewhere?</li>
+            <li><strong>The maps</strong>, gene by gene and panel scores: are the markers high across the whole cluster, or only in part of it?</li>
+            <li><strong>The chromatin</strong>, in the gene activity dot plot and the coverage plots: is the chromatin open at those markers in this cluster?</li>
+          </ol>
+          <p>When the evidence agrees, write the name down; when it does not, leave the cluster <code>unassigned</code> for now. The block starts every cluster as <code>unassigned</code>; then each line gives a cell type to one or more clusters. The red lines show the form, with clusters and names from my data: replace them with one line per cell type of yours. Clusters of the same cell type get the same name:</p>
           <figure class="code" data-lang="r">
             <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
             <pre><code>cell_types &lt;- setNames(rep("unassigned", nlevels(Idents(obj))), levels(Idents(obj)))
@@ -464,10 +520,10 @@ table(obj$celltype)</code></pre>
   width = 16, height = 7)
 ggsave(file.path(annotation_dir, paste0(sample, "_celltype_dotplot.png")), DotPlot(obj, assay = "RNA", features = marker_sets, group.by = "celltype") + RotatedAxis(), width = 22, height = 7)</code></pre>
           </figure>
-          <p>The first plot shows the cell types next to the cluster numbers (Figure 7.6); in the second, each cell type should light up its own panel. Then save the annotated object:</p>
-          <figure class="fig" id="fig-7-6">
-            <img src="../assets/img/fig-7-6-annotated-umap.svg" width="720" height="330" alt="A UMAP of simulated cells in six clusters, numbered 0 to 5, coloured and labelled by cell type: clusters 0 and 1 are cell type A, clusters 2 and 3 cell type B, and clusters 4 and 5 cell type C.">
-            <figcaption><span class="fig-num">Figure 7.6</span>A mock annotated UMAP. Look for each cell type covering whole clusters and forming connected regions of the map; a name scattered over distant islands is worth checking again.</figcaption>
+          <p>The first plot shows the cell types next to the cluster numbers (Figure 7.9); in the second, each cell type should light up its own panel. Then save the annotated object:</p>
+          <figure class="fig" id="fig-7-9">
+            <img src="../assets/img/fig-7-9-annotated-umap.svg" width="720" height="330" alt="A UMAP of simulated cells in six clusters, numbered 0 to 5, coloured and labelled by cell type: clusters 0 and 1 are cell type A, clusters 2 and 3 cell type B, and clusters 4 and 5 cell type C.">
+            <figcaption><span class="fig-num">Figure 7.9</span>A mock annotated UMAP. Look for each cell type covering whole clusters and forming connected regions of the map; a name scattered over distant islands is worth checking again.</figcaption>
           </figure>
           <figure class="code" data-lang="r">
             <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
@@ -483,7 +539,7 @@ ggsave(file.path(annotation_dir, paste0(sample, "_celltype_dotplot.png")), DotPl
             <li>the elbow plots flatten well within the components you used, and LSI component 1 follows depth (or you kept it because it does not);</li>
             <li>the clustering tree shows stable branches at the resolution you chose, and in a pooled library every cluster contains cells from every individual or has a reason not to;</li>
             <li>no cluster is defined only by UMIs or the mitochondrial share;</li>
-            <li>every named cell type is supported by its markers in the RNA dot plot and, ideally, the gene activity one, and clusters you could not name are <code>unassigned</code>;</li>
+            <li>every name you gave is supported by its markers in the dot plot, the stacked violins and the gene-by-gene maps, and ideally by the chromatin too, and clusters you could not name are <code>unassigned</code>;</li>
             <li><code>sample1_annotated.rds</code> is in <code>results/annotation</code>.</li>
           </ul>
           <div class="io">

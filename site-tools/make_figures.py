@@ -2299,6 +2299,148 @@ def annotated_umap() -> str:
     )
 
 
+def marker_umaps() -> str:
+    rng = random.Random(SEED + 24)
+    width, height = 720, 330
+    body: list[str] = []
+    centres = ((0.25, 0.68), (0.72, 0.7), (0.5, 0.25))
+    cells = []
+    for t, (cx, cy) in enumerate(centres):
+        for _ in range(110):
+            cells.append((cx + rng.gauss(0, 0.07), cy + rng.gauss(0, 0.07), t))
+    panels = (("geneA: a good marker", lambda t: rng.gauss(0.85, 0.1) if t == 0 else abs(rng.gauss(0.03, 0.05))),
+              ("geneB: expressed everywhere", lambda t: rng.gauss(0.55, 0.18)))
+    pw, ph, top = 300, 240, 40
+    for k, (title, value) in enumerate(panels):
+        left = 30 + k * (pw + 40)
+        body.append(f'<rect x="{left}" y="{top}" width="{pw}" height="{ph}" fill="{SURFACE}" '
+                    f'stroke="{AXIS}"/>')
+        body.append(text(left + pw / 2, top - 12, title, size=13.5, anchor="middle", weight=600))
+        pts = [(x, y, max(0.0, min(1.0, value(t)))) for x, y, t in cells]
+        pts.sort(key=lambda p: p[2])
+        for x, y, v in pts:
+            x, y = min(max(x, 0.03), 0.97), min(max(y, 0.03), 0.97)
+            body.append(f'<circle cx="{left + x * pw:.1f}" cy="{top + (1 - y) * ph:.1f}" r="2.5" '
+                        f'fill="{seq7(0.08 + 0.92 * v)}"/>')
+    body.append(text(250, height - 18, "expression:", size=12, fill=INK_2))
+    body.append(text(320, height - 18, "low", size=11, fill=INK_2))
+    for i in range(20):
+        body.append(f'<rect x="{348 + i * 6}" y="{height - 29}" width="6.5" height="12" '
+                    f'fill="{seq7(0.08 + 0.92 * i / 19)}"/>')
+    body.append(text(474, height - 18, "high", size=11, fill=INK_2))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock marker expression on the UMAP",
+        "Two copies of the same simulated UMAP with three groups of cells, coloured by "
+        "expression. Left, geneA is high in one group only and low elsewhere, a good marker. "
+        "Right, geneB is at medium levels in all three groups, which makes it useless for "
+        "telling them apart.",
+        body,
+    )
+
+
+def stacked_violins() -> str:
+    rng = random.Random(SEED + 25)
+    width, height = 720, 380
+    genes = ["geneA", "geneB", "geneC", "geneD", "geneE", "geneF"]
+    owner = [0, 0, 1, 1, 2, 2]
+    clusters = ["0", "1", "2", "3", "4", "5"]
+    ctype = [0, 0, 1, 1, 2, 2]
+    left, top, cw, rh = 120, 30, 88, 50
+    body: list[str] = []
+    for g, gene in enumerate(genes):
+        y0 = top + g * rh
+        body.append(f'<path d="M{left} {y0 + rh} H{left + cw * len(clusters)}" stroke="#e6e6e6"/>')
+        body.append(f'<text class="mono" x="{left - 12}" y="{y0 + rh / 2 + 4}" font-size="11.5" '
+                    f'text-anchor="end" fill="{INK}">{gene}</text>')
+        for c in range(len(clusters)):
+            high = owner[g] == ctype[c]
+            centre = 0.7 if high else 0.08
+            vals = [max(0.0, rng.gauss(centre, 0.12 if high else 0.05)) for _ in range(160)]
+            if not high:
+                vals = [v if rng.random() < 0.4 else 0.0 for v in vals]
+            cx = left + c * cw + cw / 2
+            path = violin_path(cx, vals, 0.0, 1.1, y0 + 4, y0 + rh - 2, 26)
+            fill = SERIES[ctype[c]]
+            body.append(f'<path d="{path}" fill="{fill}" fill-opacity="0.85" stroke="{INK_2}" '
+                        'stroke-width="0.5"/>')
+    for c, lab in enumerate(clusters):
+        body.append(text(left + c * cw + cw / 2, top + len(genes) * rh + 18, f"cluster {lab}",
+                         size=11.5, anchor="middle"))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock stacked violin plot of markers",
+        "Stacked violins of six simulated marker genes, one row per gene, across clusters 0 "
+        "to 5. Each pair of genes is high in two clusters and near zero elsewhere: geneA and "
+        "geneB in clusters 0 and 1, geneC and geneD in clusters 2 and 3, geneE and geneF in "
+        "clusters 4 and 5.",
+        body,
+    )
+
+
+def coverage_mock() -> str:
+    width, height = 720, 300
+    c7 = chapter_colors(7)
+    left, right, top, rh = 110, 560, 30, 56
+    clusters = ["cluster 0", "cluster 1", "cluster 2", "cluster 3"]
+    body: list[str] = []
+
+    def px(v: float) -> float:
+        return left + v * (right - left)
+
+    def signal(x: float, k: int) -> float:
+        base = 0.08 + 0.05 * math.sin(x * 40 + k)
+        promoter = (0.85 if k == 2 else 0.12) * math.exp(-((x - 0.3) / 0.02) ** 2)
+        enhancer = (0.55 if k == 2 else 0.05) * math.exp(-((x - 0.62) / 0.018) ** 2)
+        shared = 0.35 * math.exp(-((x - 0.85) / 0.02) ** 2)
+        return base + promoter + enhancer + shared
+
+    for k, name in enumerate(clusters):
+        y0 = top + k * rh
+        body.append(text(left - 10, y0 + rh / 2 + 4, name, size=12, anchor="end"))
+        pts = [(px(i / 300), y0 + rh - 4 - signal(i / 300, k) * (rh - 10)) for i in range(301)]
+        d = f"M{px(0):.1f},{y0 + rh - 4:.1f} " + " ".join(f"L{x:.1f},{y:.1f}" for x, y in pts) \
+            + f" L{px(1):.1f},{y0 + rh - 4:.1f} Z"
+        body.append(f'<path d="{d}" fill="{SERIES[k % 3] if k < 3 else "#9a9a9a"}" fill-opacity="0.75"/>')
+        body.append(f'<path d="M{left} {y0 + rh - 4} H{right}" stroke="#dddddd"/>')
+    gy = top + len(clusters) * rh + 22
+    body.append(f'<path d="M{px(0.3):.1f} {gy} H{px(0.75):.1f}" stroke="{INK}" stroke-width="2"/>')
+    for x0, x1 in ((0.3, 0.34), (0.45, 0.48), (0.58, 0.6), (0.7, 0.75)):
+        body.append(f'<rect x="{px(x0):.1f}" y="{gy - 6}" width="{px(x1) - px(x0):.1f}" height="12" '
+                    f'fill="{INK}"/>')
+    for x in (0.38, 0.52, 0.66):
+        body.append(f'<path d="M{px(x):.1f} {gy - 4} l6 4 l-6 4" fill="none" stroke="{INK}" '
+                    'stroke-width="1.2"/>')
+    body.append(f'<text class="mono" x="{px(0.52):.1f}" y="{gy + 24}" font-size="11.5" '
+                f'text-anchor="middle" fill="{INK}">geneA</text>')
+    body.append(text(left - 10, gy + 4, "gene", size=12, anchor="end"))
+    body.append(text(px(0.3), top - 10, "promoter", size=11.5, anchor="middle", fill=INK_2))
+    body.append(text(px(0.62), top - 10, "enhancer?", size=11.5, anchor="middle", fill=INK_2))
+    body.append(text(px(0.85), top - 10, "open in all", size=11.5, anchor="middle", fill=INK_2))
+    vx = 600
+    body.append(text(vx + 45, top - 10, "expression", size=11.5, anchor="middle", fill=INK_2))
+    for k in range(len(clusters)):
+        y0 = top + k * rh
+        high = k == 2
+        w = 34 if high else 8
+        body.append(f'<path d="M{vx + 45 - w} {y0 + rh / 2} Q{vx + 45} {y0 + 6} {vx + 45 + w} '
+                    f'{y0 + rh / 2} Q{vx + 45} {y0 + rh - 6} {vx + 45 - w} {y0 + rh / 2} Z" '
+                    f'fill="{SERIES[k % 3] if k < 3 else "#9a9a9a"}" fill-opacity="0.75"/>')
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock coverage plot at a marker gene",
+        "Chromatin signal around simulated geneA for clusters 0 to 3, one track per "
+        "cluster, above the gene's exons. Cluster 2 has a tall peak at the promoter and "
+        "another at a possible enhancer inside the gene; the other clusters are low there. "
+        "A peak further right is open in every cluster. A side panel shows geneA "
+        "expression, high only in cluster 2.",
+        body,
+    )
+
+
 FIGURES = {
     "fig-0-1-roadmap.svg": roadmap,
     "fig-0-2-experiment.svg": experiment,
@@ -2330,7 +2472,10 @@ FIGURES = {
     "fig-7-3-three-umaps.svg": three_umaps,
     "fig-7-4-clustree.svg": clustree_mock,
     "fig-7-5-dot-plot.svg": dot_plot_mock,
-    "fig-7-6-annotated-umap.svg": annotated_umap,
+    "fig-7-6-marker-umaps.svg": marker_umaps,
+    "fig-7-7-stacked-violins.svg": stacked_violins,
+    "fig-7-8-coverage.svg": coverage_mock,
+    "fig-7-9-annotated-umap.svg": annotated_umap,
 }
 
 
