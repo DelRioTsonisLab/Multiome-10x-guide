@@ -203,8 +203,10 @@
               <li><a href="#specificity">13.4 Which eRegulons mark each cell type</a></li>
               <li><a href="#dotplot">13.5 Expression and accessibility together</a></li>
               <li><a href="#one-eregulon">13.6 One eRegulon, link by link</a></li>
-              <li><a href="#checkpoint">13.7 Checkpoint</a></li>
-              <li><a href="#further-reading">13.8 Further reading</a></li>
+              <li><a href="#networks">13.7 Draw the networks</a></li>
+              <li><a href="#perturbation">13.8 Simulate switching a factor off</a></li>
+              <li><a href="#checkpoint">13.9 Checkpoint</a></li>
+              <li><a href="#further-reading">13.10 Further reading</a></li>
             </ol>
           </li>
         </ol>
@@ -226,7 +228,7 @@
         <header class="chapter-header">
           <p class="eyebrow">Chapter 13 · Part IV · Gene regulatory networks</p>
           <h1><span class="chapter-number" aria-hidden="true">13</span>Interpreting the results</h1>
-          <p class="lede">SCENIC+ has given you a long list of eRegulons. This chapter turns it into a shortlist of regulators worth your attention: you will keep the eRegulons SCENIC+ considers reliable, see how they separate your cell types, rank them by how specific they are to each cell type, and look inside one of them, link by link.</p>
+          <p class="lede">SCENIC+ has given you a long list of eRegulons. This chapter turns it into a shortlist of regulators worth your attention: you will keep the eRegulons SCENIC+ considers reliable, see how they separate your cell types, rank them by how specific they are to each cell type, look inside them link by link, draw them as networks, and simulate what switching a factor off would do.</p>
           <nav class="chapter-strip" aria-label="Where this chapter sits in the book">
             <ol>
               <li data-chapter="0"><a class="segment" href="../index.html" title="Chapter 0 · Introduction"><span class="visually-hidden">Chapter 0 · Introduction</span></a></li>
@@ -261,6 +263,7 @@
               <li>In <code>results/scenicplus/plots</code>: maps of eRegulon activity, a specificity ranking per cell type, heatmap-dotplots of the eRegulons, and their tables</li>
               <li><code>eregulon_summary.csv</code>: every eRegulon you kept, with the cell type it is most specific to</li>
               <li>The links of one eRegulon, region by region and gene by gene</li>
+              <li>Network drawings of the top factors, for viewing and for Cytoscape, and simulated knock-outs of those factors</li>
             </ul>
           </div>
         </div>
@@ -311,22 +314,25 @@ import matplotlib.pyplot as plt
 import mudata
 import pandas as pd
 import scanpy as sc
+from scenicplus.networks import create_nx_graph, create_nx_tables, export_to_cytoscape, plot_networkx
 from scenicplus.plotting.dotplot import heatmap_dotplot
 from scenicplus.preprocessing.filtering import apply_std_filtering_to_eRegulons
 from scenicplus.RSS import plot_rss, regulon_specificity_scores
+from scenicplus.scenicplus_class import mudata_to_scenicplus
 
 project_dir = Path.home() / "multiome"
 scenic_dir = project_dir / "results" / "scenicplus"
 plot_dir = scenic_dir / "plots"
 plot_dir.mkdir(exist_ok=True)
-group = "scRNA_counts:celltype"
+celltype_column = "celltype"
+group = f"scRNA_counts:{celltype_column}"
 
 scplus_mdata = mudata.read(str(scenic_dir / "Snakemake" / "scplusmdata.h5mu"))
 print(scplus_mdata)</code></pre>
           </figure>
           <ul>
             <li><code>matplotlib.use("Agg")</code> makes every plot go to a file and never to a window, which a server without a screen cannot open. It has to come before the other plotting imports.</li>
-            <li><code>group</code> names the column that holds each cell's type: <code>celltype</code> from Chapter 9's table, prefixed with the part of the file it comes from. Every plot in this chapter groups the cells by it.</li>
+            <li><code>celltype_column</code> is the column that holds each cell's type, <code>celltype</code> from Chapter 9's table, and <code>group</code> is the same column as the file names it, prefixed with the part of the file it comes from. Every plot in this chapter groups the cells by it.</li>
             <li>Reading the file loads the expression and accessibility too, so on a large dataset it takes a while and a lot of memory.</li>
           </ul>
           <p>The printout lists the parts of the file, with the number of cells and of genes, regions or eRegulons in each. This is it for the small simulated dataset used to test this chapter:</p>
@@ -456,10 +462,11 @@ plt.close(fig)</code></pre>
 
         <section aria-labelledby="one-eregulon">
           <h2 id="one-eregulon"><span class="secnum">13.6</span>One eRegulon, link by link</h2>
-          <p>The plots point to candidates; the tables tell you what they are made of. This block lists every eRegulon you kept with its number of target genes and regions, the cell type it is most specific to and that specificity score, saves the list as <code>eregulon_summary.csv</code> and prints the first 20:</p>
+          <p>The plots point to candidates; the tables tell you what they are made of. This block lists every eRegulon you kept with its factor, its number of target genes and regions, the cell type it is most specific to and that specificity score, saves the list as <code>eregulon_summary.csv</code> and prints the first 20:</p>
           <figure class="code" data-lang="python">
             <figcaption><span class="code-lang">Python</span><span>Python session</span></figcaption>
             <pre><code>summary = kept.groupby("Gene_signature_name").agg(eRegulon=("eRegulon_name", "first"),
+                                                  TF=("TF", "first"),
                                                   genes=("Gene", "nunique"),
                                                   regions=("Region", "nunique"))
 summary["cell_type"] = rss.idxmax()[summary.index]
@@ -470,10 +477,10 @@ print(summary.head(20).to_string(index=False))</code></pre>
           </figure>
           <figure class="code output" data-lang="text">
             <figcaption><span class="code-lang">Output</span><span>simulated data, factor names replaced</span></figcaption>
-            <pre><code>      eRegulon  genes  regions   cell_type   rss
-TF3_direct_+/+     39       35 cell_type_C 1.000
-TF2_direct_+/+     30       27 cell_type_B 1.000
-TF1_direct_+/+     32       30 cell_type_A 0.998</code></pre>
+            <pre><code>      eRegulon  TF  genes  regions   cell_type   rss
+TF3_direct_+/+ TF3     39       35 cell_type_C 1.000
+TF2_direct_+/+ TF2     30       27 cell_type_B 1.000
+TF1_direct_+/+ TF1     32       30 cell_type_A 0.998</code></pre>
           </figure>
           <p>In the simulated data, each of the three factors built in to drive one cell type came out on top for exactly that cell type. With your data, open <code>eregulon_summary.csv</code> in a spreadsheet and go through it cell type by cell type.</p>
           <p>Then look inside one eRegulon. This block takes the first of the list, saves all its links in a table named after it, and prints the 15 strongest:</p>
@@ -508,21 +515,231 @@ print(links[["Region", "Gene", "importance_R2G", "rho_R2G", "importance_TF2G", "
           <p>Notice what a single eRegulon can hold. One region can be linked to several genes, as <code>2:254856-255356</code> is here, and a factor can be among its own targets, as TF3 is: many factors regulate their own gene. To look at another eRegulon, set <code>eregulon</code> to its name from the summary, such as <code>eregulon = "TF1_direct_+/+"</code>, and run the block again. The regions of the strongest links are worth looking at in a genome browser such as IGV, next to the coverage tracks per cell type from Chapter 10.</p>
         </section>
 
+        <section aria-labelledby="networks">
+          <h2 id="networks"><span class="secnum">13.7</span>Draw the networks</h2>
+          <p>The tables list links one at a time; a drawing shows how they fit together: which regions each factor binds, which genes those regions reach, and where two factors share regions or targets. SCENIC+ has its own functions for drawing eRegulons as networks, and the blocks below use them the way I drew mine. A network of every eRegulon has thousands of nodes and cannot be read as a picture, so the first block picks a few factors, the factor of each cell type's most specific eRegulon from the summary of <a href="#one-eregulon">13.6</a>, and keeps each one's 30 strongest links by triplet rank:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>Python session</span></figcaption>
+            <pre><code>n_links = <span class="swap">30</span>
+tfs = sorted(summary.groupby("cell_type")["TF"].first().unique())
+network_links = kept[kept["TF"].isin(tfs)].sort_values("triplet_rank").groupby("TF").head(n_links)
+print(tfs, len(network_links), "links")</code></pre>
+          </figure>
+          <figure class="code output" data-lang="text">
+            <figcaption><span class="code-lang">Output</span><span>simulated data, factor names replaced</span></figcaption>
+            <pre><code>['TF1', 'TF2', 'TF3'] 90 links</code></pre>
+          </figure>
+          <p>To draw other factors, set <code>tfs</code> to their names, such as <code>tfs = ["TF1", "TF2"]</code>, and run the block from the third line on; <code>n_links</code> sets how many links each factor keeps.</p>
+          <p>The network functions still work on SCENIC+'s older kind of object, so the next block converts the file to it with <code>mudata_to_scenicplus</code>. <code>create_nx_tables</code> then builds the network's tables: one row per factor, region and target gene, each with its log2 fold change in every cell type against all other cells, from scanpy's Wilcoxon test, and one row per link:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>Python session</span></figcaption>
+            <pre><code>scplus_obj = mudata_to_scenicplus(mdata=scplus_mdata)
+scplus_obj.uns["network_links"] = network_links
+nx_tables = create_nx_tables(scplus_obj=scplus_obj, eRegulon_metadata_key="network_links",
+                             add_differential_gene_expression=True,
+                             add_differential_region_accessibility=True,
+                             differential_variable=[celltype_column])</code></pre>
+          </figure>
+          <p>The last block draws one network per cell type: the same network each time, with the genes and regions coloured by their log2 fold change in that cell type (Figure 13.4). It saves each drawing as a PNG and also as a file for <strong>Cytoscape</strong>, a free program for exploring networks, where you can move nodes, search for a gene and hide parts of the network:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>Python session</span></figcaption>
+            <pre><code>tf_colors = {tf: matplotlib.colors.to_hex(plt.get_cmap("tab20")(i % 20)) for i, tf in enumerate(tfs)}
+for celltype in sorted(scplus_mdata.obs[group].unique()):
+    log2fc = f"{celltype_column}_Log2FC_{celltype}"
+    G, pos, edge_tables, node_tables = create_nx_graph(
+        nx_tables,
+        use_edge_tables=["TF2R", "R2G"],
+        color_edge_by={"TF2R": {"variable": "TF", "category_color": tf_colors},
+                       "R2G": {"variable": "importance_x_rho", "continuous_color": "viridis",
+                               "v_min": 0}},
+        transparency_edge_by={"R2G": {"variable": "importance_x_rho", "min_alpha": 0.1, "v_min": 0}},
+        width_edge_by={"R2G": {"variable": "importance_x_rho", "max_size": 1.5, "min_size": 1}},
+        color_node_by={"TF": {"variable": "TF", "category_color": tf_colors},
+                       "Gene": {"variable": log2fc, "continuous_color": "bwr", "v_min": -5, "v_max": 5},
+                       "Region": {"variable": log2fc, "continuous_color": "viridis"}},
+        transparency_node_by={"Region": {"variable": log2fc, "min_alpha": 0.1},
+                              "Gene": {"variable": log2fc, "min_alpha": 0.1}},
+        size_node_by={"TF": {"variable": "fixed_size", "fixed_size": 100},
+                      "Gene": {"variable": "fixed_size", "fixed_size": 80},
+                      "Region": {"variable": "fixed_size", "fixed_size": 50}},
+        shape_node_by={"TF": {"variable": "fixed_shape", "fixed_shape": "ellipse"},
+                       "Gene": {"variable": "fixed_shape", "fixed_shape": "ellipse"},
+                       "Region": {"variable": "fixed_shape", "fixed_shape": "diamond"}},
+        label_size_by={"TF": {"variable": "fixed_label_size", "fixed_label_size": 20.0},
+                       "Gene": {"variable": "fixed_label_size", "fixed_label_size": 10.0},
+                       "Region": {"variable": "fixed_label_size", "fixed_label_size": 0.0}},
+        layout="kamada_kawai_layout",
+        scale_position_by=200,
+    )
+    fig = plt.figure(figsize=(14, 14))
+    plot_networkx(G, pos)
+    fig.savefig(plot_dir / f"network_{celltype}.png", dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    export_to_cytoscape(G, pos, out_file=str(plot_dir / f"network_{celltype}.cyjs"))</code></pre>
+          </figure>
+          <figure class="fig" id="fig-13-4">
+            <img src="../assets/img/fig-13-4-network.svg" width="720" height="330" alt="Two factors, TF1 in purple and TF2 in orange, each linked to six regions drawn as grey diamonds, one region shared by both. Each region is linked to one or two target genes drawn as circles. The genes of TF1 are red, higher in the chosen cell type; those of TF2 are mostly blue, lower there. Region-to-gene links are thicker and brighter when they are stronger.">
+            <figcaption><span class="fig-num">Figure 13.4</span>A mock network of two eRegulons, coloured for one cell type. Look at the colour of each factor's targets: red targets, higher in this cell type, suggest the factor is at work here. A region linked to two factors is a place where they may act together.</figcaption>
+          </figure>
+          <ul>
+            <li>Each factor has its own colour, and so do its links to regions. Regions are diamonds, drawn without labels; target genes are circles with their names.</li>
+            <li>Genes are coloured from blue, lower in the cell type, to red, higher, on a log2 fold change scale from -5 to 5; regions by the same value on a separate scale.</li>
+            <li>Region-to-gene links are coloured and widened by <code>importance_x_rho</code>, the link's importance times its correlation, so the strongest stand out.</li>
+            <li><code>kamada_kawai_layout</code> places linked nodes close together, which pulls each factor's regions and genes around it.</li>
+          </ul>
+          <p>The files are <code>network_&lt;cell type&gt;.png</code> and <code>network_&lt;cell type&gt;.cyjs</code> in <code>results/scenicplus/plots</code>. Open a <code>.cyjs</code> file in Cytoscape with File, Import, Network from File to explore it.</p>
+        </section>
+
+        <section aria-labelledby="perturbation">
+          <h2 id="perturbation"><span class="secnum">13.8</span>Simulate switching a factor off</h2>
+          <p>A network suggests which genes a factor controls. SCENIC+ can also predict what would happen to them if the factor were gone, by simulating a <strong>knock-out</strong> in the computer (Figure 13.5). I ran it in three steps:</p>
+          <ol>
+            <li><strong>Learn how genes depend on their factors.</strong> For each of the top 10,000 genes of the direct eRegulons by triplet rank, a gradient-boosting model, as in Chapter 12, learns to predict the gene's expression in each cell from the expression of the factors that target it in any eRegulon. A gene whose only factor is itself gets no model.</li>
+            <li><strong>Switch the factor off and let the change spread.</strong> The factor is set to 0 in every cell. Then, in each round, every gene whose factors changed is predicted again, and its expression is scaled by how much the prediction changed. A target that is itself a factor passes the change on in the next round. I used 5 rounds.</li>
+            <li><strong>Compare.</strong> For each cell type, the average expression after the last round is compared with the original as a log2 fold change, and the genes changing by more than 0.2, the cutoff I used, are listed.</li>
+          </ol>
+          <figure class="fig" id="fig-13-5">
+            <img src="../assets/img/fig-13-5-perturbation.svg" width="720" height="330" alt="Left, a knock-out spreading through gene models: TF1 is set to 0; in round 1 its targets geneA and TF2 fall; in round 2, through TF2's model, geneB falls and geneC rises. Right, a mock plot of log2 fold change against round of spreading in one cell type: geneA drops in round 1, geneB drops and geneC rises in round 2, and all three stay level afterwards.">
+            <figcaption><span class="fig-num">Figure 13.5</span>How a simulated knock-out spreads, and a mock plot of its effect in one cell type. Notice when each gene changes: geneA in round 1, because its model uses TF1 directly; geneB and geneC only in round 2, through TF2. Once no new gene changes, the lines level off.</figcaption>
+          </figure>
+          <p>Training thousands of models takes a long time, so this is a script you start and leave running. Save it as <code>simulate_perturbation.py</code> in <code>results/scenicplus</code>; the red values are the ones I used, with my 60 cores:</p>
+          <figure class="code" data-lang="python">
+            <figcaption><span class="code-lang">Python</span><span>file: simulate_perturbation.py</span><a class="code-download" href="../pipeline/13-interpreting-the-results/simulate_perturbation.py" download>Download</a></figcaption>
+            <pre><code>import pickle
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import mudata
+import numpy as np
+import pandas as pd
+from joblib import Parallel, delayed
+from scenicplus.simulation import GBM_KWARGS, simulate_perturbation, train_gene_expression_models
+
+project_dir = Path.home() / "multiome"
+scenic_dir = project_dir / "results" / "scenicplus"
+out_dir = scenic_dir / "perturbation"
+out_dir.mkdir(exist_ok=True)
+celltype_column = "celltype"
+n_genes = <span class="swap">10000</span>
+n_iter = <span class="swap">5</span>
+threshold = <span class="swap">0.2</span>
+n_cpu = <span class="swap">60</span>
+summary = pd.read_csv(scenic_dir / "plots" / "eregulon_summary.csv")
+factors = sorted(summary.groupby("cell_type")["TF"].first().unique())
+
+scplus_mdata = mudata.read(str(scenic_dir / "Snakemake" / "scplusmdata.h5mu"))
+df_exp = scplus_mdata["scRNA_counts"].to_df()
+celltypes = scplus_mdata["scRNA_counts"].obs[celltype_column]
+direct = scplus_mdata.uns["direct_e_regulon_metadata"]
+extended = scplus_mdata.uns["extended_e_regulon_metadata"]
+gene_to_tf = (pd.concat([direct[["Gene", "TF"]], extended[["Gene", "TF"]]]).drop_duplicates()
+              .groupby("Gene")["TF"].apply(list).to_dict())
+genes = direct.sort_values("triplet_rank")["Gene"].drop_duplicates().head(n_genes).tolist()
+
+regressors_file = out_dir / f"regressors_{n_genes}.pkl"
+if regressors_file.exists():
+    with open(regressors_file, "rb") as fh:
+        regressors = pickle.load(fh)
+else:
+    jobs = []
+    for chunk in np.array_split(np.array(genes, dtype=object), n_cpu * 4):
+        chunk = list(chunk)
+        if not chunk:
+            continue
+        columns = sorted(set(chunk) | {tf for gene in chunk for tf in gene_to_tf[gene]})
+        jobs.append(delayed(train_gene_expression_models)(
+            df_EXP=df_exp[columns], gene_to_TF={gene: gene_to_tf[gene] for gene in chunk},
+            genes=chunk, regressor_type="GBM", regressor_kwargs={**GBM_KWARGS, "random_state": 42}))
+    regressors = {}
+    for part in Parallel(n_jobs=n_cpu)(jobs):
+        regressors.update(part)
+    with open(regressors_file, "wb") as fh:
+        pickle.dump(regressors, fh)
+print(len(regressors), "gene models")
+
+mean_before = df_exp.groupby(celltypes).mean()
+for factor in factors:
+    rounds = simulate_perturbation(df_EXP=df_exp, perturbation={factor: 0}, keep_intermediate=True,
+                                   n_iter=n_iter, regressors=regressors)
+    log2fc = {
+        step: np.log2((matrix.groupby(celltypes).mean() + 1e-12) / (mean_before + 1e-12))
+        .mask(mean_before == 0).drop(columns=factor)
+        for step, matrix in rounds.items() if step &gt; 0
+    }
+    last = log2fc[max(log2fc)]
+    last.T.rename_axis(index="gene").to_csv(out_dir / f"{factor}_log2fc.csv")
+    changed = last.stack().rename("log2FC").reset_index()
+    changed.columns = ["cell_type", "gene", "log2FC"]
+    changed = changed[changed["log2FC"].abs() &gt; threshold].sort_values(["cell_type", "log2FC"])
+    changed.to_csv(out_dir / f"{factor}_changed_genes.csv", index=False)
+    print(factor, ":", len(changed), "changes beyond", threshold, "in",
+          changed["cell_type"].nunique(), "cell types")
+
+    panels = list(last.index)
+    fig, axes = plt.subplots(1, len(panels), figsize=(4.5 * len(panels), 4), squeeze=False)
+    for ax, celltype in zip(axes[0], panels):
+        top = last.loc[celltype].abs().nlargest(10).index
+        for gene in top:
+            ax.plot([step - 1 for step in sorted(log2fc)],
+                    [log2fc[step].loc[celltype, gene] for step in sorted(log2fc)],
+                    marker="o", label=gene)
+        ax.axhline(0, color="black", linewidth=1)
+        ax.set_title(celltype)
+        ax.set_xlabel("round of spreading (0 = knock-out only)")
+        ax.set_ylabel("log2 fold change")
+        ax.legend(fontsize=7)
+    fig.suptitle(f"Simulated knock-out of {factor}", y=1.04)
+    fig.savefig(out_dir / f"{factor}_rounds.png", dpi=150, bbox_inches="tight")
+    plt.close(fig)</code></pre>
+          </figure>
+          <ul>
+            <li><code>factors</code> are, by default, the same factors as the networks, read from <code>eregulon_summary.csv</code>; to simulate others, set it to their names, such as <code>factors = ["TF1"]</code>.</li>
+            <li>The models predict the counts in <code>scRNA_counts</code>. They are trained in parallel on <code>n_cpu</code> cores, in small batches of genes, with a fixed random seed so that a second run gives the same models. They are saved as <code>regressors_10000.pkl</code> and reused on later runs, so simulating other factors does not train them again; delete the file to train new ones.</li>
+            <li><code>simulate_perturbation</code> keeps every round. The log2 fold change adds a tiny number to both means so that a gene at 0 does not break it, leaves out genes not expressed in a cell type, and leaves out the factor itself, whose change is the knock-out.</li>
+          </ul>
+          <p>Start it from <code>results/scenicplus</code>, where <a href="#load">13.2</a> put you; <code>TQDM_DISABLE=1</code> keeps thousands of progress bars out of the log:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal, <code>scenicplus</code> environment</span></figcaption>
+            <pre><code>TQDM_DISABLE=1 nohup python simulate_perturbation.py &gt; simulate_perturbation.log 2&gt;&amp;1 &amp;
+tail -f simulate_perturbation.log</code></pre>
+          </figure>
+          <p>In my runs, one knock-out took from about a minute, for a factor with few targets, to over six hours for a factor whose change reached most of the models, and each knock-out holds a copy of the expression matrix for every round in memory. The log prints the number of gene models, then one line per factor:</p>
+          <figure class="code output" data-lang="text">
+            <figcaption><span class="code-lang">Output</span><span>simulated data, factor names replaced</span></figcaption>
+            <pre><code>119 gene models
+TF1 : 178 changes beyond 0.2 in 3 cell types
+TF2 : 176 changes beyond 0.2 in 3 cell types
+TF3 : 74 changes beyond 0.2 in 3 cell types</code></pre>
+          </figure>
+          <p>For each factor, <code>results/scenicplus/perturbation</code> then holds three files: <code>&lt;factor&gt;_log2fc.csv</code>, every gene's log2 fold change in every cell type after the last round; <code>&lt;factor&gt;_changed_genes.csv</code>, the genes beyond the cutoff, by cell type, from the strongest fall to the strongest rise; and <code>&lt;factor&gt;_rounds.png</code>, one panel per cell type with its 10 most changed genes over the rounds, read like the right half of Figure 13.5.</p>
+          <p>Look first at the cell type where the factor's eRegulon is most specific: an activator's knock-out should lower many of its targets there. Genes that change only from round 2 on are reached through other factors, which makes them weaker predictions. A simulation is built from correlations in your data, not from an experiment: it tells you which genes depend on a factor in the model, and a knock-down in the lab tests it.</p>
+          <aside class="callout callout-note" aria-label="Note">
+            <p class="callout-title">The map of perturbed cells</p>
+            <p>SCENIC+'s perturbation tutorial also draws the predicted shift of each cell as arrows on a map, with <code>plot_perturbation_effect_in_embedding</code>. That function needs velocyto in the same environment, and this guide keeps velocyto in its own environment (Chapter 1), so it is not used here.</p>
+          </aside>
+        </section>
+
         <section aria-labelledby="checkpoint">
-          <h2 id="checkpoint"><span class="secnum">13.7</span>Checkpoint</h2>
+          <h2 id="checkpoint"><span class="secnum">13.9</span>Checkpoint</h2>
           <p>Before you trust your shortlist, make sure that:</p>
           <ul>
             <li>on the map of eRegulon activity, the cell types that were clearly apart in Chapter 7 mostly stay apart;</li>
             <li>most cell types have a few eRegulons with clearly higher specificity than the rest;</li>
             <li>for the eRegulons you care about, the heatmap-dotplot shows red tiles with large dots in the same cell type;</li>
-            <li>factors you would expect for your cell types, from the literature or from Chapter 7's markers, appear among the top of the list.</li>
+            <li>factors you would expect for your cell types, from the literature or from Chapter 7's markers, appear among the top of the list;</li>
+            <li>in each cell type's network, the targets of that cell type's own factor are mostly red;</li>
+            <li>knocking out a cell type's top factor changes many genes in that cell type, most of them downwards for an activator.</li>
           </ul>
           <p>Signs that something went wrong, and what to do:</p>
           <ul>
-            <li><strong>Python stops with a <code>KeyError</code> naming <code>scRNA_counts:celltype</code>:</strong> your cell-type column has another name. The printout of <a href="#load">13.2</a> lists the columns under <code>scRNA_counts</code>; set <code>group</code> to <code>"scRNA_counts:"</code> followed by the right one.</li>
+            <li><strong>Python stops with a <code>KeyError</code> naming <code>scRNA_counts:celltype</code>:</strong> your cell-type column has another name. The printout of <a href="#load">13.2</a> lists the columns under <code>scRNA_counts</code>; set <code>celltype_column</code> to the right one, here and in <code>simulate_perturbation.py</code>.</li>
             <li><strong>Warnings mention fonts, a non-GUI backend, or colour mapping:</strong> they come from the plotting packages and are harmless; the plots are still written.</li>
             <li><strong>No eRegulon stands out for a cell type:</strong> that cell type may have few cells, or share its regulators with a related cell type. Check its number of cells in Chapter 9, and whether it merges with another on the map.</li>
             <li><strong>Few eRegulons are left after the filter:</strong> SCENIC+ found few in Chapter 12. Its checkpoint lists the usual causes.</li>
+            <li><strong>A network drawing is a tangle:</strong> it has too many links to read. Lower <code>n_links</code>, or draw fewer factors, and explore the full network in Cytoscape instead.</li>
+            <li><strong>A knock-out changes no genes:</strong> the factor predicts none of the modelled genes, because none of its targets is among the top <code>n_genes</code>. Raise <code>n_genes</code>, delete <code>regressors_10000.pkl</code> (its name follows <code>n_genes</code>) and run the script again.</li>
           </ul>
           <div class="io">
             <div>
@@ -530,6 +747,8 @@ print(links[["Region", "Gene", "importance_R2G", "rho_R2G", "importance_TF2G", "
               <ul>
                 <li>In <code>results/scenicplus/plots</code>: <code>eregulon_umap_celltype.png</code> and <code>eregulon_umap_top.png</code>, the maps of eRegulon activity; <code>eregulon_rss.png</code> and <code>eregulon_rss.csv</code>, the specificity of every kept eRegulon for every cell type; <code>eregulon_dotplot_direct.png</code> and, when extended eRegulons remain, <code>eregulon_dotplot_extended.png</code></li>
                 <li><code>eregulon_summary.csv</code>, your shortlist, and the links of the eRegulons you looked at, one table each</li>
+                <li><code>network_&lt;cell type&gt;.png</code> and <code>.cyjs</code>, the networks of the top factors</li>
+                <li>In <code>results/scenicplus/perturbation</code>: for each simulated knock-out, the log2 fold changes, the changed genes and the plot over rounds; and <code>regressors_10000.pkl</code>, the gene models, for further simulations</li>
               </ul>
             </div>
             <div>
@@ -542,11 +761,13 @@ print(links[["Region", "Gene", "importance_R2G", "rho_R2G", "importance_TF2G", "
         </section>
 
         <section aria-labelledby="further-reading">
-          <h2 id="further-reading"><span class="secnum">13.8</span>Further reading</h2>
+          <h2 id="further-reading"><span class="secnum">13.10</span>Further reading</h2>
           <ul class="reading">
             <li>SCENIC+: <a href="https://scenicplus.readthedocs.io/en/latest/human_cerebellum.html">Running SCENIC+</a>, whose last part, Downstream analysis, explores the results with the same functions as this chapter, apart from the filter</li>
             <li>Bravo González-Blas and others, 2023, Nature Methods: <a href="https://doi.org/10.1038/s41592-023-01938-4">SCENIC+: single-cell multiomic inference of enhancers and gene regulatory networks</a></li>
             <li>Suo and others, 2018, Cell Reports: <a href="https://doi.org/10.1016/j.celrep.2018.10.045">Revealing the critical regulators of cell identity in the mouse cell atlas</a>, which introduced the regulon specificity score</li>
+            <li>SCENIC+: <a href="https://scenicplus.readthedocs.io/en/latest/Perturbation_simulation.html">Perturbation simulation</a>, the tutorial for simulated knock-outs</li>
+            <li><a href="https://cytoscape.org/">Cytoscape</a>, for exploring the network files</li>
             <li><a href="https://igv.org/">IGV</a>, the Integrative Genomics Viewer, for looking at regions and coverage tracks</li>
           </ul>
         </section>

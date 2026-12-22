@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" width="720" height="330" role="img">
+<title>Mock eRegulon network</title>
+<desc>Two factors, TF1 in purple and TF2 in orange, each linked to six regions drawn as grey diamonds, one region shared by both. Each region is linked to one or two target genes drawn as circles. The genes of TF1 are red, higher in the chosen cell type; those of TF2 are mostly blue, lower there. Region-to-gene links are thicker and brighter when they are stronger.</desc>
+<style>text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }</style>
+<rect width="720" height="330" fill="#ffffff"/>
+<path d="M190 180 L305.0 140.0" stroke="#6a4ce2" stroke-width="1.6"/>
+<path d="M305.0 140.0 L314.8 153.7" stroke="#32758d" stroke-width="1.4"/>
+<path d="M190 180 L221.0 227.6" stroke="#6a4ce2" stroke-width="1.6"/>
+<path d="M221.0 227.6 L277.1 266.5" stroke="#3ca97f" stroke-width="1.8"/>
+<path d="M190 180 L159.0 227.6" stroke="#6a4ce2" stroke-width="1.6"/>
+<path d="M159.0 227.6 L152.3 292.8" stroke="#5dc863" stroke-width="2.0"/>
+<path d="M159.0 227.6 L102.9 266.5" stroke="#2c838d" stroke-width="1.5"/>
+<path d="M190 180 L128.0 180.0" stroke="#6a4ce2" stroke-width="1.6"/>
+<path d="M128.0 180.0 L65.2 206.3" stroke="#34718d" stroke-width="1.4"/>
+<path d="M128.0 180.0 L65.2 153.7" stroke="#5ac566" stroke-width="2.0"/>
+<path d="M190 180 L159.0 132.4" stroke="#6a4ce2" stroke-width="1.6"/>
+<path d="M159.0 132.4 L102.9 93.5" stroke="#4cb873" stroke-width="1.9"/>
+<path d="M190 180 L221.0 132.4" stroke="#6a4ce2" stroke-width="1.6"/>
+<path d="M221.0 132.4 L227.7 67.2" stroke="#36a382" stroke-width="1.7"/>
+<path d="M420 190 L479.2 206.3" stroke="#f47230" stroke-width="1.6"/>
+<path d="M479.2 206.3 L547.6 198.8" stroke="#31798d" stroke-width="1.4"/>
+<path d="M479.2 206.3 L530.8 249.1" stroke="#7bce5e" stroke-width="2.1"/>
+<path d="M420 190 L433.7 243.6" stroke="#f47230" stroke-width="1.6"/>
+<path d="M433.7 243.6 L475.5 296.3" stroke="#efe432" stroke-width="2.4"/>
+<path d="M420 190 L374.5 227.4" stroke="#f47230" stroke-width="1.6"/>
+<path d="M374.5 227.4 L347.9 287.5" stroke="#4ab675" stroke-width="1.9"/>
+<path d="M374.5 227.4 L309.1 248.9" stroke="#289689" stroke-width="1.6"/>
+<path d="M420 190 L305.0 140.0" stroke="#f47230" stroke-width="1.6"/>
+<path d="M305.0 140.0 L292.4 181.2" stroke="#2c9a87" stroke-width="1.7"/>
+<path d="M420 190 L406.3 136.4" stroke="#f47230" stroke-width="1.6"/>
+<path d="M406.3 136.4 L364.5 83.7" stroke="#366b8c" stroke-width="1.4"/>
+<path d="M420 190 L465.5 152.6" stroke="#f47230" stroke-width="1.6"/>
+<path d="M465.5 152.6 L492.1 92.5" stroke="#e5e239" stroke-width="2.3"/>
+<path d="M465.5 152.6 L530.9 131.1" stroke="#b0d851" stroke-width="2.2"/>
+<circle cx="314.8" cy="153.7" r="7" fill="#c3584f" stroke="#ffffff" stroke-width="1"/>
+<text x="323.8" y="157.7" font-size="10.5" fill="#666666" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">geneA</text>
+<circle cx="277.1" cy="266.5" r="7" fill="#c35a51" stroke="#ffffff" stroke-width="1"/>
+<circle cx="152.3" cy="292.8" r="7" fill="#bd4941" stroke="#ffffff" stroke-width="1"/>
+<circle cx="102.9" cy="266.5" r="7" fill="#ba413a" stroke="#ffffff" stroke-width="1"/>
+<text x="111.9" y="270.5" font-size="10.5" fill="#666666" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">geneB</text>
+<circle cx="65.2" cy="206.3" r="7" fill="#ca6a60" stroke="#ffffff" stroke-width="1"/>
+<circle cx="65.2" cy="153.7" r="7" fill="#d17d74" stroke="#ffffff" stroke-width="1"/>
+<circle cx="102.9" cy="93.5" r="7" fill="#c8675d" stroke="#ffffff" stroke-width="1"/>
+<text x="111.9" y="97.5" font-size="10.5" fill="#666666" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">geneC</text>
+<circle cx="227.7" cy="67.2" r="7" fill="#ba423b" stroke="#ffffff" stroke-width="1"/>
+<circle cx="547.6" cy="198.8" r="7" fill="#e8ccc8" stroke="#ffffff" stroke-width="1"/>
+<circle cx="530.8" cy="249.1" r="7" fill="#93b2dc" stroke="#ffffff" stroke-width="1"/>
+<text x="539.8" y="253.1" font-size="10.5" fill="#666666" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">geneD</text>
+<circle cx="475.5" cy="296.3" r="7" fill="#e4b9b3" stroke="#ffffff" stroke-width="1"/>
+<circle cx="347.9" cy="287.5" r="7" fill="#a1bbe0" stroke="#ffffff" stroke-width="1"/>
+<circle cx="309.1" cy="248.9" r="7" fill="#6794d2" stroke="#ffffff" stroke-width="1"/>
+<text x="318.1" y="252.9" font-size="10.5" fill="#666666" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">geneE</text>
+<circle cx="292.4" cy="181.2" r="7" fill="#2167bf" stroke="#ffffff" stroke-width="1"/>
+<circle cx="364.5" cy="83.7" r="7" fill="#3372c4" stroke="#ffffff" stroke-width="1"/>
+<circle cx="492.1" cy="92.5" r="7" fill="#edeeef" stroke="#ffffff" stroke-width="1"/>
+<text x="501.1" y="96.5" font-size="10.5" fill="#666666" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">geneF</text>
+<circle cx="530.9" cy="131.1" r="7" fill="#94b2dd" stroke="#ffffff" stroke-width="1"/>
+<rect x="300.0" y="135.0" width="10" height="10" transform="rotate(45 305.0 140.0)" fill="#8a8a8a"/>
+<rect x="216.0" y="222.6" width="10" height="10" transform="rotate(45 221.0 227.6)" fill="#8a8a8a"/>
+<rect x="154.0" y="222.6" width="10" height="10" transform="rotate(45 159.0 227.6)" fill="#8a8a8a"/>
+<rect x="123.0" y="175.0" width="10" height="10" transform="rotate(45 128.0 180.0)" fill="#8a8a8a"/>
+<rect x="154.0" y="127.4" width="10" height="10" transform="rotate(45 159.0 132.4)" fill="#8a8a8a"/>
+<rect x="216.0" y="127.4" width="10" height="10" transform="rotate(45 221.0 132.4)" fill="#8a8a8a"/>
+<rect x="474.2" y="201.3" width="10" height="10" transform="rotate(45 479.2 206.3)" fill="#8a8a8a"/>
+<rect x="428.7" y="238.6" width="10" height="10" transform="rotate(45 433.7 243.6)" fill="#8a8a8a"/>
+<rect x="369.5" y="222.4" width="10" height="10" transform="rotate(45 374.5 227.4)" fill="#8a8a8a"/>
+<rect x="300.0" y="135.0" width="10" height="10" transform="rotate(45 305.0 140.0)" fill="#8a8a8a"/>
+<rect x="401.3" y="131.4" width="10" height="10" transform="rotate(45 406.3 136.4)" fill="#8a8a8a"/>
+<rect x="460.5" y="147.6" width="10" height="10" transform="rotate(45 465.5 152.6)" fill="#8a8a8a"/>
+<circle cx="190" cy="180" r="20" fill="#6a4ce2"/>
+<text x="190.0" y="184.5" font-size="12.5" fill="#ffffff" text-anchor="middle" font-weight="700">TF1</text>
+<circle cx="420" cy="190" r="20" fill="#f47230"/>
+<text x="420.0" y="194.5" font-size="12.5" fill="#ffffff" text-anchor="middle" font-weight="700">TF2</text>
+<circle cx="588" cy="60" r="8" fill="#6a4ce2"/>
+<text x="602.0" y="64.0" font-size="11.5" fill="#191919">factor, own colour</text>
+<rect x="583" y="91" width="10" height="10" transform="rotate(45 588 96)" fill="#8a8a8a"/>
+<text x="602.0" y="100.0" font-size="11.5" fill="#191919">region</text>
+<text x="580.0" y="136.0" font-size="11.5" fill="#191919">target genes, coloured by</text>
+<text x="580.0" y="152.0" font-size="11.5" fill="#191919">log2 fold change in one</text>
+<text x="580.0" y="168.0" font-size="11.5" fill="#191919">cell type:</text>
+<circle cx="588" cy="186" r="7" fill="#1b64be"/>
+<circle cx="610" cy="186" r="7" fill="#88aada"/>
+<circle cx="632" cy="186" r="7" fill="#efefef"/>
+<circle cx="654" cy="186" r="7" fill="#d9948b"/>
+<circle cx="676" cy="186" r="7" fill="#b32f2b"/>
+<text x="580.0" y="212.0" font-size="10.5" fill="#666666">lower</text>
+<text x="684.0" y="212.0" font-size="10.5" fill="#666666" text-anchor="end">higher</text>
+<text x="580.0" y="244.0" font-size="11.5" fill="#191919">region to gene: thicker</text>
+<text x="580.0" y="260.0" font-size="11.5" fill="#191919">and brighter when the</text>
+<text x="580.0" y="276.0" font-size="11.5" fill="#191919">link is stronger</text>
+<text x="708.0" y="320.0" font-size="11" fill="#666666" text-anchor="end" font-style="italic">Illustrative - simulated data</text>
+</svg>

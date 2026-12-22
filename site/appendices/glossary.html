@@ -203,8 +203,10 @@
               <li><a href="../chapters/13-interpreting-the-results.html#specificity">13.4 Which eRegulons mark each cell type</a></li>
               <li><a href="../chapters/13-interpreting-the-results.html#dotplot">13.5 Expression and accessibility together</a></li>
               <li><a href="../chapters/13-interpreting-the-results.html#one-eregulon">13.6 One eRegulon, link by link</a></li>
-              <li><a href="../chapters/13-interpreting-the-results.html#checkpoint">13.7 Checkpoint</a></li>
-              <li><a href="../chapters/13-interpreting-the-results.html#further-reading">13.8 Further reading</a></li>
+              <li><a href="../chapters/13-interpreting-the-results.html#networks">13.7 Draw the networks</a></li>
+              <li><a href="../chapters/13-interpreting-the-results.html#perturbation">13.8 Simulate switching a factor off</a></li>
+              <li><a href="../chapters/13-interpreting-the-results.html#checkpoint">13.9 Checkpoint</a></li>
+              <li><a href="../chapters/13-interpreting-the-results.html#further-reading">13.10 Further reading</a></li>
             </ol>
           </li>
         </ol>
@@ -337,6 +339,8 @@
             <dd>A single file that bundles a program with everything it needs, run through Singularity or Apptainer. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#souporcell">Section 1.10</a></dd>
             <dt id="coverage-plot">Coverage plot</dt>
             <dd>Signac's plot of the fragments of each cell type or cluster along a stretch of the genome. <a class="glossary-ref" href="../chapters/07-clustering-and-annotation.html#evidence">Section 7.6</a></dd>
+            <dt id="cytoscape">Cytoscape</dt>
+            <dd>A free program for exploring networks; it opens the network files that Chapter 13 exports from SCENIC+. <a class="glossary-ref" href="../chapters/13-interpreting-the-results.html#networks">Section 13.7</a></dd>
           </dl>
           <h3 id="letter-d">D</h3>
           <dl class="glossary">
@@ -521,6 +525,8 @@
             <dd>The R package for single-cell analysis used in Chapters 6 to 9. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#r-environment">Section 1.6</a></dd>
             <dt id="signac">Signac</dt>
             <dd>Seurat's companion R package for chromatin accessibility. <a class="glossary-ref" href="../chapters/01-prerequisites-and-installation.html#r-environment">Section 1.6</a></dd>
+            <dt id="simulated-knock-out">Simulated knock-out</dt>
+            <dd>A prediction of how genes would change if a factor were switched off: the factor is set to 0, and the change spreads, round by round, through models of how each gene depends on its factors. <a class="glossary-ref" href="../chapters/13-interpreting-the-results.html#perturbation">Section 13.8</a></dd>
             <dt id="snakemake">Snakemake</dt>
             <dd>A tool that runs a series of steps, each making files from the files before it, and restarts from the first step whose files are missing; SCENIC+ runs as a Snakemake workflow. <a class="glossary-ref" href="../chapters/12-scenicplus.html#setup">Section 12.2</a></dd>
             <dt id="snp">SNP</dt>

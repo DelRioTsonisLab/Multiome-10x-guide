@@ -3721,6 +3721,146 @@ def dotplot_mock() -> str:
     )
 
 
+def network_mock() -> str:
+    rng = random.Random(SEED + 72)
+    width, height = 720, 330
+    tf_fill = {"TF1": TF_COLOR, "TF2": SERIES[1]}
+    centres = {"TF1": (190, 180), "TF2": (420, 190)}
+    body: list[str] = []
+    edges: list[str] = []
+    nodes: list[str] = []
+    genes: list[tuple[float, float, float]] = []
+
+    def gene_node(x: float, y: float, value: float) -> None:
+        genes.append((x, y, value))
+
+    shared_region = (305, 140)
+    for tf, (cx, cy) in centres.items():
+        n = 6
+        for k in range(n):
+            angle = 2 * math.pi * k / n + (0.3 if tf == "TF2" else 0)
+            rx, ry = cx + 62 * math.cos(angle), cy + 55 * math.sin(angle)
+            if tf == "TF1" and k == 0 or tf == "TF2" and k == 3:
+                rx, ry = shared_region
+            edges.append(f'<path d="M{cx} {cy} L{rx:.1f} {ry:.1f}" stroke="{tf_fill[tf]}" '
+                         'stroke-width="1.6"/>')
+            for j in range(rng.choice((1, 2))):
+                ga = angle + (j - 0.5) * 0.45
+                gx, gy = cx + 128 * math.cos(ga), cy + 118 * math.sin(ga)
+                weight = rng.uniform(0.3, 1.0)
+                edges.append(f'<path d="M{rx:.1f} {ry:.1f} L{gx:.1f} {gy:.1f}" '
+                             f'stroke="{viridis(weight)}" stroke-width="{0.8 + weight * 1.6:.1f}"/>')
+                value = rng.uniform(0.6, 1.0) * Z_MAX if tf == "TF1" else rng.uniform(-1.0, 0.3) * Z_MAX
+                gene_node(gx, gy, value)
+            nodes.append(f'<rect x="{rx - 5:.1f}" y="{ry - 5:.1f}" width="10" height="10" '
+                         f'transform="rotate(45 {rx:.1f} {ry:.1f})" fill="{EDGE}"/>')
+    body += edges
+    for i, (gx, gy, value) in enumerate(genes):
+        body.append(f'<circle cx="{gx:.1f}" cy="{gy:.1f}" r="7" fill="{diverging(value)}" '
+                    f'stroke="{SURFACE}" stroke-width="1"/>')
+        if i % 3 == 0:
+            body.append(text(gx + 9, gy + 4, f"gene{'ABCDEFGHIJKLMNOP'[i // 3]}", size=10.5,
+                             fill=INK_2, halo=True))
+    body += nodes
+    for tf, (cx, cy) in centres.items():
+        body.append(f'<circle cx="{cx}" cy="{cy}" r="20" fill="{tf_fill[tf]}"/>')
+        body.append(text(cx, cy + 4.5, tf, size=12.5, anchor="middle", weight=700, fill=SURFACE))
+    lx = 580
+    body.append(f'<circle cx="{lx + 8}" cy="60" r="8" fill="{TF_COLOR}"/>')
+    body.append(text(lx + 22, 64, "factor, own colour", size=11.5))
+    body.append(f'<rect x="{lx + 3}" y="91" width="10" height="10" transform="rotate(45 {lx + 8} 96)" '
+                f'fill="{EDGE}"/>')
+    body.append(text(lx + 22, 100, "region", size=11.5))
+    body.append(text(lx, 136, "target genes, coloured by", size=11.5))
+    body.append(text(lx, 152, "log2 fold change in one", size=11.5))
+    body.append(text(lx, 168, "cell type:", size=11.5))
+    for k, value in enumerate((-Z_MAX, -Z_MAX / 2, 0, Z_MAX / 2, Z_MAX)):
+        body.append(f'<circle cx="{lx + 8 + k * 22}" cy="186" r="7" fill="{diverging(value)}"/>')
+    body.append(text(lx, 212, "lower", size=10.5, fill=INK_2))
+    body.append(text(lx + 104, 212, "higher", size=10.5, anchor="end", fill=INK_2))
+    body.append(text(lx, 244, "region to gene: thicker", size=11.5))
+    body.append(text(lx, 260, "and brighter when the", size=11.5))
+    body.append(text(lx, 276, "link is stronger", size=11.5))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock eRegulon network",
+        "Two factors, TF1 in purple and TF2 in orange, each linked to six regions drawn as grey "
+        "diamonds, one region shared by both. Each region is linked to one or two target genes "
+        "drawn as circles. The genes of TF1 are red, higher in the chosen cell type; those of "
+        "TF2 are mostly blue, lower there. Region-to-gene links are thicker and brighter when "
+        "they are stronger.",
+        body,
+    )
+
+
+def perturbation_mock() -> str:
+    width, height = 720, 330
+    body: list[str] = [arrow_marker("arrow13", INK_2)]
+    cols = (40, 150, 260)
+    for x, title in zip(cols, ("knock-out", "round 1", "round 2")):
+        body.append(text(x + 40, 34, title, size=12.5, anchor="middle", weight=600))
+
+    def node(x: float, y: float, label: str, fill: str, change: str = "") -> None:
+        body.append(f'<rect x="{x}" y="{y}" width="80" height="34" rx="17" fill="{fill}"/>')
+        ink = SURFACE if fill not in (NEUTRAL_FILL, SURFACE) else INK
+        body.append(text(x + 40, y + 22, label + change, size=12, anchor="middle", weight=600,
+                         fill=ink))
+
+    def arrow(x1: float, y1: float, x2: float, y2: float) -> None:
+        body.append(f'<path d="M{x1} {y1} L{x2} {y2}" stroke="{INK_2}" stroke-width="1.5" '
+                    'marker-end="url(#arrow13)"/>')
+
+    node(cols[0], 130, "TF1 = 0", INK_2)
+    node(cols[1], 80, "geneA", diverging(-2.0), " ↓")
+    node(cols[1], 180, "TF2", diverging(-1.6), " ↓")
+    node(cols[2], 130, "geneB", diverging(-1.8), " ↓")
+    node(cols[2], 230, "geneC", diverging(1.8), " ↑")
+    arrow(120, 140, 148, 104)
+    arrow(120, 154, 148, 190)
+    arrow(230, 190, 258, 156)
+    arrow(230, 204, 258, 240)
+    body.append(text(40, 286, "Each arrow is a gene's model: when its factors", size=11, fill=INK_2))
+    body.append(text(40, 302, "change, the model predicts how it changes.", size=11, fill=INK_2))
+
+    left, right, top, bottom = 430, 690, 50, 250
+    axis_frame(body, left, right, top, bottom, "round of spreading", "log2 fold change")
+
+    def px(r: float) -> float:
+        return left + 15 + r / 5 * (right - left - 30)
+
+    def py(v: float) -> float:
+        return top + (1.5 - v) / 3.5 * (bottom - top)
+
+    body.append(f'<path d="M{left} {py(0):.1f} H{right}" stroke="{INK}" stroke-width="1"/>')
+    body.append(text(left - 6, py(0) + 4, "0", size=10.5, anchor="end", fill=INK_2))
+    series = (("geneA", (0, -1.7, -1.7, -1.7, -1.7, -1.7), SERIES[0]),
+              ("geneB", (0, 0, -1.2, -1.3, -1.3, -1.3), TF_COLOR),
+              ("geneC", (0, 0, 0.9, 1.0, 1.0, 1.0), SERIES[1]))
+    for name, values, color in series:
+        body.append('<path d="M' + " L".join(f"{px(r):.1f},{py(v):.1f}" for r, v in enumerate(values))
+                    + f'" fill="none" stroke="{color}" stroke-width="2.2"/>')
+        for r, v in enumerate(values):
+            body.append(f'<circle cx="{px(r):.1f}" cy="{py(v):.1f}" r="3.2" fill="{color}"/>')
+        body.append(text(px(5) - 4, py(values[-1]) - 8, name, size=11.5, anchor="end",
+                         weight=600, fill=color, halo=True))
+    for r in range(6):
+        body.append(text(px(r), bottom + 16, str(r), size=10.5, anchor="middle", fill=INK_2))
+    body.append(text((left + right) / 2, 30, "in one cell type", size=12, anchor="middle",
+                     weight=600))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock knock-out simulation",
+        "Left, a knock-out spreading through gene models: TF1 is set to 0; in round 1 its "
+        "targets geneA and TF2 fall; in round 2, through TF2's model, geneB falls and geneC "
+        "rises. Right, a mock plot of log2 fold change against round of spreading in one cell "
+        "type: geneA drops in round 1, geneB drops and geneC rises in round 2, and all three "
+        "stay level afterwards.",
+        body,
+    )
+
+
 FIGURES = {
     "fig-0-1-roadmap.svg": roadmap,
     "fig-0-2-experiment.svg": experiment,
@@ -3779,6 +3919,8 @@ FIGURES = {
     "fig-13-1-auc-umap.svg": auc_umap_mock,
     "fig-13-2-rss.svg": rss_mock,
     "fig-13-3-dotplot.svg": dotplot_mock,
+    "fig-13-4-network.svg": network_mock,
+    "fig-13-5-perturbation.svg": perturbation_mock,
 }
 
 
