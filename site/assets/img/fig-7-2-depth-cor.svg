@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" role="img">
+<title>Mock depth correlation of LSI components</title>
+<desc>Correlation with sequencing depth for simulated LSI components 1 to 30. Component 1 sits near minus 0.9, labelled as following depth and to be left out; all other components sit close to zero.</desc>
+<style>text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }</style>
+<rect width="720" height="300" fill="#ffffff"/>
+<rect x="80" y="30" width="610" height="200" fill="#ffffff" stroke="#c2c2c2"/>
+<path d="M80 230.0 H690" stroke="#eeeeee"/>
+<text x="74.0" y="234.0" font-size="11" fill="#666666" text-anchor="end">-1</text>
+<path d="M80 180.0 H690" stroke="#eeeeee"/>
+<text x="74.0" y="184.0" font-size="11" fill="#666666" text-anchor="end">-0.5</text>
+<path d="M80 130.0 H690" stroke="#eeeeee"/>
+<text x="74.0" y="134.0" font-size="11" fill="#666666" text-anchor="end">0</text>
+<path d="M80 80.0 H690" stroke="#eeeeee"/>
+<text x="74.0" y="84.0" font-size="11" fill="#666666" text-anchor="end">0.5</text>
+<path d="M80 30.0 H690" stroke="#eeeeee"/>
+<text x="74.0" y="34.0" font-size="11" fill="#666666" text-anchor="end">1</text>
+<text x="90.2" y="246.0" font-size="11" fill="#666666" text-anchor="middle">1</text>
+<text x="171.5" y="246.0" font-size="11" fill="#666666" text-anchor="middle">5</text>
+<text x="273.2" y="246.0" font-size="11" fill="#666666" text-anchor="middle">10</text>
+<text x="374.8" y="246.0" font-size="11" fill="#666666" text-anchor="middle">15</text>
+<text x="476.5" y="246.0" font-size="11" fill="#666666" text-anchor="middle">20</text>
+<text x="578.2" y="246.0" font-size="11" fill="#666666" text-anchor="middle">25</text>
+<text x="679.8" y="246.0" font-size="11" fill="#666666" text-anchor="middle">30</text>
+<circle cx="90.2" cy="223.0" r="4.5" fill="#026e2a"/>
+<circle cx="110.5" cy="140.8" r="4.5" fill="#8f8f8f"/>
+<circle cx="130.8" cy="138.3" r="4.5" fill="#8f8f8f"/>
+<circle cx="151.2" cy="152.1" r="4.5" fill="#8f8f8f"/>
+<circle cx="171.5" cy="142.1" r="4.5" fill="#8f8f8f"/>
+<circle cx="191.8" cy="114.4" r="4.5" fill="#8f8f8f"/>
+<circle cx="212.2" cy="145.5" r="4.5" fill="#8f8f8f"/>
+<circle cx="232.5" cy="139.7" r="4.5" fill="#8f8f8f"/>
+<circle cx="252.8" cy="114.5" r="4.5" fill="#8f8f8f"/>
+<circle cx="273.2" cy="124.2" r="4.5" fill="#8f8f8f"/>
+<circle cx="293.5" cy="134.2" r="4.5" fill="#8f8f8f"/>
+<circle cx="313.8" cy="135.5" r="4.5" fill="#8f8f8f"/>
+<circle cx="334.2" cy="125.8" r="4.5" fill="#8f8f8f"/>
+<circle cx="354.5" cy="123.0" r="4.5" fill="#8f8f8f"/>
+<circle cx="374.8" cy="119.3" r="4.5" fill="#8f8f8f"/>
+<circle cx="395.2" cy="121.9" r="4.5" fill="#8f8f8f"/>
+<circle cx="415.5" cy="126.1" r="4.5" fill="#8f8f8f"/>
+<circle cx="435.8" cy="135.0" r="4.5" fill="#8f8f8f"/>
+<circle cx="456.2" cy="125.6" r="4.5" fill="#8f8f8f"/>
+<circle cx="476.5" cy="126.4" r="4.5" fill="#8f8f8f"/>
+<circle cx="496.8" cy="111.6" r="4.5" fill="#8f8f8f"/>
+<circle cx="517.2" cy="143.1" r="4.5" fill="#8f8f8f"/>
+<circle cx="537.5" cy="139.3" r="4.5" fill="#8f8f8f"/>
+<circle cx="557.8" cy="128.4" r="4.5" fill="#8f8f8f"/>
+<circle cx="578.2" cy="129.0" r="4.5" fill="#8f8f8f"/>
+<circle cx="598.5" cy="116.0" r="4.5" fill="#8f8f8f"/>
+<circle cx="618.8" cy="122.7" r="4.5" fill="#8f8f8f"/>
+<circle cx="639.2" cy="127.0" r="4.5" fill="#8f8f8f"/>
+<circle cx="659.5" cy="120.2" r="4.5" fill="#8f8f8f"/>
+<circle cx="679.8" cy="129.1" r="4.5" fill="#8f8f8f"/>
+<text x="102.2" y="227.0" font-size="12" fill="#191919" font-weight="600" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">component 1 follows depth: leave it out</text>
+<text x="385.0" y="266.0" font-size="11.5" fill="#666666" text-anchor="middle">LSI component</text>
+<text x="30.0" y="130.0" font-size="11.5" fill="#666666" text-anchor="middle" transform="rotate(-90 30 130.0)">Correlation with depth</text>
+<text x="708.0" y="290.0" font-size="11" fill="#666666" text-anchor="end" font-style="italic">Illustrative - simulated data</text>
+</svg>

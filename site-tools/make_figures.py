@@ -2015,6 +2015,290 @@ def pca_qc() -> str:
     )
 
 
+def seq7(t: float) -> str:
+    light, dark = hex_to_oklab("#eef6ef"), hex_to_oklab(chapter_colors(7)["ink"])
+    t = max(0.0, min(1.0, t))
+    return oklab_to_hex(tuple(a + (b - a) * t for a, b in zip(light, dark)))
+
+
+def wnn_schematic() -> str:
+    rng = random.Random(SEED + 20)
+    width, height = 720, 352
+    c7 = chapter_colors(7)
+    body: list[str] = []
+    panels = ((20, "RNA neighbours", "similar expression"),
+              (250, "Chromatin neighbours", "similar open regions"),
+              (480, "Weighted neighbours (WNN)", "both, weighted per cell"))
+    pw, ph, top = 220, 200, 56
+    dots = [(rng.uniform(20, pw - 20), rng.uniform(20, ph - 20)) for _ in range(28)]
+    focal = (pw / 2, ph / 2)
+
+    def nearest(wx: float, wy: float) -> list[int]:
+        return sorted(range(len(dots)), key=lambda i: wx * (dots[i][0] - focal[0]) ** 2
+                      + wy * (dots[i][1] - focal[1]) ** 2)[:5]
+
+    rna, chrom = nearest(1.0, 6.0), nearest(6.0, 1.0)
+    wnn = nearest(3.0, 4.0)
+    for k, (left, title, sub) in enumerate(panels):
+        body.append(f'<rect x="{left}" y="{top}" width="{pw}" height="{ph}" rx="12" '
+                    f'fill="#fafafa" stroke="#e5e5e5"/>')
+        body.append(text(left + pw / 2, top - 26, title, size=13.5, anchor="middle", weight=600))
+        body.append(text(left + pw / 2, top - 10, sub, size=11.5, anchor="middle", fill=INK_2))
+        near = (rna, chrom, wnn)[k]
+        for i in near:
+            x, y = dots[i]
+            weight = 1.3
+            body.append(f'<path d="M{left + focal[0]:.1f} {top + focal[1]:.1f} L{left + x:.1f} '
+                        f'{top + y:.1f}" stroke="{c7["mark"]}" stroke-width="{weight}"/>')
+        for i, (x, y) in enumerate(dots):
+            fill = c7["mark"] if i in near else "#c9c9c9"
+            body.append(f'<circle cx="{left + x:.1f}" cy="{top + y:.1f}" r="4" fill="{fill}"/>')
+        body.append(f'<circle cx="{left + focal[0]:.1f}" cy="{top + focal[1]:.1f}" r="6.5" '
+                    f'fill="{SURFACE}" stroke="{INK}" stroke-width="2.4"/>')
+    body.append(text(width / 2, top + ph + 32, "WNN gives each cell its own weight for RNA "
+                     "and for chromatin and picks its neighbours from both.",
+                     size=12, anchor="middle"))
+    body.append(text(width / 2, top + ph + 50, "The combined neighbours make one graph, which "
+                     "the clustering and the UMAP both use.", size=12, anchor="middle"))
+    body.append(f'<circle cx="252" cy="{height - 16}" r="5.5" fill="{SURFACE}" stroke="{INK}" '
+                'stroke-width="2"/>')
+    body.append(text(262, height - 11.5, "one cell", size=11.5, fill=INK_2))
+    body.append(f'<circle cx="334" cy="{height - 16}" r="4" fill="{c7["mark"]}"/>')
+    body.append(text(343, height - 11.5, "its nearest neighbours", size=11.5, fill=INK_2))
+    body.append(text(width - 12, height - 11.5, "Schematic", size=11, anchor="end", fill=INK_2,
+                     italic=True))
+    return svg(
+        width, height,
+        "How weighted nearest neighbours combines RNA and chromatin",
+        "Three panels of the same cells. In the first, a cell is linked to its five nearest "
+        "neighbours by RNA expression; in the second, by open chromatin, which picks partly "
+        "different neighbours. In the third, WNN picks the cell's neighbours from a weighted "
+        "mix of the two, and the combined neighbours make the one graph that the clustering "
+        "and the UMAP both use.",
+        body,
+    )
+
+
+def depth_cor_mock() -> str:
+    rng = random.Random(SEED + 21)
+    width, height = 720, 300
+    left, right, top, bottom = 80, 690, 30, 230
+    body: list[str] = []
+    n = 30
+    vals = [-0.93] + [rng.gauss(0, 0.12) for _ in range(n - 1)]
+
+    def px(i: int) -> float:
+        return left + (i - 0.5) / n * (right - left)
+
+    def py(v: float) -> float:
+        return bottom - (v + 1) / 2 * (bottom - top)
+
+    body.append(f'<rect x="{left}" y="{top}" width="{right - left}" height="{bottom - top}" '
+                f'fill="{SURFACE}" stroke="{AXIS}"/>')
+    for v in (-1, -0.5, 0, 0.5, 1):
+        body.append(f'<path d="M{left} {py(v):.1f} H{right}" stroke="#eeeeee"/>')
+        body.append(text(left - 6, py(v) + 4, f"{v:g}", size=11, anchor="end", fill=INK_2))
+    for i in (1, 5, 10, 15, 20, 25, 30):
+        body.append(text(px(i), bottom + 16, str(i), size=11, anchor="middle", fill=INK_2))
+    for i, v in enumerate(vals, start=1):
+        fill = chapter_colors(7)["ink"] if i == 1 else "#8f8f8f"
+        body.append(f'<circle cx="{px(i):.1f}" cy="{py(v):.1f}" r="4.5" fill="{fill}"/>')
+    body.append(text(px(1) + 12, py(-0.93) + 4, "component 1 follows depth: leave it out",
+                     size=12, weight=600, halo=True))
+    body.append(text((left + right) / 2, bottom + 36, "LSI component", size=11.5,
+                     anchor="middle", fill=INK_2))
+    body.append(text(30, (top + bottom) / 2, "Correlation with depth", size=11.5,
+                     anchor="middle", fill=INK_2,
+                     extra=f'transform="rotate(-90 30 {(top + bottom) / 2})"'))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock depth correlation of LSI components",
+        "Correlation with sequencing depth for simulated LSI components 1 to 30. Component "
+        "1 sits near minus 0.9, labelled as following depth and to be left out; all other "
+        "components sit close to zero.",
+        body,
+    )
+
+
+def three_umaps() -> str:
+    rng = random.Random(SEED + 22)
+    width, height = 720, 300
+    body: list[str] = []
+    layouts = (
+        ("RNA only", ((0.3, 0.65), (0.65, 0.4), (0.68, 0.45))),
+        ("Chromatin only", ((0.35, 0.45), (0.4, 0.5), (0.72, 0.55))),
+        ("WNN, both", ((0.25, 0.7), (0.7, 0.72), (0.5, 0.25))),
+    )
+    pw, ph, top = 210, 210, 40
+    for k, (title, centres) in enumerate(layouts):
+        left = 20 + k * (pw + 25)
+        body.append(f'<rect x="{left}" y="{top}" width="{pw}" height="{ph}" fill="{SURFACE}" '
+                    f'stroke="{AXIS}"/>')
+        body.append(text(left + pw / 2, top - 10, title, size=13.5, anchor="middle", weight=600))
+        pts = []
+        for t, (cx, cy) in enumerate(centres):
+            for _ in range(70):
+                pts.append((cx + rng.gauss(0, 0.07), cy + rng.gauss(0, 0.07), t))
+        rng.shuffle(pts)
+        for x, y, t in pts:
+            x, y = min(max(x, 0.03), 0.97), min(max(y, 0.03), 0.97)
+            body.append(f'<circle cx="{left + x * pw:.1f}" cy="{top + (1 - y) * ph:.1f}" r="2.4" '
+                        f'fill="{SERIES[t]}" fill-opacity="0.85"/>')
+    for t, name in enumerate(CELL_TYPES):
+        x = 200 + t * 120
+        body.append(f'<circle cx="{x}" cy="{height - 22}" r="4.5" fill="{SERIES[t]}"/>')
+        body.append(text(x + 10, height - 17.5, name, size=12))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock UMAPs from RNA, chromatin and both",
+        "Three UMAPs of the same simulated cells of three types. From RNA only, cell types B "
+        "and C overlap. From chromatin only, types A and B overlap. From WNN, which uses "
+        "both, all three types are separate.",
+        body,
+    )
+
+
+def clustree_mock() -> str:
+    width, height = 720, 352
+    body: list[str] = []
+    c7 = chapter_colors(7)
+    levels = (
+        ("0.4", [("0", 900), ("1", 700), ("2", 400)]),
+        ("0.8", [("0", 520), ("1", 380), ("2", 700), ("3", 400)]),
+        ("1.2", [("0", 520), ("1", 380), ("2", 400), ("3", 300), ("4", 230), ("5", 170)]),
+        ("1.6", [("0", 300), ("1", 220), ("2", 380), ("3", 400), ("4", 300), ("5", 230), ("6", 170)]),
+    )
+    edges = ((0, 0, 0), (0, 1, 0), (1, 2, 0), (2, 3, 0),
+             (0, 0, 1), (1, 1, 1), (2, 2, 1), (2, 3, 1), (3, 4, 1), (3, 5, 1),
+             (0, 0, 2), (0, 1, 2), (1, 2, 2), (2, 3, 2), (3, 4, 2), (4, 5, 2), (5, 6, 2), (3, 6, 2))
+    xs = {}
+    for r, (res, nodes) in enumerate(levels):
+        y = 50 + r * 75
+        n = len(nodes)
+        for i, (lab, size) in enumerate(nodes):
+            xs[(r, i)] = (120 + (i + 0.5) * (540 / n), y)
+    for a, b, r in edges:
+        x1, y1 = xs[(r, a)]
+        x2, y2 = xs[(r + 1, b)]
+        cross = (r, a, b) == (2, 3, 6)
+        colour = "#c0392b" if cross else EDGE
+        stroke_w = 1.2 if cross else 2.4
+        dash = ' stroke-dasharray="4 3"' if cross else ""
+        body.append(f'<path d="M{x1:.1f} {y1 + 14} L{x2:.1f} {y2 - 14}" '
+                    f'stroke="{colour}" stroke-width="{stroke_w}"{dash}/>')
+    for r, (res, nodes) in enumerate(levels):
+        y = 50 + r * 75
+        body.append(text(70, y + 4, f"res {res}", size=12, anchor="end", fill=INK_2))
+        for i, (lab, size) in enumerate(nodes):
+            x, _ = xs[(r, i)]
+            rad = 7 + size / 90
+            body.append(f'<circle cx="{x:.1f}" cy="{y}" r="{rad:.1f}" fill="{c7["tint"]}" '
+                        f'stroke="{c7["ink"]}" stroke-width="1.4"/>')
+            body.append(text(x, y + 4, lab, size=11, anchor="middle", weight=600))
+    body.append(text(700, 312, "dashed: cells moving between branches", size=11.5,
+                     anchor="end", fill="#c0392b"))
+    body.append(text(width - 12, height - 10, "Schematic - cluster sizes are illustrative",
+                     size=11, anchor="end", fill=INK_2, italic=True))
+    return svg(
+        width, height,
+        "Mock clustering tree across resolutions",
+        "A tree of clusters at four resolutions, 0.4, 0.8, 1.2 and 1.6, top to bottom. Lines "
+        "show where each cluster's cells go at the next resolution. Most clusters split "
+        "cleanly into one or two children; one dashed red line marks cells moving between "
+        "branches between resolutions 1.2 and 1.6.",
+        body,
+    )
+
+
+def dot_plot_mock() -> str:
+    width, height = 720, 330
+    genes = ["geneA", "geneB", "geneC", "geneD", "geneE", "geneF"]
+    clusters = ["0", "1", "2", "3", "4", "5"]
+    owner = {0: 0, 1: 0, 2: 1, 3: 1, 4: 2, 5: 2}
+    cluster_type = {"0": 0, "1": 0, "2": 1, "3": 1, "4": 2, "5": 2}
+    left, top, cw, ch = 150, 40, 62, 38
+    body: list[str] = []
+    for j, g in enumerate(genes):
+        body.append(f'<text class="mono" x="{left + j * cw + cw / 2:.1f}" y="{top + len(clusters) * ch + 18}" '
+                    f'font-size="11.5" text-anchor="middle" fill="{INK}">{g}</text>')
+    for i, c in enumerate(clusters):
+        y = top + i * ch + ch / 2
+        body.append(text(left - 12, y + 4, f"cluster {c}", size=12, anchor="end"))
+        for j, g in enumerate(genes):
+            match = owner[j] == cluster_type[c]
+            pct = 0.85 if match else (0.18 if abs(owner[j] - cluster_type[c]) == 1 else 0.06)
+            avg = 0.9 if match else 0.15
+            if match and j % 2 == 1 and c in ("1", "3", "5"):
+                pct, avg = 0.55, 0.6
+            r = 3 + pct * 13
+            body.append(f'<circle cx="{left + j * cw + cw / 2:.1f}" cy="{y:.1f}" r="{r:.1f}" '
+                        f'fill="{seq7(avg)}" stroke="{INK_2}" stroke-width="0.4"/>')
+    lx = 560
+    body.append(text(lx, 60, "% of cells", size=12, weight=600))
+    for k, p in enumerate((0.25, 0.5, 0.85)):
+        y = 82 + k * 30
+        body.append(f'<circle cx="{lx + 12}" cy="{y}" r="{3 + p * 13:.1f}" fill="#d9d9d9" '
+                    f'stroke="{INK_2}" stroke-width="0.4"/>')
+        body.append(text(lx + 34, y + 4, f"{int(p * 100)}%", size=11, fill=INK_2))
+    body.append(text(lx, 190, "average expression", size=12, weight=600))
+    for i in range(20):
+        body.append(f'<rect x="{lx + i * 6}" y="200" width="6.5" height="12" '
+                    f'fill="{seq7(i / 19)}"/>')
+    body.append(text(lx, 228, "low", size=11, fill=INK_2))
+    body.append(text(lx + 120, 228, "high", size=11, anchor="end", fill=INK_2))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock marker dot plot",
+        "A dot plot of six simulated marker genes, geneA to geneF, across clusters 0 to 5. "
+        "Dot size is the share of cells expressing the gene and colour its average "
+        "expression. Large dark dots form three blocks: geneA and geneB in clusters 0 and 1, "
+        "geneC and geneD in clusters 2 and 3, geneE and geneF in clusters 4 and 5.",
+        body,
+    )
+
+
+def annotated_umap() -> str:
+    rng = random.Random(SEED + 23)
+    width, height = 720, 330
+    left, right, top, bottom = 40, 520, 20, 310
+    body: list[str] = []
+    body.append(f'<rect x="{left}" y="{top}" width="{right - left}" height="{bottom - top}" '
+                f'fill="{SURFACE}" stroke="{AXIS}"/>')
+    groups = (((0.22, 0.68), (0.32, 0.58), 0, ("0", "1")),
+              ((0.68, 0.72), (0.78, 0.62), 1, ("2", "3")),
+              ((0.45, 0.25), (0.58, 0.22), 2, ("4", "5")))
+    for (ax, ay), (bx, by), t, labs in groups:
+        for cx, cy, lab in ((ax, ay, labs[0]), (bx, by, labs[1])):
+            for _ in range(80):
+                x, y = cx + rng.gauss(0, 0.05), cy + rng.gauss(0, 0.05)
+                body.append(f'<circle cx="{left + x * (right - left):.1f}" '
+                            f'cy="{bottom - y * (bottom - top):.1f}" r="2.4" fill="{SERIES[t]}" '
+                            'fill-opacity="0.85"/>')
+            body.append(text(left + cx * (right - left), bottom - cy * (bottom - top) + 4, lab,
+                             size=11, anchor="middle", weight=700, halo=True))
+        mx, my = (ax + bx) / 2, max(ay, by) + 0.13
+        body.append(text(left + mx * (right - left), bottom - my * (bottom - top),
+                         CELL_TYPES[t], size=13, anchor="middle", weight=700, halo=True))
+    for t, name in enumerate(CELL_TYPES):
+        y = 90 + t * 28
+        body.append(f'<circle cx="566" cy="{y}" r="5" fill="{SERIES[t]}"/>')
+        body.append(text(578, y + 4.5, name, size=12))
+    body.append(text(560, 200, "numbers: clusters", size=11.5, fill=INK_2))
+    body.append(text(560, 216, "names: cell types", size=11.5, fill=INK_2))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock annotated UMAP",
+        "A UMAP of simulated cells in six clusters, numbered 0 to 5, coloured and labelled by "
+        "cell type: clusters 0 and 1 are cell type A, clusters 2 and 3 cell type B, and "
+        "clusters 4 and 5 cell type C.",
+        body,
+    )
+
+
 FIGURES = {
     "fig-0-1-roadmap.svg": roadmap,
     "fig-0-2-experiment.svg": experiment,
@@ -2041,6 +2325,12 @@ FIGURES = {
     "fig-6-9-tss-profile.svg": tss_profile,
     "fig-6-10-thresholds-atac.svg": lambda: threshold_histograms(1),
     "fig-6-11-rna-vs-atac.svg": joint_counts,
+    "fig-7-1-wnn.svg": wnn_schematic,
+    "fig-7-2-depth-cor.svg": depth_cor_mock,
+    "fig-7-3-three-umaps.svg": three_umaps,
+    "fig-7-4-clustree.svg": clustree_mock,
+    "fig-7-5-dot-plot.svg": dot_plot_mock,
+    "fig-7-6-annotated-umap.svg": annotated_umap,
 }
 
 

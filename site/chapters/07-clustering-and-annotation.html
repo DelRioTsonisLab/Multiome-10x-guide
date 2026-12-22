@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clustering and annotation · From FASTQ to SCENIC+</title>
+  <meta name="description" content="Combine 10x Multiome RNA and chromatin with weighted nearest neighbours, cluster the cells, and name the clusters from marker genes and gene activity.">
+  <link rel="stylesheet" href="../assets/css/book.css">
+  <script src="../assets/js/book.js" defer></script>
+</head>
+<body data-chapter="7">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="book">
+    <nav class="sidebar" aria-label="Book contents">
+      <a class="book-title" href="../index.html">From FASTQ to SCENIC+</a>
+      <p class="book-subtitle">A beginner's guide to 10x Multiome analysis</p>
+      <div class="toc" id="toc">
+        <p class="toc-part"><span>Part I</span> Getting ready</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="0">
+            <div class="toc-row"><a href="../index.html"><span class="num">0</span><span>Introduction</span></a></div>
+            <ol class="subchapters" id="toc-ch-0">
+              <li><a href="../index.html#about-the-author">0.1 About the author</a></li>
+              <li><a href="../index.html#purpose">0.2 Why this guide exists</a></li>
+              <li><a href="../index.html#before-you-start">0.3 Before you start</a></li>
+              <li><a href="../index.html#how-chapters-connect">0.4 How the chapters connect</a></li>
+              <li><a href="../index.html#where-you-are-headed">0.5 Where you are headed</a></li>
+              <li><a href="../index.html#how-to-read">0.6 How to read this book</a></li>
+              <li><a href="../index.html#further-reading">0.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="1">
+            <div class="toc-row"><a href="../chapters/01-prerequisites-and-installation.html"><span class="num">1</span><span>Prerequisites and installation</span></a></div>
+            <ol class="subchapters" id="toc-ch-1">
+              <li><a href="../chapters/01-prerequisites-and-installation.html#what-you-need">1.1 What you need</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#project-folder">1.2 Set up a project folder</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#package-managers">1.3 Install uv and conda</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellranger-arc">1.4 Install Cell Ranger ARC</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#reference">1.5 Build a reference genome</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#r-environment">1.6 Create the R environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#python-environment">1.7 Create the SCENIC+ environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellbender">1.8 Create the CellBender environment (optional)</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#velocyto">1.9 Create the velocyto environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#souporcell">1.10 Get the souporcell container</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#network-files">1.11 Download the files for the network chapters</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#versions">1.12 Versions used in this guide</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#checkpoint">1.13 Checkpoint</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#further-reading">1.14 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="2">
+            <div class="toc-row"><a href="../chapters/02-the-assay-and-your-data.html"><span class="num">2</span><span>The assay and your data</span></a></div>
+            <ol class="subchapters" id="toc-ch-2">
+              <li><a href="../chapters/02-the-assay-and-your-data.html#what-it-measures">2.1 What the assay measures</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#fastq-in-place">2.2 Put your FASTQ files in place</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-names">2.3 Read the file names</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-contents">2.4 What each file holds</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#libraries-csv">2.5 Write the libraries CSV</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#checkpoint">2.6 Checkpoint</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#further-reading">2.7 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part II</span> From reads to clean cells</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="3">
+            <div class="toc-row"><a href="../chapters/03-cellranger-arc.html"><span class="num">3</span><span>Cell Ranger ARC</span></a></div>
+            <ol class="subchapters" id="toc-ch-3">
+              <li><a href="../chapters/03-cellranger-arc.html#what-it-does">3.1 What Cell Ranger ARC does</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#run">3.2 Run Cell Ranger ARC</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#outputs">3.3 What comes out</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#web-summary">3.4 Read the web summary</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#velocyto">3.5 Count spliced and unspliced reads</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#checkpoint">3.6 Checkpoint</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#further-reading">3.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="4">
+            <div class="toc-row"><a href="../chapters/04-souporcell.html"><span class="num">4</span><span>Splitting pooled samples</span></a></div>
+            <ol class="subchapters" id="toc-ch-4">
+              <li><a href="../chapters/04-souporcell.html#why">4.1 Why split a pooled library</a></li>
+              <li><a href="../chapters/04-souporcell.html#run">4.2 Run souporcell</a></li>
+              <li><a href="../chapters/04-souporcell.html#outputs">4.3 What comes out</a></li>
+              <li><a href="../chapters/04-souporcell.html#results">4.4 Read the results</a></li>
+              <li><a href="../chapters/04-souporcell.html#checkpoint">4.5 Checkpoint</a></li>
+              <li><a href="../chapters/04-souporcell.html#further-reading">4.6 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="5">
+            <div class="toc-row"><a href="../chapters/05-cellbender.html"><span class="num">5</span><span>Removing ambient RNA</span><span class="tag">optional</span></a></div>
+            <ol class="subchapters" id="toc-ch-5">
+              <li><a href="../chapters/05-cellbender.html#what-it-removes">5.1 What ambient RNA is</a></li>
+              <li><a href="../chapters/05-cellbender.html#run">5.2 Run CellBender</a></li>
+              <li><a href="../chapters/05-cellbender.html#outputs">5.3 What comes out</a></li>
+              <li><a href="../chapters/05-cellbender.html#check">5.4 Check the result</a></li>
+              <li><a href="../chapters/05-cellbender.html#checkpoint">5.5 Checkpoint</a></li>
+              <li><a href="../chapters/05-cellbender.html#further-reading">5.6 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part III</span> Cells and cell types</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="6">
+            <div class="toc-row"><a href="../chapters/06-quality-control.html"><span class="num">6</span><span>Quality control</span></a></div>
+            <ol class="subchapters" id="toc-ch-6">
+              <li><a href="../chapters/06-quality-control.html#what-qc-checks">6.1 What quality control looks for</a></li>
+              <li><a href="../chapters/06-quality-control.html#load">6.2 Load the data into R</a></li>
+              <li><a href="../chapters/06-quality-control.html#rna-qc">6.3 RNA quality control with Seurat</a></li>
+              <li><a href="../chapters/06-quality-control.html#junk-clusters">6.4 Look for junk clusters</a></li>
+              <li><a href="../chapters/06-quality-control.html#atac-qc">6.5 Chromatin quality control with Signac</a></li>
+              <li><a href="../chapters/06-quality-control.html#checkpoint">6.6 Checkpoint</a></li>
+              <li><a href="../chapters/06-quality-control.html#further-reading">6.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="7">
+            <div class="toc-row"><a href="../chapters/07-clustering-and-annotation.html" aria-current="page"><span class="num">7</span><span>Clustering and annotation</span></a></div>
+            <ol class="subchapters" id="toc-ch-7">
+              <li><a href="#what-this-chapter-does">7.1 What this chapter does</a></li>
+              <li><a href="#rna">7.2 Reduce the RNA</a></li>
+              <li><a href="#chromatin">7.3 Reduce the chromatin</a></li>
+              <li><a href="#wnn">7.4 Combine them with WNN</a></li>
+              <li><a href="#clusters">7.5 Cluster the cells</a></li>
+              <li><a href="#evidence">7.6 Collect evidence for each cluster</a></li>
+              <li><a href="#name">7.7 Name the cell types</a></li>
+              <li><a href="#checkpoint">7.8 Checkpoint</a></li>
+              <li><a href="#further-reading">7.9 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-planned" data-chapter="8"><span class="planned"><span class="num">8</span><span>Side analyses in R</span><span class="tag">optional · planned</span></span></li>
+          <li class="toc-planned" data-chapter="9"><span class="planned"><span class="num">9</span><span>Handing off to Python</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part"><span>Part IV</span> Gene regulatory networks</p>
+        <ol>
+          <li class="toc-planned" data-chapter="10"><span class="planned"><span class="num">10</span><span>Chromatin topics</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="11"><span class="planned"><span class="num">11</span><span>Motif enrichment</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="12"><span class="planned"><span class="num">12</span><span>SCENIC+</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="13"><span class="planned"><span class="num">13</span><span>Interpreting the results</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part">Appendices</p>
+        <ol>
+          <li class="toc-planned"><span class="planned"><span class="num">A</span><span>Glossary</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned"><span class="planned"><span class="num">B</span><span>Troubleshooting</span><span class="tag">planned</span></span></li>
+        </ol>
+      </div>
+    </nav>
+
+    <main id="main" class="content">
+      <article class="chapter">
+        <header class="chapter-header">
+          <p class="eyebrow">Chapter 7 · Part III · Cells and cell types</p>
+          <h1><span class="chapter-number" aria-hidden="true">7</span>Clustering and annotation</h1>
+          <p class="lede">This is where the cells get names. In this chapter you will summarise the RNA and the chromatin of every cell, combine them into one map with weighted nearest neighbours, cluster the cells, and give each cluster a cell type from the evidence of its marker genes.</p>
+          <nav class="chapter-strip" aria-label="Where this chapter sits in the book">
+            <ol>
+              <li data-chapter="0"><a class="segment" href="../index.html" title="Chapter 0 · Introduction"><span class="visually-hidden">Chapter 0 · Introduction</span></a></li>
+              <li data-chapter="1"><a class="segment" href="../chapters/01-prerequisites-and-installation.html" title="Chapter 1 · Prerequisites and installation"><span class="visually-hidden">Chapter 1 · Prerequisites and installation</span></a></li>
+              <li data-chapter="2"><a class="segment" href="../chapters/02-the-assay-and-your-data.html" title="Chapter 2 · The assay and your data"><span class="visually-hidden">Chapter 2 · The assay and your data</span></a></li>
+              <li data-chapter="3"><a class="segment" href="../chapters/03-cellranger-arc.html" title="Chapter 3 · Cell Ranger ARC"><span class="visually-hidden">Chapter 3 · Cell Ranger ARC</span></a></li>
+              <li data-chapter="4"><a class="segment" href="../chapters/04-souporcell.html" title="Chapter 4 · Splitting pooled samples"><span class="visually-hidden">Chapter 4 · Splitting pooled samples</span></a></li>
+              <li data-chapter="5"><a class="segment" href="../chapters/05-cellbender.html" title="Chapter 5 · Removing ambient RNA (optional)"><span class="visually-hidden">Chapter 5 · Removing ambient RNA (optional)</span></a></li>
+              <li data-chapter="6"><a class="segment" href="../chapters/06-quality-control.html" title="Chapter 6 · Quality control"><span class="visually-hidden">Chapter 6 · Quality control</span></a></li>
+              <li data-chapter="7"><a class="segment" href="../chapters/07-clustering-and-annotation.html" aria-current="page" title="Chapter 7 · Clustering and annotation"><span class="visually-hidden">Chapter 7 · Clustering and annotation</span></a></li>
+              <li data-chapter="8" class="is-planned"><span class="segment" title="Chapter 8 · Side analyses in R (optional, planned)"><span class="visually-hidden">Chapter 8 · Side analyses in R (optional, planned)</span></span></li>
+              <li data-chapter="9" class="is-planned"><span class="segment" title="Chapter 9 · Handing off to Python (planned)"><span class="visually-hidden">Chapter 9 · Handing off to Python (planned)</span></span></li>
+              <li data-chapter="10" class="is-planned"><span class="segment" title="Chapter 10 · Chromatin topics (planned)"><span class="visually-hidden">Chapter 10 · Chromatin topics (planned)</span></span></li>
+              <li data-chapter="11" class="is-planned"><span class="segment" title="Chapter 11 · Motif enrichment (planned)"><span class="visually-hidden">Chapter 11 · Motif enrichment (planned)</span></span></li>
+              <li data-chapter="12" class="is-planned"><span class="segment" title="Chapter 12 · SCENIC+ (planned)"><span class="visually-hidden">Chapter 12 · SCENIC+ (planned)</span></span></li>
+              <li data-chapter="13" class="is-planned"><span class="segment" title="Chapter 13 · Interpreting the results (planned)"><span class="visually-hidden">Chapter 13 · Interpreting the results (planned)</span></span></li>
+            </ol>
+          </nav>
+        </header>
+
+        <div class="io">
+          <div>
+            <p class="io-title">You will need</p>
+            <ul>
+              <li><code>sample1_qc.rds</code>, the Seurat object of cells that passed quality control (Chapter 6)</li>
+              <li>The <code>multiome-r</code> environment (Chapter 1)</li>
+              <li>A list of marker genes you trust for the cell types you expect in your tissue</li>
+            </ul>
+          </div>
+          <div>
+            <p class="io-title">You will have</p>
+            <ul>
+              <li><code>sample1_annotated.rds</code>: the same cells with a combined RNA and chromatin map (UMAP), clusters and a cell-type label each</li>
+              <li>The marker tables and the plots behind every label</li>
+            </ul>
+          </div>
+        </div>
+
+        <section aria-labelledby="what-this-chapter-does">
+          <h2 id="what-this-chapter-does"><span class="secnum">7.1</span>What this chapter does</h2>
+          <p>Chapter 6 left you with cells you trust. Now they need sorting into groups that mean something biologically. That takes three steps:</p>
+          <ol>
+            <li><strong>Reduce each kind of data.</strong> Each cell has thousands of genes and tens of thousands of peaks. Both are summarised in a few dozen numbers per cell: <strong>principal components</strong> for the RNA and <strong>LSI components</strong> for the chromatin (latent semantic indexing, the chromatin equivalent; both are explained below).</li>
+            <li><strong>Combine them with weighted nearest neighbours</strong> (<strong>WNN</strong>). For every cell, WNN finds its most similar cells by RNA and by chromatin, and learns for that cell which of the two is more informative (Figure 7.1). The combined neighbours form one graph: the clustering groups cells on it, and the <strong>UMAP</strong>, the two-dimensional map you will look at, is drawn from it.</li>
+            <li><strong>Name the clusters.</strong> A cluster is only a number until you look at which genes mark it. You collect evidence, marker genes from the data itself and known markers for the cell types you expect, and give each cluster a cell-type label.</li>
+          </ol>
+          <figure class="fig" id="fig-7-1">
+            <img src="../assets/img/fig-7-1-wnn.svg" width="720" height="352" alt="Three panels of the same cells. In the first, a cell is linked to its five nearest neighbours by RNA expression; in the second, by open chromatin, which picks partly different neighbours. In the third, WNN picks the cell's neighbours from a weighted mix of the two, and the combined neighbours make the one graph that the clustering and the UMAP both use.">
+            <figcaption><span class="fig-num">Figure 7.1</span>How WNN combines RNA and chromatin. Notice that the two kinds of data give a cell partly different neighbours; WNN weighs them per cell, so cells that RNA alone cannot tell apart can still be separated by their chromatin, and the other way round.</figcaption>
+          </figure>
+          <p>This follows Seurat and Signac's own approach to Multiome data, and the order I used.</p>
+        </section>
+
+        <section aria-labelledby="rna">
+          <h2 id="rna"><span class="secnum">7.2</span>Reduce the RNA</h2>
+          <p>Start R in the <code>multiome-r</code> environment as in Chapter 6 (<code>conda activate multiome-r</code>, then <code>R</code>). All of this chapter's R code is also in one file, <a href="../pipeline/07-clustering-and-annotation/clustering_and_annotation.R" download>clustering_and_annotation.R</a>. Load the packages and the object from Chapter 6:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session, <code>multiome-r</code> environment</span></figcaption>
+            <pre><code>library(Seurat)
+library(Signac)
+library(ggplot2)
+library(patchwork)
+library(clustree)
+
+project_dir &lt;- file.path(Sys.getenv("HOME"), "multiome")
+sample &lt;- "sample1"
+annotation_dir &lt;- file.path(project_dir, "results", "annotation")
+dir.create(annotation_dir, recursive = TRUE, showWarnings = FALSE)
+obj &lt;- readRDS(file.path(project_dir, "results", "qc", paste0(sample, "_qc.rds")))
+obj</code></pre>
+          </figure>
+          <p>First, two things that use the RNA as plain counts scaled per cell (<strong>log-normalised</strong>): the marker plots later in this chapter, and the <strong>cell-cycle</strong> phase of each cell. Seurat ships lists of genes active in the S and G2/M phases, with human gene names; many match chicken, and I added the three red names, chicken genes missing from those lists. The phases are recorded, not removed from the data, because dividing cells are part of the biology:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>DefaultAssay(obj) &lt;- "RNA"
+obj &lt;- NormalizeData(obj)
+s_genes &lt;- c(cc.genes$s.genes, <span class="swap">"CENPU"</span>)
+g2m_genes &lt;- c(cc.genes$g2m.genes, <span class="swap">"UBE2U", "CCNB1"</span>)
+obj &lt;- CellCycleScoring(obj, s.features = s_genes, g2m.features = g2m_genes)
+table(obj$Phase)</code></pre>
+          </figure>
+          <p><code>table</code> prints how many cells are in each phase, G1, S and G2M. Then the normalisation used for the map itself, <strong>SCTransform</strong>. It models each gene's counts against how deeply each cell was sequenced, so that differences in depth do not look like biology, and it picks the genes that vary most between cells. I also removed the effect of the mitochondrial share with <code>vars.to.regress</code>. Last, PCA summarises the variable genes in principal components, and the elbow plot shows how many carry real structure:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>obj &lt;- SCTransform(obj, vars.to.regress = <span class="swap">"percent.mt"</span>, verbose = FALSE)
+obj &lt;- RunPCA(obj, reduction.name = "pca_sct", reduction.key = "pcaSCT_", npcs = <span class="swap">100</span>, verbose = FALSE)
+ggsave(file.path(annotation_dir, paste0(sample, "_elbow_rna.png")), ElbowPlot(obj, ndims = <span class="swap">100</span>, reduction = "pca_sct"), width = 7, height = 5)</code></pre>
+          </figure>
+          <p>SCTransform writes a new assay, <code>SCT</code>, next to <code>RNA</code>, and runs much faster with glmGamPoi, installed in Chapter 1. In the elbow plot, look for where the curve flattens: the components before it are the ones worth using. I used the first <span class="swap">50</span>; using a few more than the elbow does little harm, using too few loses detail.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If mitochondrial activity could be biology in your system</summary>
+            <p>Removing the mitochondrial share was my choice, and a judgement call: if your cells differ in mitochondrial activity for biological reasons, removing it also removes that difference. To keep it, use <code>vars.to.regress = NULL</code>.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="chromatin">
+          <h2 id="chromatin"><span class="secnum">7.3</span>Reduce the chromatin</h2>
+          <p>Chromatin data is too sparse for PCA: in each cell most peaks have no fragment at all. Signac's answer is <strong>LSI</strong>. <strong>TF-IDF</strong> first weighs every peak by how specific it is, so a peak open in few cells counts for more than one open everywhere; <code>FindTopFeatures</code> keeps all but the rarest 5% of peaks; and a singular value decomposition, <code>RunSVD</code>, summarises them in LSI components:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>DefaultAssay(obj) &lt;- "ATAC"
+obj &lt;- RunTFIDF(obj)
+obj &lt;- FindTopFeatures(obj)
+obj &lt;- RunSVD(obj)
+ggsave(file.path(annotation_dir, paste0(sample, "_depth_cor.png")), DepthCor(obj, n = 50), width = 12, height = 5)
+ggsave(file.path(annotation_dir, paste0(sample, "_elbow_atac.png")), ElbowPlot(obj, ndims = 50, reduction = "lsi"), width = 12, height = 5)</code></pre>
+          </figure>
+          <p>The <strong>depth correlation</strong> plot shows how strongly each LSI component follows the number of fragments per cell. The first component almost always does, so it describes sequencing depth rather than biology (Figure 7.2), and you leave it out in the next step by starting at component 2, as Signac's tutorials and I did. If component 1 is not depth-driven in your data, keep it.</p>
+          <figure class="fig" id="fig-7-2">
+            <img src="../assets/img/fig-7-2-depth-cor.svg" width="720" height="300" alt="Correlation with sequencing depth for simulated LSI components 1 to 30. Component 1 sits near minus 0.9, labelled as following depth and to be left out; all other components sit close to zero.">
+            <figcaption><span class="fig-num">Figure 7.2</span>A mock depth correlation plot. Look at component 1: a correlation near 1 or minus 1 means it tracks depth, not biology, and should be left out. The others should sit near zero.</figcaption>
+          </figure>
+        </section>
+
+        <section aria-labelledby="wnn">
+          <h2 id="wnn"><span class="secnum">7.4</span>Combine them with WNN</h2>
+          <p><code>FindMultiModalNeighbors</code> builds the WNN graph from both reductions: RNA components 1 to <span class="swap">50</span> and LSI components 2 to <span class="swap">50</span>. It also stores, for every cell, the weight it gave each kind of data. Then three UMAPs: the combined one, which the rest of the guide uses, and one from each kind of data alone, for comparison:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>obj &lt;- FindMultiModalNeighbors(
+  obj,
+  reduction.list = list("pca_sct", "lsi"),
+  dims.list = list(1:<span class="swap">50</span>, 2:<span class="swap">50</span>),
+  modality.weight.name = c("RNA.weight", "ATAC.weight")
+)
+obj &lt;- RunUMAP(obj, nn.name = "weighted.nn", reduction.name = "umap_wnn", reduction.key = "wnnUMAP_")
+obj &lt;- RunUMAP(obj, reduction = "pca_sct", dims = 1:<span class="swap">50</span>, reduction.name = "umap_rna", reduction.key = "rnaUMAP_")
+obj &lt;- RunUMAP(obj, reduction = "lsi", dims = 2:<span class="swap">50</span>, reduction.name = "umap_atac", reduction.key = "atacUMAP_")</code></pre>
+          </figure>
+          <p>A UMAP places similar cells close together, so groups of cells appear as islands. Distances between islands, and their sizes, mean little; what matters is which cells share an island. You will colour these maps by cluster in <a href="#clusters">7.5</a>, where the comparison shows what each kind of data contributes (Figure 7.3).</p>
+          <figure class="fig" id="fig-7-3">
+            <img src="../assets/img/fig-7-3-three-umaps.svg" width="720" height="300" alt="Three UMAPs of the same simulated cells of three types. From RNA only, cell types B and C overlap. From chromatin only, types A and B overlap. From WNN, which uses both, all three types are separate.">
+            <figcaption><span class="fig-num">Figure 7.3</span>Mock UMAPs from RNA, chromatin and both. Look for groups that merge on one map but separate on another: those are the cells for which WNN's combination pays off.</figcaption>
+          </figure>
+        </section>
+
+        <section aria-labelledby="clusters">
+          <h2 id="clusters"><span class="secnum">7.5</span>Cluster the cells</h2>
+          <p>Clustering cuts the WNN graph into groups of cells more connected to each other than to the rest. How many groups you get depends on the <strong>resolution</strong>: higher values give more, smaller clusters. There is no correct value to know in advance, so I ran several and compared them. <code>algorithm = 4</code> is the Leiden method, which I used:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>obj &lt;- FindClusters(obj, graph.name = "wsnn", algorithm = 4, resolution = c(<span class="swap">0.8, 1, 1.2, 1.5, 2</span>), verbose = FALSE)
+res_cols &lt;- grep("^wsnn_res\\.", colnames(obj[[]]), value = TRUE)
+ggsave(file.path(annotation_dir, paste0(sample, "_resolutions.png")),
+  wrap_plots(lapply(res_cols, function(col) DimPlot(obj, reduction = "umap_wnn", group.by = col, label = TRUE) + NoLegend() + ggtitle(col))),
+  width = 18, height = 12)
+ggsave(file.path(annotation_dir, paste0(sample, "_clustree.png")), clustree(obj, prefix = "wsnn_res."), width = 10, height = 12)</code></pre>
+          </figure>
+          <p>Each resolution is stored as its own column, such as <code>wsnn_res.1.5</code>; resolution 1 is stored as <code>wsnn_res.1</code>. The first plot shows the WNN map at every resolution. The second is a <strong>clustering tree</strong> (Figure 7.4): each row is a resolution, and lines show where each cluster's cells go when the resolution rises.</p>
+          <figure class="fig" id="fig-7-4">
+            <img src="../assets/img/fig-7-4-clustree.svg" width="720" height="352" alt="A tree of clusters at four resolutions, 0.4, 0.8, 1.2 and 1.6, top to bottom. Lines show where each cluster's cells go at the next resolution. Most clusters split cleanly into one or two children; one dashed red line marks cells moving between branches between resolutions 1.2 and 1.6.">
+            <figcaption><span class="fig-num">Figure 7.4</span>A mock clustering tree. Look for branches that stay stable or split cleanly as the resolution rises: those clusters are real structure. Lines that cross between branches mean cells are being reshuffled, a sign the resolution has gone past what the data supports.</figcaption>
+          </figure>
+          <p>Choose the resolution that separates the groups you expect without splitting them into pieces that cross between branches. It is better to choose slightly too many clusters than too few: two clusters of the same cell type can get the same name later, while one cluster of two cell types cannot be named at all. I chose <span class="swap">1.5</span>:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>cluster_col &lt;- "wsnn_res.<span class="swap">1.5</span>"
+Idents(obj) &lt;- cluster_col
+obj$seurat_clusters &lt;- Idents(obj)
+table(Idents(obj))</code></pre>
+          </figure>
+          <p><code>Idents</code> sets which grouping Seurat's plots and tests use by default; the last line prints how many cells each cluster has. Now look at the clusters from several sides. The three UMAPs from <a href="#wnn">7.4</a>, coloured by the WNN clusters, show what each kind of data contributes; the modality weights show which clusters lean on RNA or on chromatin; and the last plots show the clusters against the individuals, the cell-cycle phase and two QC metrics:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>ggsave(file.path(annotation_dir, paste0(sample, "_umaps.png")),
+  DimPlot(obj, reduction = "umap_rna", label = TRUE) + NoLegend() + ggtitle("RNA") +
+    DimPlot(obj, reduction = "umap_atac", label = TRUE) + NoLegend() + ggtitle("Chromatin") +
+    DimPlot(obj, reduction = "umap_wnn", label = TRUE) + NoLegend() + ggtitle("WNN"),
+  width = 18, height = 6)
+ggsave(file.path(annotation_dir, paste0(sample, "_modality_weights.png")),
+  (FeaturePlot(obj, reduction = "umap_wnn", features = c("RNA.weight", "ATAC.weight")) &amp; scale_colour_viridis_c()) /
+    VlnPlot(obj, features = "RNA.weight", pt.size = 0) + NoLegend(),
+  width = 14, height = 10)
+ggsave(file.path(annotation_dir, paste0(sample, "_umap_metadata.png")),
+  DimPlot(obj, reduction = "umap_wnn", group.by = "individual", shuffle = TRUE) +
+    DimPlot(obj, reduction = "umap_wnn", group.by = "Phase", shuffle = TRUE) +
+    (FeaturePlot(obj, reduction = "umap_wnn", features = c("nCount_RNA", "percent.mt")) &amp; scale_colour_viridis_c()),
+  width = 24, height = 6)
+table(Idents(obj), obj$individual)</code></pre>
+          </figure>
+          <p>Copy the plots to your own computer as in Chapter 6, from <code>results/annotation</code>:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal on your own computer</span></figcaption>
+            <pre><code>scp "you@your-server:~/multiome/results/annotation/sample1_*.png" .</code></pre>
+          </figure>
+          <p>What to look for:</p>
+          <ul>
+            <li><strong>The three UMAPs:</strong> a cluster that holds together on the WNN map but is spread out on the RNA or the chromatin map is one that needed both kinds of data.</li>
+            <li><strong>The weights:</strong> the RNA weight is between 0 and 1, and the chromatin weight is one minus it. A cluster with a high RNA weight is told apart mainly by its expression; one with a low RNA weight mainly by its chromatin.</li>
+            <li><strong>Individuals:</strong> in a pooled library, every cluster should contain cells from every individual, roughly in proportion; the table shows it in numbers. A cluster made of one individual only may be a real difference, if the individuals differ in condition, or a sign of a quality problem in that individual.</li>
+            <li><strong>Phase and QC metrics:</strong> dividing cells often form their own cluster, which is real biology, but a cluster defined only by high UMIs or a high mitochondrial share is a quality group that slipped through Chapter 6.</li>
+          </ul>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If a cluster seems to mix two cell types</summary>
+            <p>Raise the resolution, or split only that cluster with <code>FindSubCluster</code>, which reclusters its cells on the same graph. For example, for cluster 3: <code>obj &lt;- FindSubCluster(obj, cluster = "3", graph.name = "wsnn", subcluster.name = "sub_cluster", resolution = 0.5)</code>; the result is a new column, <code>sub_cluster</code>, with names such as <code>3_0</code> and <code>3_1</code> for the parts.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If your library holds a single individual</summary>
+            <p>Leave out the <code>DimPlot</code> coloured by <code>individual</code> and the last table: there is no <code>individual</code> column to show.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you have several samples</summary>
+            <p>Colour the WNN map by sample too, with <code>group.by = "orig.ident"</code>, as I did with my conditions. If one sample forms an island of its own while the others mix, look at it carefully: it may be real biology, such as a treatment or a stage, or a batch difference from how it was processed.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="evidence">
+          <h2 id="evidence"><span class="secnum">7.6</span>Collect evidence for each cluster</h2>
+          <p>A cell-type label should rest on more than one kind of evidence. I collected three: genes that mark each cluster in this data, known markers of the cell types I expected, and the chromatin around those same markers.</p>
+
+          <h3>Marker genes from the data</h3>
+          <p><code>FindAllMarkers</code> compares each cluster with all the others and returns the genes expressed more highly in it. It uses the log-normalised RNA, and presto, installed in Chapter 1, makes it fast. The block saves the full table, prints the five strongest markers per cluster, and draws them as a heat map:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>DefaultAssay(obj) &lt;- "RNA"
+markers &lt;- FindAllMarkers(obj, only.pos = TRUE)
+write.csv(markers, file.path(annotation_dir, paste0(sample, "_cluster_markers.csv")), row.names = FALSE)
+markers &lt;- markers[order(markers$cluster, -markers$avg_log2FC), ]
+top_markers &lt;- do.call(rbind, lapply(split(markers, markers$cluster), head, n = 5))
+top_markers[, c("cluster", "gene", "avg_log2FC", "pct.1", "pct.2")]
+obj &lt;- ScaleData(obj, features = unique(top_markers$gene))
+ggsave(file.path(annotation_dir, paste0(sample, "_marker_heatmap.png")), DoHeatmap(obj, features = unique(top_markers$gene)) + NoLegend(), width = 14, height = 12)</code></pre>
+          </figure>
+          <p>In the table, <code>avg_log2FC</code> is how much higher the gene is in the cluster (1 means twice as high), <code>pct.1</code> the share of the cluster's cells that express it, and <code>pct.2</code> the share of all other cells. The best markers have a high <code>pct.1</code> and a low <code>pct.2</code>. In the heat map, each cluster should show its own block of bright genes.</p>
+
+          <h3>Known markers</h3>
+          <p>Next, the genes you already know mark the cell types you expect. These red lists are the panels I used for the developing chicken eye, three genes per cell type; replace them with markers for your own tissue, from the literature or from a reference atlas. The first line drops any gene your annotation does not have, and prints the lists as used:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>marker_sets &lt;- list(
+  <span class="swap">RPE = c("TYR", "PMEL", "MITF"),
+  Lens = c("BFSP1", "MAFA", "MYPN"),
+  Diencephalon = c("RFX4", "RGMA", "SOX21"),
+  OS = c("PAX2", "ERBB4", "VAX1"),
+  Cornea = c("PDGFA", "KRT14", "COL17A1"),
+  Mesenchymal = c("TWIST1", "ALX4", "FOXC2"),
+  PCs = c("ALDH1A1", "TBX5", "NEUROG2"),
+  nRPC = c("RBP4", "SLC17A6", "POU6F2"),
+  CM = c("MECOM", "ZIC1", "SEMA3E"),
+  Endothelial = c("VWF", "CDH5", "TIE1"),
+  Blood = c("HBA1", "HBBA", "HBZ")</span>
+)
+marker_sets &lt;- lapply(marker_sets, intersect, rownames(obj[["RNA"]]))
+marker_sets
+ggsave(file.path(annotation_dir, paste0(sample, "_marker_dotplot.png")), DotPlot(obj, assay = "RNA", features = marker_sets) + RotatedAxis(), width = 22, height = 8)</code></pre>
+          </figure>
+          <p>The <strong>dot plot</strong> has one row per cluster and one column per gene, grouped by cell type. Dot size is the share of the cluster's cells that express the gene, and colour its average expression. Look for blocks: a cell type's markers lighting up together in the same clusters (Figure 7.5).</p>
+          <figure class="fig" id="fig-7-5">
+            <img src="../assets/img/fig-7-5-dot-plot.svg" width="720" height="330" alt="A dot plot of six simulated marker genes, geneA to geneF, across clusters 0 to 5. Dot size is the share of cells expressing the gene and colour its average expression. Large dark dots form three blocks: geneA and geneB in clusters 0 and 1, geneC and geneD in clusters 2 and 3, geneE and geneF in clusters 4 and 5.">
+            <figcaption><span class="fig-num">Figure 7.5</span>A mock marker dot plot. Look for large, dark dots forming blocks, here three cell types across six clusters. A cluster lit up by markers of two cell types needs a closer look; one lit up by none may be a cell type missing from your panels.</figcaption>
+          </figure>
+          <p>A single gene can mislead, so I also scored each panel as a whole. <code>AddModuleScore</code> gives every cell a score per panel: how much higher its panel genes are than random genes of similar overall expression. The scores are then drawn on the WNN map:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>for (set_name in names(marker_sets)) {
+  if (length(marker_sets[[set_name]]) &lt; 2) next
+  obj &lt;- AddModuleScore(obj, features = list(marker_sets[[set_name]]), name = paste0("score_", set_name, "_"), assay = "RNA", seed = 1)
+}
+score_cols &lt;- grep("^score_", colnames(obj[[]]), value = TRUE)
+ggsave(file.path(annotation_dir, paste0(sample, "_marker_scores.png")),
+  FeaturePlot(obj, reduction = "umap_wnn", features = score_cols, order = TRUE, min.cutoff = "q05", max.cutoff = "q95", ncol = 4),
+  width = 20, height = 15)</code></pre>
+          </figure>
+          <p>A panel needs at least two genes present to be scored; the loop skips the others. Each score column is named after its panel, such as <code>score_RPE_1</code>. On the map, each panel should light up one region.</p>
+
+          <h3>The chromatin around the markers</h3>
+          <p>Multiome gives a second, independent view of the same markers: whether the chromatin around them is open. Signac's <code>GeneActivity</code> counts each cell's fragments over every protein-coding gene and the 2 kb before it, as an estimate of how open that gene is. It is an estimate of accessibility, not of expression, so it gets its own assay. It reads the whole fragments file and takes a while:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>DefaultAssay(obj) &lt;- "ATAC"
+obj[["GeneActivity"]] &lt;- CreateAssayObject(counts = GeneActivity(obj))
+obj &lt;- NormalizeData(obj, assay = "GeneActivity", normalization.method = "LogNormalize", scale.factor = median(obj$nCount_GeneActivity))
+activity_sets &lt;- lapply(marker_sets, intersect, rownames(obj[["GeneActivity"]]))
+ggsave(file.path(annotation_dir, paste0(sample, "_marker_dotplot_activity.png")), DotPlot(obj, assay = "GeneActivity", features = activity_sets) + RotatedAxis(), width = 22, height = 8)</code></pre>
+          </figure>
+          <p>The scale factor is the median activity count per cell, as I set it. Compare this dot plot with the RNA one: where both agree, a label is well supported. Activity is usually less sharp than expression, so expect weaker blocks.</p>
+
+          <h3>A summary per cluster</h3>
+          <p>Last, the average of each panel score per cluster, and the panel that scores highest in each, as a first guess to check against the plots:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>score_means &lt;- aggregate(obj[[score_cols]], by = list(cluster = Idents(obj)), FUN = mean)
+score_means$best &lt;- sub("^score_(.*)_1$", "\\1", score_cols[apply(score_means[, score_cols], 1, which.max)])
+write.csv(score_means, file.path(annotation_dir, paste0(sample, "_cluster_scores.csv")), row.names = FALSE)
+score_means[, c("cluster", "best")]</code></pre>
+          </figure>
+          <p>The highest score is a suggestion, not a label: a cluster always has a highest score, even when it matches none of your panels well. Check each suggestion against the heat map, the dot plots and the cluster's own markers.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If a marker you expect is missing from <code>marker_sets</code></summary>
+            <p>The printed lists show which genes survived. A missing gene usually has another name in your annotation, or no name at all, in which case Cell Ranger ARC lists it under its Ensembl ID. Search for it with <code>grep("PART_OF_NAME", rownames(obj[["RNA"]]), value = TRUE)</code>, or pick another marker of the same cell type.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="name">
+          <h2 id="name"><span class="secnum">7.7</span>Name the cell types</h2>
+          <p>Now decide on a name for each cluster from the evidence above. The block starts every cluster as <code>unassigned</code>; then each line gives a cell type to one or more clusters. The red lines show the form, with clusters and names from my data: replace them with one line per cell type of yours. Clusters of the same cell type get the same name:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>cell_types &lt;- setNames(rep("unassigned", nlevels(Idents(obj))), levels(Idents(obj)))
+cell_types[c(<span class="swap">"0", "4"</span>)] &lt;- "<span class="swap">RPE</span>"
+cell_types[c(<span class="swap">"1"</span>)] &lt;- "<span class="swap">Lens</span>"
+cell_types
+obj$celltype &lt;- unname(cell_types[as.character(Idents(obj))])
+table(obj$celltype)</code></pre>
+          </figure>
+          <p><code>cell_types</code> prints the name of every cluster, so you can see which are still <code>unassigned</code>; <code>table</code> counts cells per cell type. A cluster you cannot name with confidence is better left as <code>unassigned</code> than guessed. Check the result on the map, and that the markers now line up with the names:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>ggsave(file.path(annotation_dir, paste0(sample, "_celltypes.png")),
+  DimPlot(obj, reduction = "umap_wnn", group.by = "celltype", label = TRUE, repel = TRUE) +
+    DimPlot(obj, reduction = "umap_wnn", label = TRUE) + NoLegend(),
+  width = 16, height = 7)
+ggsave(file.path(annotation_dir, paste0(sample, "_celltype_dotplot.png")), DotPlot(obj, assay = "RNA", features = marker_sets, group.by = "celltype") + RotatedAxis(), width = 22, height = 7)</code></pre>
+          </figure>
+          <p>The first plot shows the cell types next to the cluster numbers (Figure 7.6); in the second, each cell type should light up its own panel. Then save the annotated object:</p>
+          <figure class="fig" id="fig-7-6">
+            <img src="../assets/img/fig-7-6-annotated-umap.svg" width="720" height="330" alt="A UMAP of simulated cells in six clusters, numbered 0 to 5, coloured and labelled by cell type: clusters 0 and 1 are cell type A, clusters 2 and 3 cell type B, and clusters 4 and 5 cell type C.">
+            <figcaption><span class="fig-num">Figure 7.6</span>A mock annotated UMAP. Look for each cell type covering whole clusters and forming connected regions of the map; a name scattered over distant islands is worth checking again.</figcaption>
+          </figure>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>saveRDS(obj, file.path(annotation_dir, paste0(sample, "_annotated.rds")))</code></pre>
+          </figure>
+          <p>Like the QC object, it points to the fragments file by its full path, so leave Cell Ranger ARC's <code>outs/</code> folder where it is.</p>
+        </section>
+
+        <section aria-labelledby="checkpoint">
+          <h2 id="checkpoint"><span class="secnum">7.8</span>Checkpoint</h2>
+          <p>Before moving on, make sure that:</p>
+          <ul>
+            <li>the elbow plots flatten well within the components you used, and LSI component 1 follows depth (or you kept it because it does not);</li>
+            <li>the clustering tree shows stable branches at the resolution you chose, and in a pooled library every cluster contains cells from every individual or has a reason not to;</li>
+            <li>no cluster is defined only by UMIs or the mitochondrial share;</li>
+            <li>every named cell type is supported by its markers in the RNA dot plot and, ideally, the gene activity one, and clusters you could not name are <code>unassigned</code>;</li>
+            <li><code>sample1_annotated.rds</code> is in <code>results/annotation</code>.</li>
+          </ul>
+          <div class="io">
+            <div>
+              <p class="io-title">You now have</p>
+              <ul>
+                <li><code>sample1_annotated.rds</code>, with WNN clusters, three UMAPs, cell-cycle phases and a <code>celltype</code> label per cell (used in Chapters 8 and 9)</li>
+                <li>The marker table and cluster scores, in <code>results/annotation</code></li>
+              </ul>
+            </div>
+            <div>
+              <p class="io-title">Next</p>
+              <ul>
+                <li>The optional Chapter 8 compares cell types and conditions in R. For the regulatory networks, go straight to Chapter 9, which hands the cells and their labels to Python.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="further-reading">
+          <h2 id="further-reading"><span class="secnum">7.9</span>Further reading</h2>
+          <ul class="reading">
+            <li>Signac: <a href="https://stuartlab.org/signac/articles/pbmc_multiomic">joint RNA and ATAC analysis of 10x Multiome data</a>, which covers LSI and WNN</li>
+            <li>Seurat: <a href="https://satijalab.org/seurat/articles/weighted_nearest_neighbor_analysis">weighted nearest neighbour analysis</a>, <a href="https://satijalab.org/seurat/articles/sctransform_vignette">SCTransform</a> and <a href="https://satijalab.org/seurat/articles/cell_cycle_vignette">cell-cycle scoring</a></li>
+            <li>Hao and others, 2021, Cell: <a href="https://doi.org/10.1016/j.cell.2021.04.048">Integrated analysis of multimodal single-cell data</a>, the paper that introduced WNN</li>
+            <li>clustree: <a href="https://lazappi.github.io/clustree/">visualising clusterings at different resolutions</a></li>
+          </ul>
+        </section>
+
+        <nav class="pager" aria-label="Chapters">
+          <a class="prev" href="../chapters/06-quality-control.html" data-chapter="6">
+            <span class="label">Previous</span>
+            <span class="title">Chapter 6 · Quality control</span>
+          </a>
+          <span class="next planned" data-chapter="8">
+            <span class="label">Next · planned</span>
+            <span class="title">Chapter 8 · Side analyses in R (optional)</span>
+          </span>
+        </nav>
+      </article>
+
+      <footer class="site-footer">
+        <p>Stacy Kelly Bendezu Sayas · <a href="https://www.eyeregenerationlab.com/">KDRT's lab</a></p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

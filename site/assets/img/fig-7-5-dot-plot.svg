@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" width="720" height="330" role="img">
+<title>Mock marker dot plot</title>
+<desc>A dot plot of six simulated marker genes, geneA to geneF, across clusters 0 to 5. Dot size is the share of cells expressing the gene and colour its average expression. Large dark dots form three blocks: geneA and geneB in clusters 0 and 1, geneC and geneD in clusters 2 and 3, geneE and geneF in clusters 4 and 5.</desc>
+<style>text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }</style>
+<rect width="720" height="330" fill="#ffffff"/>
+<text class="mono" x="181.0" y="286" font-size="11.5" text-anchor="middle" fill="#191919">geneA</text>
+<text class="mono" x="243.0" y="286" font-size="11.5" text-anchor="middle" fill="#191919">geneB</text>
+<text class="mono" x="305.0" y="286" font-size="11.5" text-anchor="middle" fill="#191919">geneC</text>
+<text class="mono" x="367.0" y="286" font-size="11.5" text-anchor="middle" fill="#191919">geneD</text>
+<text class="mono" x="429.0" y="286" font-size="11.5" text-anchor="middle" fill="#191919">geneE</text>
+<text class="mono" x="491.0" y="286" font-size="11.5" text-anchor="middle" fill="#191919">geneF</text>
+<text x="138.0" y="63.0" font-size="12" fill="#191919" text-anchor="end">cluster 0</text>
+<circle cx="181.0" cy="59.0" r="14.0" fill="#2b7b3e" stroke="#666666" stroke-width="0.4"/>
+<circle cx="243.0" cy="59.0" r="14.0" fill="#2b7b3e" stroke="#666666" stroke-width="0.4"/>
+<circle cx="305.0" cy="59.0" r="5.3" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<circle cx="367.0" cy="59.0" r="5.3" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<circle cx="429.0" cy="59.0" r="3.8" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<circle cx="491.0" cy="59.0" r="3.8" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<text x="138.0" y="101.0" font-size="12" fill="#191919" text-anchor="end">cluster 1</text>
+<circle cx="181.0" cy="97.0" r="14.0" fill="#2b7b3e" stroke="#666666" stroke-width="0.4"/>
+<circle cx="243.0" cy="97.0" r="10.2" fill="#6fa377" stroke="#666666" stroke-width="0.4"/>
+<circle cx="305.0" cy="97.0" r="5.3" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<circle cx="367.0" cy="97.0" r="5.3" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<circle cx="429.0" cy="97.0" r="3.8" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<circle cx="491.0" cy="97.0" r="3.8" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<text x="138.0" y="139.0" font-size="12" fill="#191919" text-anchor="end">cluster 2</text>
+<circle cx="181.0" cy="135.0" r="5.3" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<circle cx="243.0" cy="135.0" r="5.3" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<circle cx="305.0" cy="135.0" r="14.0" fill="#2b7b3e" stroke="#666666" stroke-width="0.4"/>
+<circle cx="367.0" cy="135.0" r="14.0" fill="#2b7b3e" stroke="#666666" stroke-width="0.4"/>
+<circle cx="429.0" cy="135.0" r="5.3" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<circle cx="491.0" cy="135.0" r="5.3" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<text x="138.0" y="177.0" font-size="12" fill="#191919" text-anchor="end">cluster 3</text>
+<circle cx="181.0" cy="173.0" r="5.3" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<circle cx="243.0" cy="173.0" r="5.3" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<circle cx="305.0" cy="173.0" r="14.0" fill="#2b7b3e" stroke="#666666" stroke-width="0.4"/>
+<circle cx="367.0" cy="173.0" r="10.2" fill="#6fa377" stroke="#666666" stroke-width="0.4"/>
+<circle cx="429.0" cy="173.0" r="5.3" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<circle cx="491.0" cy="173.0" r="5.3" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<text x="138.0" y="215.0" font-size="12" fill="#191919" text-anchor="end">cluster 4</text>
+<circle cx="181.0" cy="211.0" r="3.8" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<circle cx="243.0" cy="211.0" r="3.8" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<circle cx="305.0" cy="211.0" r="5.3" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<circle cx="367.0" cy="211.0" r="5.3" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<circle cx="429.0" cy="211.0" r="14.0" fill="#2b7b3e" stroke="#666666" stroke-width="0.4"/>
+<circle cx="491.0" cy="211.0" r="14.0" fill="#2b7b3e" stroke="#666666" stroke-width="0.4"/>
+<text x="138.0" y="253.0" font-size="12" fill="#191919" text-anchor="end">cluster 5</text>
+<circle cx="181.0" cy="249.0" r="3.8" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<circle cx="243.0" cy="249.0" r="3.8" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<circle cx="305.0" cy="249.0" r="5.3" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<circle cx="367.0" cy="249.0" r="5.3" fill="#cee1d0" stroke="#666666" stroke-width="0.4"/>
+<circle cx="429.0" cy="249.0" r="14.0" fill="#2b7b3e" stroke="#666666" stroke-width="0.4"/>
+<circle cx="491.0" cy="249.0" r="10.2" fill="#6fa377" stroke="#666666" stroke-width="0.4"/>
+<text x="560.0" y="60.0" font-size="12" fill="#191919" font-weight="600">% of cells</text>
+<circle cx="572" cy="82" r="6.2" fill="#d9d9d9" stroke="#666666" stroke-width="0.4"/>
+<text x="594.0" y="86.0" font-size="11" fill="#666666">25%</text>
+<circle cx="572" cy="112" r="9.5" fill="#d9d9d9" stroke="#666666" stroke-width="0.4"/>
+<text x="594.0" y="116.0" font-size="11" fill="#666666">50%</text>
+<circle cx="572" cy="142" r="14.0" fill="#d9d9d9" stroke="#666666" stroke-width="0.4"/>
+<text x="594.0" y="146.0" font-size="11" fill="#666666">85%</text>
+<text x="560.0" y="190.0" font-size="12" fill="#191919" font-weight="600">average expression</text>
+<rect x="560" y="200" width="6.5" height="12" fill="#eef6ef"/>
+<rect x="566" y="200" width="6.5" height="12" fill="#e3efe4"/>
+<rect x="572" y="200" width="6.5" height="12" fill="#d7e7d9"/>
+<rect x="578" y="200" width="6.5" height="12" fill="#cce0ce"/>
+<rect x="584" y="200" width="6.5" height="12" fill="#c1d9c4"/>
+<rect x="590" y="200" width="6.5" height="12" fill="#b6d1b9"/>
+<rect x="596" y="200" width="6.5" height="12" fill="#abcaaf"/>
+<rect x="602" y="200" width="6.5" height="12" fill="#a0c3a4"/>
+<rect x="608" y="200" width="6.5" height="12" fill="#95bc9a"/>
+<rect x="614" y="200" width="6.5" height="12" fill="#8ab58f"/>
+<rect x="620" y="200" width="6.5" height="12" fill="#7fad85"/>
+<rect x="626" y="200" width="6.5" height="12" fill="#74a67b"/>
+<rect x="632" y="200" width="6.5" height="12" fill="#699f71"/>
+<rect x="638" y="200" width="6.5" height="12" fill="#5e9867"/>
+<rect x="644" y="200" width="6.5" height="12" fill="#52915d"/>
+<rect x="650" y="200" width="6.5" height="12" fill="#468a53"/>
+<rect x="656" y="200" width="6.5" height="12" fill="#3a8349"/>
+<rect x="662" y="200" width="6.5" height="12" fill="#2c7c3f"/>
+<rect x="668" y="200" width="6.5" height="12" fill="#1c7535"/>
+<rect x="674" y="200" width="6.5" height="12" fill="#026e2a"/>
+<text x="560.0" y="228.0" font-size="11" fill="#666666">low</text>
+<text x="680.0" y="228.0" font-size="11" fill="#666666" text-anchor="end">high</text>
+<text x="708.0" y="320.0" font-size="11" fill="#666666" text-anchor="end" font-style="italic">Illustrative - simulated data</text>
+</svg>
