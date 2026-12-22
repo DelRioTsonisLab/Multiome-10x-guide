@@ -335,7 +335,7 @@ obj[["peaks"]] &lt;- CreateChromatinAssay(
 obj &lt;- RunTFIDF(obj, assay = "peaks")
 obj</code></pre>
           </figure>
-          <p><code>FeatureMatrix</code> reads the whole fragments file again, so it takes a while. The counts become a second chromatin assay, <code>peaks</code>, next to Cell Ranger ARC's <code>ATAC</code>, with the same genome, fragments and gene annotation. Seurat adds <code>nCount_peaks</code>, each cell's fragments in the new peaks, by itself, and <code>RunTFIDF</code> normalises the new counts as in Chapter 7. Printing <code>obj</code> lists its assays: <code>peaks</code> should now be among them.</p>
+          <p><code>FeatureMatrix</code> reads the whole fragments file again, so it takes a while. The counts become a second chromatin assay, <code>peaks</code>, next to Cell Ranger ARC's <code>ATAC</code>, with the same genome, fragments and gene annotation. Seurat adds <code>nCount_peaks</code>, each cell's fragments in the new peaks, by itself, and <code>RunTFIDF</code> normalises the new counts as in Chapter 7. Printing <code>obj</code> lists its assays: <code>peaks</code> should now be among them. These peaks can also stand in for Chapter 10's, which pycisTopic calls again from the fragments; an edge case in <a href="../chapters/10-chromatin-topics.html#peaks">10.2</a> shows how to hand them over and how the two differ.</p>
         </section>
 
         <section aria-labelledby="genes">

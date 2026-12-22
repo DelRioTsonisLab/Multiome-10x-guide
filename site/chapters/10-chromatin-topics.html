@@ -356,6 +356,36 @@ tail -f call_peaks.log</code></pre>
             <summary><span class="edge-tag">Edge case</span>If you have several samples</summary>
             <p>If you combined your samples with Cell Ranger ARC's <code>aggr</code> and named them <code>all_samples</code> from Chapter 6 on, set <code>sample = "all_samples"</code> at the top of each Python script in this chapter, and pass <code>all_samples</code> to <code>run_topics.sh</code>. The scripts then read the combined fragments file as one sample, which matches the <code>sample_id</code> Chapter 9 gave every cell. This is how I ran my combined samples.</p>
           </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you want to use the peaks you called in R in Chapter 8</summary>
+            <p>If you ran Chapter 8, its object already holds MACS2 peaks for each cell type, the <code>peaks</code> assay, and you can give pycisTopic those instead of running <code>call_peaks.py</code>. I used the peaks I had called in R for my topics.</p>
+            <p>Expect the two sets of peaks to differ, even though both come from MACS2 with the same cell types, the same genome size and the same q-value of 0.05. Signac's <code>CallPeaks</code> gives MACS2 each fragment as a single read, moved and stretched to 200 bases (<code>--shift -100 --extsize 200</code>), keeps MACS2's defaults of at most one fragment per position and a local background, and joins overlapping peaks from different cell types into one, so its regions vary in width. <code>call_peaks.py</code> gives MACS2 the whole fragments, keeps every fragment, compares with the background of the whole genome, and makes 500-base regions around the summits. Chapter 8 also left out any cells still <code>unassigned</code> in Chapter 7. Either set works for the rest of the guide; this section's is the one in SCENIC+'s tutorial.</p>
+            <p>Start R in the <code>multiome-r</code> environment as in Chapter 9, and write Chapter 8's peaks to the file the rest of this chapter reads; with several samples, set <code>sample</code> to <code>"all_samples"</code>:</p>
+            <figure class="code" data-lang="r">
+              <figcaption><span class="code-lang">R</span><span>R session, <code>multiome-r</code> environment</span></figcaption>
+              <pre><code>library(Signac)
+
+project_dir &lt;- file.path(Sys.getenv("HOME"), "multiome")
+sample &lt;- "sample1"
+obj &lt;- readRDS(file.path(project_dir, "results", "side-analyses", paste0(sample, "_side.rds")))
+chrom_sizes &lt;- read.delim(file.path(project_dir, "reference", "chrom_sizes.tsv"), header = FALSE)
+peaks &lt;- as.data.frame(granges(obj[["peaks"]]))
+peaks$end &lt;- pmin(peaks$end, chrom_sizes$V2[match(peaks$seqnames, chrom_sizes$V1)])
+peaks &lt;- peaks[order(peaks$seqnames, peaks$start), ]
+topics_dir &lt;- file.path(project_dir, "results", "topics")
+dir.create(topics_dir, recursive = TRUE, showWarnings = FALSE)
+write.table(data.frame(peaks$seqnames, peaks$start - 1L, peaks$end),
+            file.path(topics_dir, paste0(sample, "_consensus_regions.bed")),
+            sep = "\t", quote = FALSE, row.names = FALSE, col.names = FALSE)
+nrow(peaks)</code></pre>
+            </figure>
+            <ul>
+              <li>Signac counts positions from 1 and BED files from 0, so each start moves back by one. The <code>L</code> in <code>1L</code> keeps the numbers whole, so R does not write a start such as 100000 as <code>1e+05</code>.</li>
+              <li>MACS2 can stretch a peak a few bases past the end of a chromosome; <code>pmin</code> cuts it back to the length in <code>chrom_sizes.tsv</code>, so every region lies inside the genome.</li>
+              <li>The file gets the name <code>call_peaks.py</code> would give it, so <a href="#object">10.3</a> onwards and Chapter 11 read it unchanged. The last line prints the number of regions.</li>
+            </ul>
+            <p>Then go on with <a href="#object">10.3</a>. You will not have the coverage tracks per cell type, which are only for viewing, and in the checkpoint the number printed here takes the place of <code>call_peaks.log</code>.</p>
+          </details>
         </section>
 
         <section aria-labelledby="object">
