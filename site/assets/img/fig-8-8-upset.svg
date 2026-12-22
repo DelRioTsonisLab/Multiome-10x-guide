@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 350" width="720" height="350" role="img">
+<title>Mock UpSet plot of marker genes</title>
+<desc>A simulated UpSet plot of marker genes for cell types A, B and C. Bars of intersection size above a dot matrix: the tallest bars are the genes specific to cell type A, B or C, with smaller bars for genes shared by A and B, by B and C, and by all three. Each bar is split into genes with a DAR nearby, darker, and without, lighter.</desc>
+<style>text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }</style>
+<rect width="720" height="350" fill="#ffffff"/>
+<path d="M240 200 H622" stroke="#c2c2c2"/>
+<rect x="264" y="41.3" width="34" height="63.5" fill="#d5e4c5"/>
+<rect x="264" y="104.8" width="34" height="95.2" fill="#466700"/>
+<text x="281.0" y="35.3" font-size="11" fill="#666666" text-anchor="middle">42</text>
+<circle cx="281" cy="235.0" r="6" fill="#191919"/>
+<circle cx="281" cy="261.0" r="6" fill="#dddddd"/>
+<circle cx="281" cy="287.0" r="6" fill="#dddddd"/>
+<rect x="326" y="75.3" width="34" height="62.3" fill="#d5e4c5"/>
+<rect x="326" y="137.7" width="34" height="62.3" fill="#466700"/>
+<text x="343.0" y="69.3" font-size="11" fill="#666666" text-anchor="middle">33</text>
+<circle cx="343" cy="235.0" r="6" fill="#dddddd"/>
+<circle cx="343" cy="261.0" r="6" fill="#191919"/>
+<circle cx="343" cy="287.0" r="6" fill="#dddddd"/>
+<rect x="388" y="98.0" width="34" height="45.9" fill="#d5e4c5"/>
+<rect x="388" y="143.9" width="34" height="56.1" fill="#466700"/>
+<text x="405.0" y="92.0" font-size="11" fill="#666666" text-anchor="middle">27</text>
+<circle cx="405" cy="235.0" r="6" fill="#dddddd"/>
+<circle cx="405" cy="261.0" r="6" fill="#dddddd"/>
+<circle cx="405" cy="287.0" r="6" fill="#191919"/>
+<rect x="450" y="154.7" width="34" height="27.2" fill="#d5e4c5"/>
+<rect x="450" y="181.9" width="34" height="18.1" fill="#466700"/>
+<text x="467.0" y="148.7" font-size="11" fill="#666666" text-anchor="middle">12</text>
+<circle cx="467" cy="235.0" r="6" fill="#191919"/>
+<circle cx="467" cy="261.0" r="6" fill="#191919"/>
+<circle cx="467" cy="287.0" r="6" fill="#dddddd"/>
+<path d="M467 235.0 V261.0" stroke="#191919" stroke-width="2.5"/>
+<rect x="512" y="169.8" width="34" height="19.6" fill="#d5e4c5"/>
+<rect x="512" y="189.4" width="34" height="10.6" fill="#466700"/>
+<text x="529.0" y="163.8" font-size="11" fill="#666666" text-anchor="middle">8</text>
+<circle cx="529" cy="235.0" r="6" fill="#dddddd"/>
+<circle cx="529" cy="261.0" r="6" fill="#191919"/>
+<circle cx="529" cy="287.0" r="6" fill="#191919"/>
+<path d="M529 261.0 V287.0" stroke="#191919" stroke-width="2.5"/>
+<rect x="574" y="181.1" width="34" height="15.1" fill="#d5e4c5"/>
+<rect x="574" y="196.2" width="34" height="3.8" fill="#466700"/>
+<text x="591.0" y="175.1" font-size="11" fill="#666666" text-anchor="middle">5</text>
+<circle cx="591" cy="235.0" r="6" fill="#191919"/>
+<circle cx="591" cy="261.0" r="6" fill="#191919"/>
+<circle cx="591" cy="287.0" r="6" fill="#191919"/>
+<path d="M591 235.0 V287.0" stroke="#191919" stroke-width="2.5"/>
+<text x="216.0" y="115.0" font-size="11.5" fill="#666666" text-anchor="middle" transform="rotate(-90 216 115.0)">marker genes</text>
+<text x="230.0" y="239.0" font-size="12" fill="#191919" text-anchor="end">Cell type A</text>
+<rect x="67.4" y="228.0" width="82.6" height="14" fill="#9a9a9a"/>
+<text x="61.4" y="239.0" font-size="11" fill="#666666" text-anchor="end">59</text>
+<text x="230.0" y="265.0" font-size="12" fill="#191919" text-anchor="end">Cell type B</text>
+<rect x="68.8" y="254.0" width="81.2" height="14" fill="#9a9a9a"/>
+<text x="62.8" y="265.0" font-size="11" fill="#666666" text-anchor="end">58</text>
+<text x="230.0" y="291.0" font-size="12" fill="#191919" text-anchor="end">Cell type C</text>
+<rect x="94.0" y="280.0" width="56.0" height="14" fill="#9a9a9a"/>
+<text x="88.0" y="291.0" font-size="11" fill="#666666" text-anchor="end">40</text>
+<rect x="518" y="40" width="14" height="14" fill="#466700"/>
+<text x="538.0" y="52.0" font-size="12" fill="#191919">DAR nearby</text>
+<rect x="518" y="64" width="14" height="14" fill="#d5e4c5"/>
+<text x="538.0" y="76.0" font-size="12" fill="#191919">no DAR nearby</text>
+<text x="708.0" y="340.0" font-size="11" fill="#666666" text-anchor="end" font-style="italic">Illustrative - simulated data</text>
+</svg>

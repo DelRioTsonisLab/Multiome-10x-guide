@@ -126,7 +126,23 @@
               <li><a href="../chapters/07-clustering-and-annotation.html#further-reading">7.9 Further reading</a></li>
             </ol>
           </li>
-          <li class="toc-planned" data-chapter="8"><span class="planned"><span class="num">8</span><span>Side analyses in R</span><span class="tag">optional · planned</span></span></li>
+          <li class="toc-chapter" data-chapter="8">
+            <div class="toc-row"><a href="../chapters/08-side-analyses.html"><span class="num">8</span><span>Side analyses in R</span><span class="tag">optional</span></a></div>
+            <ol class="subchapters" id="toc-ch-8">
+              <li><a href="../chapters/08-side-analyses.html#what-this-chapter-does">8.1 What this chapter does</a></li>
+              <li><a href="../chapters/08-side-analyses.html#peaks">8.2 Call peaks for each cell type</a></li>
+              <li><a href="../chapters/08-side-analyses.html#genes">8.3 Genes that differ between cell types</a></li>
+              <li><a href="../chapters/08-side-analyses.html#chromatin">8.4 Chromatin that differs between cell types</a></li>
+              <li><a href="../chapters/08-side-analyses.html#links">8.5 Link peaks to genes</a></li>
+              <li><a href="../chapters/08-side-analyses.html#motifs">8.6 Motif activity with chromVAR</a></li>
+              <li><a href="../chapters/08-side-analyses.html#trajectories">8.7 Trajectories</a></li>
+              <li><a href="../chapters/08-side-analyses.html#velocity">8.8 Spliced and unspliced RNA</a></li>
+              <li><a href="../chapters/08-side-analyses.html#communication">8.9 Cell-cell communication with CellChat</a></li>
+              <li><a href="../chapters/08-side-analyses.html#overlaps">8.10 How the gene lists overlap</a></li>
+              <li><a href="../chapters/08-side-analyses.html#checkpoint">8.11 Checkpoint</a></li>
+              <li><a href="../chapters/08-side-analyses.html#further-reading">8.12 Further reading</a></li>
+            </ol>
+          </li>
           <li class="toc-planned" data-chapter="9"><span class="planned"><span class="num">9</span><span>Handing off to Python</span><span class="tag">planned</span></span></li>
         </ol>
         <p class="toc-part"><span>Part IV</span> Gene regulatory networks</p>
@@ -160,7 +176,7 @@
               <li data-chapter="5"><a class="segment" href="../chapters/05-cellbender.html" title="Chapter 5 · Removing ambient RNA (optional)"><span class="visually-hidden">Chapter 5 · Removing ambient RNA (optional)</span></a></li>
               <li data-chapter="6"><a class="segment" href="../chapters/06-quality-control.html" title="Chapter 6 · Quality control"><span class="visually-hidden">Chapter 6 · Quality control</span></a></li>
               <li data-chapter="7"><a class="segment" href="../chapters/07-clustering-and-annotation.html" title="Chapter 7 · Clustering and annotation"><span class="visually-hidden">Chapter 7 · Clustering and annotation</span></a></li>
-              <li data-chapter="8" class="is-planned"><span class="segment" title="Chapter 8 · Side analyses in R (optional, planned)"><span class="visually-hidden">Chapter 8 · Side analyses in R (optional, planned)</span></span></li>
+              <li data-chapter="8"><a class="segment" href="../chapters/08-side-analyses.html" title="Chapter 8 · Side analyses in R (optional)"><span class="visually-hidden">Chapter 8 · Side analyses in R (optional)</span></a></li>
               <li data-chapter="9" class="is-planned"><span class="segment" title="Chapter 9 · Handing off to Python (planned)"><span class="visually-hidden">Chapter 9 · Handing off to Python (planned)</span></span></li>
               <li data-chapter="10" class="is-planned"><span class="segment" title="Chapter 10 · Chromatin topics (planned)"><span class="visually-hidden">Chapter 10 · Chromatin topics (planned)</span></span></li>
               <li data-chapter="11" class="is-planned"><span class="segment" title="Chapter 11 · Motif enrichment (planned)"><span class="visually-hidden">Chapter 11 · Motif enrichment (planned)</span></span></li>
@@ -381,7 +397,7 @@ paste -d '=' &lt;(head -1 summary.csv | tr ',' '\n') &lt;(sed -n 2p summary.csv 
         <section aria-labelledby="velocyto">
           <h2 id="velocyto"><span class="secnum">3.5</span>Count spliced and unspliced reads</h2>
           <p>RNA velocity needs one more count that Cell Ranger ARC does not make: for every gene in every cell, how many molecules were <strong>spliced</strong>, with their introns already cut out, and how many were <strong>unspliced</strong>, with introns still in. velocyto, which you installed in Chapter 1, counts them from the BAM file of RNA reads, using the gene annotation to tell exons from introns. In nuclei much of the RNA is not yet spliced, as you saw in <a href="#what-it-does">3.1</a>, so Multiome data has plenty of unspliced molecules to work with.</p>
-          <p>The counts go into a <strong>loom</strong> file, a format for large count tables, one per sample. Chapter 8 uses them for RNA velocity, next to its other trajectory methods; nothing on the main path to SCENIC+ depends on them.</p>
+          <p>The counts go into a <strong>loom</strong> file, a format for large count tables, one per sample. Chapter 8 reads them to compare spliced and unspliced RNA, the basis of RNA velocity; nothing on the main path to SCENIC+ depends on them.</p>
           <p>First, make a folder for the results:</p>
           <figure class="code" data-lang="bash">
             <figcaption><span class="code-lang">Bash</span><span>terminal</span></figcaption>
@@ -475,7 +491,7 @@ nohup bash -c 'for s in sample1 sample2 sample3; do bash run_velocyto.sh "$s" &g
               <p class="io-title">You now have</p>
               <ul>
                 <li>The BAM file and cell barcodes (used in Chapter 4)</li>
-                <li>A loom file per sample (used for RNA velocity in Chapter 8)</li>
+                <li>A loom file per sample (used for spliced and unspliced RNA in Chapter 8)</li>
                 <li>The raw matrix and estimated number of cells (used in Chapter 5)</li>
                 <li>The filtered matrix and ATAC fragments (used in Chapters 6, 9 and 10)</li>
               </ul>

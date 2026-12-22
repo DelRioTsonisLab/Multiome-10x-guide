@@ -2441,6 +2441,494 @@ def coverage_mock() -> str:
     )
 
 
+VIRIDIS = ("#440154", "#3b528b", "#21918c", "#5ec962", "#fde725")
+
+
+def viridis(t: float) -> str:
+    t = max(0.0, min(1.0, t)) * (len(VIRIDIS) - 1)
+    i = min(int(t), len(VIRIDIS) - 2)
+    a, b = hex_to_oklab(VIRIDIS[i]), hex_to_oklab(VIRIDIS[i + 1])
+    f = t - i
+    return oklab_to_hex(tuple(x + (y - x) * f for x, y in zip(a, b)))
+
+
+def axis_frame(body: list[str], left: float, right: float, top: float, bottom: float,
+               xlabel: str, ylabel: str) -> None:
+    body.append(f'<rect x="{left}" y="{top}" width="{right - left}" height="{bottom - top}" '
+                f'fill="{SURFACE}" stroke="{AXIS}"/>')
+    body.append(text((left + right) / 2, bottom + 34, xlabel, size=11.5, anchor="middle",
+                     fill=INK_2))
+    cy = (top + bottom) / 2
+    body.append(text(left - 34, cy, ylabel, size=11.5, anchor="middle", fill=INK_2,
+                     extra=f'transform="rotate(-90 {left - 34} {cy})"'))
+
+
+def pseudobulk_schematic() -> str:
+    rng = random.Random(SEED + 30)
+    width, height = 720, 330
+    c8 = chapter_colors(8)
+    body: list[str] = [arrow_marker("arrow8", INK_2)]
+    body.append(text(130, 26, "Cells of one library", size=13.5, anchor="middle", weight=600))
+    for k in range(3):
+        y0 = 44 + k * 88
+        body.append(f'<rect x="20" y="{y0}" width="220" height="76" rx="8" fill="{NEUTRAL_FILL}" '
+                    f'stroke="{AXIS}"/>')
+        body.append(text(30, y0 + 16, f"individual {k + 1}", size=11.5, weight=600))
+        for t in range(2):
+            for _ in range(9 + rng.randint(0, 5)):
+                x = 40 + t * 100 + rng.uniform(0, 80)
+                y = y0 + 28 + rng.uniform(0, 40)
+                body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="{SERIES[t]}" '
+                            'fill-opacity="0.85"/>')
+    body.append(f'<path d="M248 175 H284" stroke="{INK_2}" stroke-width="1.6" '
+                'marker-end="url(#arrow8)"/>')
+    body.append(text(266, 150, "add up", size=11, anchor="middle", fill=INK_2))
+    body.append(text(266, 164, "counts", size=11, anchor="middle", fill=INK_2))
+    body.append(text(435, 26, "Pseudobulk samples", size=13.5, anchor="middle", weight=600))
+    genes = ["geneA", "geneB", "geneC", "geneD"]
+    cols = [(k, t) for k in range(3) for t in range(2)]
+    cw, rh, left, top = 30, 30, 345, 90
+    for j, (k, t) in enumerate(cols):
+        x = left + j * cw
+        body.append(f'<rect x="{x + 3}" y="{top - 30}" width="{cw - 6}" height="10" rx="2" '
+                    f'fill="{SERIES[t]}"/>')
+        body.append(text(x + cw / 2, top - 6, f"ind {k + 1}", size=9.5, anchor="middle",
+                         fill=INK_2))
+    for g, gene in enumerate(genes):
+        y = top + g * rh
+        body.append(f'<text class="mono" x="{left - 8}" y="{y + rh / 2 + 4}" font-size="11" '
+                    f'text-anchor="end" fill="{INK}">{gene}</text>')
+        for j, (k, t) in enumerate(cols):
+            high = (g < 2) == (t == 0)
+            level = (0.75 if high else 0.15) + rng.uniform(-0.1, 0.1)
+            body.append(f'<rect x="{left + j * cw + 1}" y="{y + 1}" width="{cw - 2}" '
+                        f'height="{rh - 2}" fill="{seq7(level)}"/>')
+    body.append(text(left + 3 * cw, top + 4 * rh + 20, "one column per individual and cell type",
+                     size=11, anchor="middle", fill=INK_2))
+    body.append(f'<path d="M537 175 H588" stroke="{INK_2}" stroke-width="1.6" '
+                'marker-end="url(#arrow8)"/>')
+    body.append(f'<rect x="595" y="110" width="110" height="130" rx="9" fill="{c8["tint"]}" '
+                f'stroke="{c8["soft"]}"/>')
+    body.append(text(650, 138, "DESeq2", size=13.5, anchor="middle", weight=700, fill=c8["ink"]))
+    body.append(text(650, 162, "cell type A", size=11.5, anchor="middle"))
+    body.append(text(650, 178, "vs cell type B", size=11.5, anchor="middle"))
+    body.append(text(650, 202, "replicates:", size=11, anchor="middle", fill=INK_2))
+    body.append(text(650, 218, "3 individuals", size=11, anchor="middle", fill=INK_2))
+    for t, name in enumerate(CELL_TYPES[:2]):
+        x = 230 + t * 140
+        body.append(f'<circle cx="{x}" cy="{height - 20}" r="4.5" fill="{SERIES[t]}"/>')
+        body.append(text(x + 10, height - 15.5, name, size=12))
+    return svg(
+        width, height,
+        "How pseudobulk samples are made",
+        "Cells of cell types A and B from three individuals are grouped by individual and cell "
+        "type. The counts of each group are added up into one column, giving six pseudobulk "
+        "samples, three of cell type A and three of cell type B, one pair per individual. "
+        "DESeq2 then compares cell type A with cell type B, using the three individuals as "
+        "replicates.",
+        body,
+    )
+
+
+def volcano_mock() -> str:
+    rng = random.Random(SEED + 31)
+    width, height = 720, 360
+    left, right, top, bottom = 90, 690, 24, 296
+    body: list[str] = []
+    axis_frame(body, left, right, top, bottom, "log2 fold change, cell type A vs cell type B",
+               "-log10 adjusted p-value")
+
+    def px(v: float) -> float:
+        return left + (v + 4) / 8 * (right - left)
+
+    def py(v: float) -> float:
+        return bottom - v / 26 * (bottom - top)
+
+    for v in (-4, -2, 0, 2, 4):
+        body.append(text(px(v), bottom + 16, f"{v:g}", size=11, anchor="middle", fill=INK_2))
+    for v in (0, 5, 10, 15, 20, 25):
+        body.append(text(left - 8, py(v) + 4, f"{v:g}", size=11, anchor="end", fill=INK_2))
+    for x in (-0.5, 0.5):
+        body.append(f'<path d="M{px(x):.1f} {top} V{bottom}" stroke="{INK_2}" '
+                    'stroke-dasharray="4 4"/>')
+    body.append(f'<path d="M{left} {py(1.3):.1f} H{right}" stroke="{INK_2}" '
+                'stroke-dasharray="4 4"/>')
+    genes = []
+    for _ in range(650):
+        fc = rng.gauss(0, 0.45)
+        sig = max(0.0, abs(fc) * rng.uniform(0.5, 2.5) + rng.gauss(0, 0.4))
+        genes.append((fc, sig))
+    for _ in range(45):
+        side = rng.choice((-1, 1))
+        fc = side * rng.uniform(0.7, 3.4)
+        genes.append((fc, abs(fc) * rng.uniform(2.5, 5.5)))
+    labelled = [(2.9, 23.0, "geneA"), (2.2, 19.0, "geneB"), (3.3, 15.5, "geneC"),
+                (-2.6, 21.0, "geneD"), (-3.1, 14.0, "geneE")]
+    for fc, sig in genes:
+        red = abs(fc) >= 0.5 and sig > 1.3
+        body.append(f'<circle cx="{px(fc):.1f}" cy="{py(min(sig, 25.5)):.1f}" r="2.3" '
+                    f'fill="{"#c0392b" if red else "#b5b5b5"}" fill-opacity="0.8"/>')
+    for fc, sig, name in labelled:
+        body.append(f'<circle cx="{px(fc):.1f}" cy="{py(sig):.1f}" r="3.2" fill="#c0392b"/>')
+        body.append(f'<text class="mono" x="{px(fc) + 7:.1f}" y="{py(sig) + 4:.1f}" '
+                    f'font-size="11" fill="{INK}" stroke="{SURFACE}" stroke-width="3" '
+                    f'paint-order="stroke">{name}</text>')
+    body.append(text(px(-3.9), top + 18, "higher in cell type B", size=12, weight=600, halo=True))
+    body.append(text(px(3.9), top + 18, "higher in cell type A", size=12, anchor="end",
+                     weight=600, halo=True))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock volcano plot",
+        "A volcano plot of simulated genes: log2 fold change on the horizontal axis, minus "
+        "log10 adjusted p-value on the vertical. Most genes sit low near zero in grey. Red "
+        "genes past the dashed lines at plus and minus 0.5 and above the significance line "
+        "spread up to the left, labelled geneD and geneE, higher in cell type B, and up to the "
+        "right, labelled geneA, geneB and geneC, higher in cell type A.",
+        body,
+    )
+
+
+def links_mock() -> str:
+    width, height = 720, 330
+    left, right, top, rh = 110, 560, 40, 52
+    body: list[str] = []
+
+    def px(v: float) -> float:
+        return left + v * (right - left)
+
+    peaks = ((0.12, (0.75, 0.10, 0.08)), (0.47, (0.85, 0.15, 0.12)),
+             (0.86, (0.45, 0.42, 0.48)))
+
+    def signal(x: float, k: int) -> float:
+        value = 0.05 + 0.03 * math.sin(x * 37 + k)
+        for centre, heights in peaks:
+            value += heights[k] * math.exp(-((x - centre) / 0.016) ** 2)
+        return value
+
+    for k, name in enumerate(CELL_TYPES):
+        y0 = top + k * rh
+        body.append(text(left - 10, y0 + rh / 2 + 4, name, size=12, anchor="end"))
+        pts = [(px(i / 300), y0 + rh - 4 - signal(i / 300, k) * (rh - 10)) for i in range(301)]
+        d = f"M{px(0):.1f},{y0 + rh - 4:.1f} " + " ".join(f"L{x:.1f},{y:.1f}" for x, y in pts) \
+            + f" L{px(1):.1f},{y0 + rh - 4:.1f} Z"
+        body.append(f'<path d="{d}" fill="{SERIES[k]}" fill-opacity="0.75"/>')
+        body.append(f'<path d="M{left} {y0 + rh - 4} H{right}" stroke="#dddddd"/>')
+    py_peaks = top + 3 * rh + 14
+    body.append(text(left - 10, py_peaks + 4, "peaks", size=12, anchor="end"))
+    for centre, _ in peaks:
+        body.append(f'<rect x="{px(centre) - 7:.1f}" y="{py_peaks - 4}" width="14" height="8" '
+                    f'fill="{INK_2}"/>')
+    gy = py_peaks + 28
+    body.append(text(left - 10, gy + 4, "gene", size=12, anchor="end"))
+    body.append(f'<path d="M{px(0.53):.1f} {gy} H{px(0.78):.1f}" stroke="{INK}" stroke-width="2"/>')
+    for x0, x1 in ((0.53, 0.56), (0.62, 0.64), (0.7, 0.72), (0.75, 0.78)):
+        body.append(f'<rect x="{px(x0):.1f}" y="{gy - 6}" width="{px(x1) - px(x0):.1f}" '
+                    f'height="12" fill="{INK}"/>')
+    body.append(f'<text class="mono" x="{px(0.655):.1f}" y="{gy + 22}" font-size="11.5" '
+                f'text-anchor="middle" fill="{INK}">geneA</text>')
+    ly = gy + 40
+    body.append(text(left - 10, ly + 4, "links", size=12, anchor="end"))
+    tss = px(0.53)
+    c8 = chapter_colors(8)
+    for centre, strength in ((0.12, 2.6), (0.47, 2.2)):
+        x = px(centre)
+        depth = max(8.0, abs(tss - x) * 0.18)
+        body.append(f'<path d="M{x:.1f} {ly} Q{(x + tss) / 2:.1f} {ly + depth * 2:.1f} '
+                    f'{tss:.1f} {ly}" fill="none" stroke="{c8["mark"]}" '
+                    f'stroke-width="{strength}"/>')
+    body.append(text(px(0.12), top - 8, "distant enhancer?", size=11.5, anchor="middle",
+                     fill=INK_2))
+    body.append(text(px(0.86), top - 8, "open in all: no link", size=11.5, anchor="middle",
+                     fill=INK_2))
+    vx = 600
+    body.append(text(vx + 45, top - 8, "expression", size=11.5, anchor="middle", fill=INK_2))
+    for k in range(3):
+        y0 = top + k * rh
+        w = 34 if k == 0 else 7
+        body.append(f'<path d="M{vx + 45 - w} {y0 + rh / 2} Q{vx + 45} {y0 + 6} {vx + 45 + w} '
+                    f'{y0 + rh / 2} Q{vx + 45} {y0 + rh - 6} {vx + 45 - w} {y0 + rh / 2} Z" '
+                    f'fill="{SERIES[k]}" fill-opacity="0.75"/>')
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock peak-gene links",
+        "Chromatin signal around simulated geneA for cell types A, B and C, one track per cell "
+        "type. Below the tracks are the peaks, the gene, and arcs from linked peaks to the "
+        "gene's start. Two linked peaks, one far upstream, are open mainly in cell type A, "
+        "which also expresses geneA; a peak open in every cell type has no arc.",
+        body,
+    )
+
+
+def motif_umaps() -> str:
+    rng = random.Random(SEED + 32)
+    width, height = 720, 330
+    body: list[str] = []
+    centres = ((0.25, 0.68), (0.72, 0.7), (0.5, 0.25))
+    cells = []
+    for t, (cx, cy) in enumerate(centres):
+        for _ in range(110):
+            cells.append((cx + rng.gauss(0, 0.07), cy + rng.gauss(0, 0.07), t))
+    panels = (("TF1 motif", 0), ("TF2 motif", 2))
+    pw, ph, top = 300, 240, 40
+    for k, (title, owner) in enumerate(panels):
+        left = 30 + k * (pw + 40)
+        body.append(f'<rect x="{left}" y="{top}" width="{pw}" height="{ph}" fill="{SURFACE}" '
+                    f'stroke="{AXIS}"/>')
+        body.append(text(left + pw / 2, top - 12, title, size=13.5, anchor="middle", weight=600))
+        pts = [(x, y, rng.gauss(2.0, 0.5) if t == owner else rng.gauss(-0.8, 0.6))
+               for x, y, t in cells]
+        pts.sort(key=lambda p: abs(p[2]))
+        for x, y, z in pts:
+            x, y = min(max(x, 0.03), 0.97), min(max(y, 0.03), 0.97)
+            body.append(f'<circle cx="{left + x * pw:.1f}" cy="{top + (1 - y) * ph:.1f}" r="2.5" '
+                        f'fill="{diverging(z)}"/>')
+        for t, (cx, cy) in enumerate(centres):
+            body.append(text(left + cx * pw, top + (1 - cy - 0.17) * ph, CELL_TYPES[t],
+                             size=11, anchor="middle", weight=600, halo=True))
+    body.append(text(222, height - 18, "z-score:", size=12, fill=INK_2))
+    body.append(text(300, height - 18, f"-{Z_MAX:g}", size=11, anchor="end", fill=INK_2))
+    for i in range(20):
+        z = -Z_MAX + 2 * Z_MAX * i / 19
+        body.append(f'<rect x="{306 + i * 6}" y="{height - 29}" width="6.5" height="12" '
+                    f'fill="{diverging(z)}"/>')
+    body.append(text(432, height - 18, f"+{Z_MAX:g}", size=11, fill=INK_2))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock motif activity on the UMAP",
+        "Two copies of the same simulated UMAP with three groups of cells, coloured by "
+        "chromVAR deviation z-score from blue, below 0, through grey to red, above 0. Left, "
+        "the TF1 motif is red in cell type A and blue elsewhere. Right, the TF2 motif is red "
+        "in cell type C.",
+        body,
+    )
+
+
+def trajectory_mock() -> str:
+    rng = random.Random(SEED + 33)
+    width, height = 720, 330
+    left, right, top, bottom = 40, 520, 20, 310
+    body: list[str] = []
+    body.append(f'<rect x="{left}" y="{top}" width="{right - left}" height="{bottom - top}" '
+                f'fill="{SURFACE}" stroke="{AXIS}"/>')
+    trunk = [(0.1 + 0.35 * s, 0.5 + 0.03 * math.sin(s * 3)) for s in [i / 20 for i in range(21)]]
+    branch1 = [(0.45 + 0.42 * s, 0.5 + 0.35 * s ** 0.8) for s in [i / 20 for i in range(21)]]
+    branch2 = [(0.45 + 0.45 * s, 0.5 - 0.32 * s ** 0.9) for s in [i / 20 for i in range(21)]]
+
+    def px(x: float) -> float:
+        return left + x * (right - left)
+
+    def py(y: float) -> float:
+        return bottom - y * (bottom - top)
+
+    cells = []
+    for path, t0 in ((trunk, 0.0), (branch1, 0.4), (branch2, 0.4)):
+        for _ in range(130):
+            s = rng.random()
+            i = min(int(s * 20), 19)
+            f = s * 20 - i
+            x = path[i][0] + (path[i + 1][0] - path[i][0]) * f + rng.gauss(0, 0.025)
+            y = path[i][1] + (path[i + 1][1] - path[i][1]) * f + rng.gauss(0, 0.03)
+            cells.append((x, y, t0 + (0.4 if t0 == 0 else 0.6) * s))
+    for x, y, t in cells:
+        body.append(f'<circle cx="{px(x):.1f}" cy="{py(y):.1f}" r="2.6" fill="{viridis(t)}"/>')
+    for path in (trunk, branch1, branch2):
+        d = "M" + " L".join(f"{px(x):.1f},{py(y):.1f}" for x, y in path)
+        body.append(f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="2"/>')
+    body.append(f'<circle cx="{px(0.12):.1f}" cy="{py(0.5):.1f}" r="16" fill="none" '
+                f'stroke="{INK}" stroke-width="2"/>')
+    body.append(text(px(0.12), py(0.5) - 24, "start cluster", size=12, anchor="middle",
+                     weight=600, halo=True))
+    body.append(text(px(0.88), py(0.88) - 6, "lineage 1", size=12, anchor="middle", weight=600,
+                     halo=True))
+    body.append(text(px(0.9), py(0.15) + 22, "lineage 2", size=12, anchor="middle", weight=600,
+                     halo=True))
+    body.append(text(560, 110, "pseudotime", size=12, weight=600))
+    for i in range(20):
+        body.append(f'<rect x="560" y="{122 + i * 6}" width="14" height="6.5" '
+                    f'fill="{viridis(i / 19)}"/>')
+    body.append(text(582, 132, "0, start", size=11, fill=INK_2))
+    body.append(text(582, 240, "end", size=11, fill=INK_2))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock trajectory",
+        "A simulated UMAP of one lineage. Cells form a path that starts at the start cluster, "
+        "marked with a black ring, and splits into two branches. A curve runs through each "
+        "branch. Cells are coloured by pseudotime, from dark purple at the start to yellow at "
+        "the ends of both branches, labelled lineage 1 and lineage 2.",
+        body,
+    )
+
+
+def phase_portrait_mock() -> str:
+    rng = random.Random(SEED + 34)
+    width, height = 720, 340
+    left, right, top, bottom = 90, 520, 24, 280
+    body: list[str] = []
+    axis_frame(body, left, right, top, bottom, "spliced geneA", "unspliced geneA")
+
+    def px(v: float) -> float:
+        return left + v * (right - left)
+
+    def py(v: float) -> float:
+        return bottom - v * (bottom - top)
+
+    gamma = 0.55
+    body.append(f'<path d="M{px(0):.1f} {py(0):.1f} L{px(1):.1f} {py(gamma):.1f}" '
+                f'stroke="{INK}" stroke-width="1.6" stroke-dasharray="6 4"/>')
+    groups = []
+    for _ in range(90):
+        groups.append((abs(rng.gauss(0.05, 0.04)), abs(rng.gauss(0.03, 0.025)), 0))
+    for _ in range(90):
+        s = rng.uniform(0.55, 0.95)
+        groups.append((s, gamma * s + rng.gauss(0, 0.035), 1))
+    for _ in range(90):
+        s = rng.uniform(0.12, 0.45)
+        groups.append((s, gamma * s + rng.uniform(0.18, 0.4), 2))
+    rng.shuffle(groups)
+    for s, u, t in groups:
+        body.append(f'<circle cx="{px(min(s, 0.99)):.1f}" cy="{py(min(max(u, 0.01), 0.99)):.1f}" '
+                    f'r="2.8" fill="{SERIES[t]}" fill-opacity="0.85"/>')
+    body.append(text(px(0.3), py(0.72), "above the line: switching on", size=12,
+                     anchor="middle", weight=600, halo=True))
+    body.append(text(px(0.7), py(0.12), "below the line: switching off", size=12,
+                     anchor="middle", fill=INK_2, halo=True))
+    for t, name in enumerate(CELL_TYPES):
+        y = 100 + t * 28
+        body.append(f'<circle cx="{566}" cy="{y}" r="5" fill="{SERIES[t]}"/>')
+        body.append(text(578, y + 4.5, name, size=12))
+    body.append(f'<path d="M558 188 H576" stroke="{INK}" stroke-width="1.6" '
+                'stroke-dasharray="6 4"/>')
+    body.append(text(582, 192.5, "steady state", size=12))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock phase portrait",
+        "A phase portrait of simulated geneA: spliced RNA on the horizontal axis, unspliced on "
+        "the vertical. Cells of cell type A lie low on both axes, near zero. Cells of cell type "
+        "B lie along a dashed steady-state line at high levels. Cells of cell type C lie above "
+        "the line, with more unspliced RNA than the line predicts, and are labelled switching "
+        "on.",
+        body,
+    )
+
+
+def cellchat_mock() -> str:
+    width, height = 720, 330
+    body: list[str] = []
+    nodes = {0: (160, 110, 34), 1: (430, 110, 24), 2: (295, 245, 18)}
+    for t, color in enumerate(SERIES):
+        body.append(
+            f'<marker id="cc{t}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" '
+            'markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse">'
+            f'<path d="M0,0 L10,5 L0,10 z" fill="{color}"/></marker>'
+        )
+
+    def edge(a: int, b: int, w: float, bend: float) -> None:
+        (x1, y1, r1), (x2, y2, r2) = nodes[a], nodes[b]
+        dx, dy = x2 - x1, y2 - y1
+        dist = math.hypot(dx, dy)
+        ux, uy = dx / dist, dy / dist
+        sx, sy = x1 + ux * (r1 + 4), y1 + uy * (r1 + 4)
+        ex, ey = x2 - ux * (r2 + 3), y2 - uy * (r2 + 3)
+        mx, my = (sx + ex) / 2 - uy * bend, (sy + ey) / 2 + ux * bend
+        body.append(f'<path d="M{sx:.1f} {sy:.1f} Q{mx:.1f} {my:.1f} {ex:.1f} {ey:.1f}" '
+                    f'fill="none" stroke="{SERIES[a]}" stroke-width="{w}" stroke-opacity="0.75" '
+                    f'marker-end="url(#cc{a})"/>')
+
+    edge(0, 1, 9, -24)
+    edge(1, 2, 4, -20)
+    edge(0, 2, 2, 20)
+    x, y, r = nodes[2]
+    body.append(f'<path d="M{x + 12} {y + 13} C{x + 60} {y + 60} {x + 75} {y - 30} '
+                f'{x + r + 3} {y - 3}" fill="none" stroke="{SERIES[2]}" stroke-width="2" '
+                f'stroke-opacity="0.75" marker-end="url(#cc2)"/>')
+    for t, (x, y, r) in nodes.items():
+        body.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{SERIES[t]}"/>')
+        dy = -r - 10 if t < 2 else r + 20
+        body.append(text(x, y + dy, CELL_TYPES[t], size=12.5, anchor="middle", weight=600,
+                         halo=True))
+    body.append(text(520, 120, "circle size:", size=12, weight=600))
+    body.append(text(520, 138, "number of cells", size=12, fill=INK_2))
+    body.append(text(520, 172, "arrow width:", size=12, weight=600))
+    body.append(text(520, 190, "number or strength", size=12, fill=INK_2))
+    body.append(text(520, 206, "of interactions", size=12, fill=INK_2))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock CellChat circle plot",
+        "A simulated CellChat circle plot with cell types A, B and C as circles of different "
+        "sizes. A thick arrow runs from cell type A to cell type B, a thinner one from B to C, "
+        "a thin one from A to C, and a thin loop from C back to itself. Side notes explain "
+        "circle size and arrow width.",
+        body,
+    )
+
+
+def upset_mock() -> str:
+    width, height = 720, 350
+    c8 = chapter_colors(8)
+    dark, light = c8["ink"], c8["soft"]
+    sets = CELL_TYPES
+    inter = (((0,), 42, 0.6), ((1,), 33, 0.5), ((2,), 27, 0.55), ((0, 1), 12, 0.4),
+             ((1, 2), 8, 0.35), ((0, 1, 2), 5, 0.2))
+    left, cw, bar_bottom, bar_top = 250, 62, 200, 30
+    row_top, rh = 222, 26
+    body: list[str] = []
+    scale = (bar_bottom - bar_top) / 45
+    body.append(f'<path d="M{left - 10} {bar_bottom} H{left + cw * len(inter)}" stroke="{AXIS}"/>')
+    for j, (members, size, frac) in enumerate(inter):
+        x = left + j * cw + 14
+        h = size * scale
+        hd = h * frac
+        body.append(f'<rect x="{x}" y="{bar_bottom - h:.1f}" width="34" height="{h - hd:.1f}" '
+                    f'fill="{light}"/>')
+        body.append(f'<rect x="{x}" y="{bar_bottom - hd:.1f}" width="34" height="{hd:.1f}" '
+                    f'fill="{dark}"/>')
+        body.append(text(x + 17, bar_bottom - h - 6, str(size), size=11, anchor="middle",
+                         fill=INK_2))
+        ys = []
+        for s in range(len(sets)):
+            y = row_top + s * rh + rh / 2
+            on = s in members
+            body.append(f'<circle cx="{x + 17}" cy="{y}" r="6" '
+                        f'fill="{INK if on else "#dddddd"}"/>')
+            if on:
+                ys.append(y)
+        if len(ys) > 1:
+            body.append(f'<path d="M{x + 17} {min(ys)} V{max(ys)}" stroke="{INK}" '
+                        'stroke-width="2.5"/>')
+    body.append(text(left - 34, (bar_top + bar_bottom) / 2, "marker genes", size=11.5,
+                     anchor="middle", fill=INK_2,
+                     extra=f'transform="rotate(-90 {left - 34} {(bar_top + bar_bottom) / 2})"'))
+    totals = [sum(size for members, size, _ in inter if s in members) for s in range(len(sets))]
+    for s, name in enumerate(sets):
+        y = row_top + s * rh + rh / 2
+        body.append(text(left - 20, y + 4, name, size=12, anchor="end"))
+        w = totals[s] * 1.4
+        body.append(f'<rect x="{150 - w:.1f}" y="{y - 7}" width="{w:.1f}" height="14" '
+                    f'fill="#9a9a9a"/>')
+        body.append(text(150 - w - 6, y + 4, str(totals[s]), size=11, anchor="end", fill=INK_2))
+    for k, (label, color) in enumerate((("DAR nearby", dark), ("no DAR nearby", light))):
+        y = 50 + k * 24
+        body.append(f'<rect x="{left + cw * 4 + 20}" y="{y - 10}" width="14" height="14" '
+                    f'fill="{color}"/>')
+        body.append(text(left + cw * 4 + 40, y + 2, label, size=12))
+    body.append(simulated_label(width, height))
+    return svg(
+        width, height,
+        "Mock UpSet plot of marker genes",
+        "A simulated UpSet plot of marker genes for cell types A, B and C. Bars of intersection "
+        "size above a dot matrix: the tallest bars are the genes specific to cell type A, B or "
+        "C, with smaller bars for genes shared by A and B, by B and C, and by all three. Each "
+        "bar is split into genes with a DAR nearby, darker, and without, lighter.",
+        body,
+    )
+
+
 FIGURES = {
     "fig-0-1-roadmap.svg": roadmap,
     "fig-0-2-experiment.svg": experiment,
@@ -2476,6 +2964,14 @@ FIGURES = {
     "fig-7-7-stacked-violins.svg": stacked_violins,
     "fig-7-8-coverage.svg": coverage_mock,
     "fig-7-9-annotated-umap.svg": annotated_umap,
+    "fig-8-1-pseudobulk.svg": pseudobulk_schematic,
+    "fig-8-2-volcano.svg": volcano_mock,
+    "fig-8-3-links.svg": links_mock,
+    "fig-8-4-motif-activity.svg": motif_umaps,
+    "fig-8-5-trajectory.svg": trajectory_mock,
+    "fig-8-6-phase-portrait.svg": phase_portrait_mock,
+    "fig-8-7-cellchat.svg": cellchat_mock,
+    "fig-8-8-upset.svg": upset_mock,
 }
 
 

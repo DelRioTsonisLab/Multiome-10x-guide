@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Side analyses in R · From FASTQ to SCENIC+</title>
+  <meta name="description" content="Optional analyses of annotated 10x Multiome cells in R: peaks per cell type, pseudobulk differential expression, differential accessibility, peak-gene links, chromVAR motif activity, trajectories, spliced and unspliced RNA, CellChat and UpSet plots.">
+  <link rel="stylesheet" href="../assets/css/book.css">
+  <script src="../assets/js/book.js" defer></script>
+</head>
+<body data-chapter="8">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="book">
+    <nav class="sidebar" aria-label="Book contents">
+      <a class="book-title" href="../index.html">From FASTQ to SCENIC+</a>
+      <p class="book-subtitle">A beginner's guide to 10x Multiome analysis</p>
+      <div class="toc" id="toc">
+        <p class="toc-part"><span>Part I</span> Getting ready</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="0">
+            <div class="toc-row"><a href="../index.html"><span class="num">0</span><span>Introduction</span></a></div>
+            <ol class="subchapters" id="toc-ch-0">
+              <li><a href="../index.html#about-the-author">0.1 About the author</a></li>
+              <li><a href="../index.html#purpose">0.2 Why this guide exists</a></li>
+              <li><a href="../index.html#before-you-start">0.3 Before you start</a></li>
+              <li><a href="../index.html#how-chapters-connect">0.4 How the chapters connect</a></li>
+              <li><a href="../index.html#where-you-are-headed">0.5 Where you are headed</a></li>
+              <li><a href="../index.html#how-to-read">0.6 How to read this book</a></li>
+              <li><a href="../index.html#further-reading">0.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="1">
+            <div class="toc-row"><a href="../chapters/01-prerequisites-and-installation.html"><span class="num">1</span><span>Prerequisites and installation</span></a></div>
+            <ol class="subchapters" id="toc-ch-1">
+              <li><a href="../chapters/01-prerequisites-and-installation.html#what-you-need">1.1 What you need</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#project-folder">1.2 Set up a project folder</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#package-managers">1.3 Install uv and conda</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellranger-arc">1.4 Install Cell Ranger ARC</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#reference">1.5 Build a reference genome</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#r-environment">1.6 Create the R environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#python-environment">1.7 Create the SCENIC+ environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#cellbender">1.8 Create the CellBender environment (optional)</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#velocyto">1.9 Create the velocyto environment</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#souporcell">1.10 Get the souporcell container</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#network-files">1.11 Download the files for the network chapters</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#versions">1.12 Versions used in this guide</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#checkpoint">1.13 Checkpoint</a></li>
+              <li><a href="../chapters/01-prerequisites-and-installation.html#further-reading">1.14 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="2">
+            <div class="toc-row"><a href="../chapters/02-the-assay-and-your-data.html"><span class="num">2</span><span>The assay and your data</span></a></div>
+            <ol class="subchapters" id="toc-ch-2">
+              <li><a href="../chapters/02-the-assay-and-your-data.html#what-it-measures">2.1 What the assay measures</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#fastq-in-place">2.2 Put your FASTQ files in place</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-names">2.3 Read the file names</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#file-contents">2.4 What each file holds</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#libraries-csv">2.5 Write the libraries CSV</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#checkpoint">2.6 Checkpoint</a></li>
+              <li><a href="../chapters/02-the-assay-and-your-data.html#further-reading">2.7 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part II</span> From reads to clean cells</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="3">
+            <div class="toc-row"><a href="../chapters/03-cellranger-arc.html"><span class="num">3</span><span>Cell Ranger ARC</span></a></div>
+            <ol class="subchapters" id="toc-ch-3">
+              <li><a href="../chapters/03-cellranger-arc.html#what-it-does">3.1 What Cell Ranger ARC does</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#run">3.2 Run Cell Ranger ARC</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#outputs">3.3 What comes out</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#web-summary">3.4 Read the web summary</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#velocyto">3.5 Count spliced and unspliced reads</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#checkpoint">3.6 Checkpoint</a></li>
+              <li><a href="../chapters/03-cellranger-arc.html#further-reading">3.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="4">
+            <div class="toc-row"><a href="../chapters/04-souporcell.html"><span class="num">4</span><span>Splitting pooled samples</span></a></div>
+            <ol class="subchapters" id="toc-ch-4">
+              <li><a href="../chapters/04-souporcell.html#why">4.1 Why split a pooled library</a></li>
+              <li><a href="../chapters/04-souporcell.html#run">4.2 Run souporcell</a></li>
+              <li><a href="../chapters/04-souporcell.html#outputs">4.3 What comes out</a></li>
+              <li><a href="../chapters/04-souporcell.html#results">4.4 Read the results</a></li>
+              <li><a href="../chapters/04-souporcell.html#checkpoint">4.5 Checkpoint</a></li>
+              <li><a href="../chapters/04-souporcell.html#further-reading">4.6 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="5">
+            <div class="toc-row"><a href="../chapters/05-cellbender.html"><span class="num">5</span><span>Removing ambient RNA</span><span class="tag">optional</span></a></div>
+            <ol class="subchapters" id="toc-ch-5">
+              <li><a href="../chapters/05-cellbender.html#what-it-removes">5.1 What ambient RNA is</a></li>
+              <li><a href="../chapters/05-cellbender.html#run">5.2 Run CellBender</a></li>
+              <li><a href="../chapters/05-cellbender.html#outputs">5.3 What comes out</a></li>
+              <li><a href="../chapters/05-cellbender.html#check">5.4 Check the result</a></li>
+              <li><a href="../chapters/05-cellbender.html#checkpoint">5.5 Checkpoint</a></li>
+              <li><a href="../chapters/05-cellbender.html#further-reading">5.6 Further reading</a></li>
+            </ol>
+          </li>
+        </ol>
+        <p class="toc-part"><span>Part III</span> Cells and cell types</p>
+        <ol>
+          <li class="toc-chapter" data-chapter="6">
+            <div class="toc-row"><a href="../chapters/06-quality-control.html"><span class="num">6</span><span>Quality control</span></a></div>
+            <ol class="subchapters" id="toc-ch-6">
+              <li><a href="../chapters/06-quality-control.html#what-qc-checks">6.1 What quality control looks for</a></li>
+              <li><a href="../chapters/06-quality-control.html#load">6.2 Load the data into R</a></li>
+              <li><a href="../chapters/06-quality-control.html#rna-qc">6.3 RNA quality control with Seurat</a></li>
+              <li><a href="../chapters/06-quality-control.html#junk-clusters">6.4 Look for junk clusters</a></li>
+              <li><a href="../chapters/06-quality-control.html#atac-qc">6.5 Chromatin quality control with Signac</a></li>
+              <li><a href="../chapters/06-quality-control.html#checkpoint">6.6 Checkpoint</a></li>
+              <li><a href="../chapters/06-quality-control.html#further-reading">6.7 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="7">
+            <div class="toc-row"><a href="../chapters/07-clustering-and-annotation.html"><span class="num">7</span><span>Clustering and annotation</span></a></div>
+            <ol class="subchapters" id="toc-ch-7">
+              <li><a href="../chapters/07-clustering-and-annotation.html#what-this-chapter-does">7.1 What this chapter does</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#rna">7.2 Reduce the RNA</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#chromatin">7.3 Reduce the chromatin</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#wnn">7.4 Combine them with WNN</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#clusters">7.5 Cluster the cells</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#evidence">7.6 Collect evidence for each cluster</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#name">7.7 Name the cell types</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#checkpoint">7.8 Checkpoint</a></li>
+              <li><a href="../chapters/07-clustering-and-annotation.html#further-reading">7.9 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-chapter" data-chapter="8">
+            <div class="toc-row"><a href="../chapters/08-side-analyses.html" aria-current="page"><span class="num">8</span><span>Side analyses in R</span><span class="tag">optional</span></a></div>
+            <ol class="subchapters" id="toc-ch-8">
+              <li><a href="#what-this-chapter-does">8.1 What this chapter does</a></li>
+              <li><a href="#peaks">8.2 Call peaks for each cell type</a></li>
+              <li><a href="#genes">8.3 Genes that differ between cell types</a></li>
+              <li><a href="#chromatin">8.4 Chromatin that differs between cell types</a></li>
+              <li><a href="#links">8.5 Link peaks to genes</a></li>
+              <li><a href="#motifs">8.6 Motif activity with chromVAR</a></li>
+              <li><a href="#trajectories">8.7 Trajectories</a></li>
+              <li><a href="#velocity">8.8 Spliced and unspliced RNA</a></li>
+              <li><a href="#communication">8.9 Cell-cell communication with CellChat</a></li>
+              <li><a href="#overlaps">8.10 How the gene lists overlap</a></li>
+              <li><a href="#checkpoint">8.11 Checkpoint</a></li>
+              <li><a href="#further-reading">8.12 Further reading</a></li>
+            </ol>
+          </li>
+          <li class="toc-planned" data-chapter="9"><span class="planned"><span class="num">9</span><span>Handing off to Python</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part"><span>Part IV</span> Gene regulatory networks</p>
+        <ol>
+          <li class="toc-planned" data-chapter="10"><span class="planned"><span class="num">10</span><span>Chromatin topics</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="11"><span class="planned"><span class="num">11</span><span>Motif enrichment</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="12"><span class="planned"><span class="num">12</span><span>SCENIC+</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned" data-chapter="13"><span class="planned"><span class="num">13</span><span>Interpreting the results</span><span class="tag">planned</span></span></li>
+        </ol>
+        <p class="toc-part">Appendices</p>
+        <ol>
+          <li class="toc-planned"><span class="planned"><span class="num">A</span><span>Glossary</span><span class="tag">planned</span></span></li>
+          <li class="toc-planned"><span class="planned"><span class="num">B</span><span>Troubleshooting</span><span class="tag">planned</span></span></li>
+        </ol>
+      </div>
+    </nav>
+
+    <main id="main" class="content">
+      <article class="chapter">
+        <header class="chapter-header">
+          <p class="eyebrow">Chapter 8 · Part III · Cells and cell types · Optional</p>
+          <h1><span class="chapter-number" aria-hidden="true">8</span>Side analyses in R</h1>
+          <p class="lede">With every cell named, the same object can answer many more questions than the regulatory networks need. In this chapter you will compare cell types gene by gene and region by region, link open chromatin to the genes it may control, measure transcription-factor motif activity, order cells along a trajectory, look at unspliced RNA, predict which cell types signal to each other, and see how the gene lists overlap.</p>
+          <nav class="chapter-strip" aria-label="Where this chapter sits in the book">
+            <ol>
+              <li data-chapter="0"><a class="segment" href="../index.html" title="Chapter 0 · Introduction"><span class="visually-hidden">Chapter 0 · Introduction</span></a></li>
+              <li data-chapter="1"><a class="segment" href="../chapters/01-prerequisites-and-installation.html" title="Chapter 1 · Prerequisites and installation"><span class="visually-hidden">Chapter 1 · Prerequisites and installation</span></a></li>
+              <li data-chapter="2"><a class="segment" href="../chapters/02-the-assay-and-your-data.html" title="Chapter 2 · The assay and your data"><span class="visually-hidden">Chapter 2 · The assay and your data</span></a></li>
+              <li data-chapter="3"><a class="segment" href="../chapters/03-cellranger-arc.html" title="Chapter 3 · Cell Ranger ARC"><span class="visually-hidden">Chapter 3 · Cell Ranger ARC</span></a></li>
+              <li data-chapter="4"><a class="segment" href="../chapters/04-souporcell.html" title="Chapter 4 · Splitting pooled samples"><span class="visually-hidden">Chapter 4 · Splitting pooled samples</span></a></li>
+              <li data-chapter="5"><a class="segment" href="../chapters/05-cellbender.html" title="Chapter 5 · Removing ambient RNA (optional)"><span class="visually-hidden">Chapter 5 · Removing ambient RNA (optional)</span></a></li>
+              <li data-chapter="6"><a class="segment" href="../chapters/06-quality-control.html" title="Chapter 6 · Quality control"><span class="visually-hidden">Chapter 6 · Quality control</span></a></li>
+              <li data-chapter="7"><a class="segment" href="../chapters/07-clustering-and-annotation.html" title="Chapter 7 · Clustering and annotation"><span class="visually-hidden">Chapter 7 · Clustering and annotation</span></a></li>
+              <li data-chapter="8"><a class="segment" href="../chapters/08-side-analyses.html" aria-current="page" title="Chapter 8 · Side analyses in R (optional)"><span class="visually-hidden">Chapter 8 · Side analyses in R (optional)</span></a></li>
+              <li data-chapter="9" class="is-planned"><span class="segment" title="Chapter 9 · Handing off to Python (planned)"><span class="visually-hidden">Chapter 9 · Handing off to Python (planned)</span></span></li>
+              <li data-chapter="10" class="is-planned"><span class="segment" title="Chapter 10 · Chromatin topics (planned)"><span class="visually-hidden">Chapter 10 · Chromatin topics (planned)</span></span></li>
+              <li data-chapter="11" class="is-planned"><span class="segment" title="Chapter 11 · Motif enrichment (planned)"><span class="visually-hidden">Chapter 11 · Motif enrichment (planned)</span></span></li>
+              <li data-chapter="12" class="is-planned"><span class="segment" title="Chapter 12 · SCENIC+ (planned)"><span class="visually-hidden">Chapter 12 · SCENIC+ (planned)</span></span></li>
+              <li data-chapter="13" class="is-planned"><span class="segment" title="Chapter 13 · Interpreting the results (planned)"><span class="visually-hidden">Chapter 13 · Interpreting the results (planned)</span></span></li>
+            </ol>
+          </nav>
+        </header>
+
+        <aside class="callout callout-note" aria-label="Note">
+          <p class="callout-title">This chapter is optional</p>
+          <p>It gives you the analyses most studies report next to their cell types: which genes and regions differ between cell types, which transcription factors look active, how a lineage develops, and how cell types may communicate. Nothing later in the guide depends on it: Chapter 9 starts again from the annotated object of Chapter 7. Skip it if you want to go straight to the regulatory networks, and come back to any section later.</p>
+        </aside>
+
+        <div class="io">
+          <div>
+            <p class="io-title">You will need</p>
+            <ul>
+              <li><code>sample1_annotated.rds</code>, the annotated Seurat object (Chapter 7)</li>
+              <li>The genome FASTA in the Cell Ranger ARC reference and <code>chrom_sizes.tsv</code> (Chapter 1)</li>
+              <li><code>sample1.loom</code>, the spliced and unspliced counts (Chapter 3), for <a href="#velocity">8.8</a> only</li>
+              <li>The <code>multiome-r</code> environment with the packages for the side analyses (Chapter 1)</li>
+            </ul>
+          </div>
+          <div>
+            <p class="io-title">You will have</p>
+            <ul>
+              <li>Tables and plots for each analysis, in <code>results/side-analyses</code></li>
+              <li><code>sample1_side.rds</code>: the object with peaks called per cell type, peak-gene links, motifs and motif activity added</li>
+            </ul>
+          </div>
+        </div>
+
+        <section aria-labelledby="what-this-chapter-does">
+          <h2 id="what-this-chapter-does"><span class="secnum">8.1</span>What this chapter does</h2>
+          <p>Chapter 7 left you with an object in which every cell has a type. The regulatory networks of Chapters 9 to 13 need nothing more, but the same object can answer other questions in R, and this chapter goes through the ones I asked of my own data. Each section is one analysis, and some use what an earlier one made:</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th scope="col">Section</th><th scope="col">Question</th><th scope="col">Needs</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><a href="#peaks">8.2</a> Peaks for each cell type</td><td>Which regions are open in each cell type, rare ones included?</td><td>-</td></tr>
+                <tr><td><a href="#genes">8.3</a> Genes that differ</td><td>Which genes are higher in one cell type than in another?</td><td>-</td></tr>
+                <tr><td><a href="#chromatin">8.4</a> Chromatin that differs</td><td>Which regions are more open in each cell type?</td><td>8.2</td></tr>
+                <tr><td><a href="#links">8.5</a> Peak-gene links</td><td>Which open regions may control which genes?</td><td>8.2, 8.3</td></tr>
+                <tr><td><a href="#motifs">8.6</a> Motif activity</td><td>Where are the binding sites of each transcription factor open?</td><td>-</td></tr>
+                <tr><td><a href="#trajectories">8.7</a> Trajectories</td><td>In what order do the cells of one lineage change?</td><td>-</td></tr>
+                <tr><td><a href="#velocity">8.8</a> Spliced and unspliced RNA</td><td>Which genes are being switched on or off?</td><td>8.3 and the loom from Chapter 3</td></tr>
+                <tr><td><a href="#communication">8.9</a> Cell-cell communication</td><td>Which cell types may signal to which?</td><td>-</td></tr>
+                <tr><td><a href="#overlaps">8.10</a> How the gene lists overlap</td><td>Which markers are shared, and which have open chromatin nearby?</td><td>8.3, 8.4</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>A section uses objects that the sections in its "Needs" column made in the same R session, so run those first. Every section saves its tables and plots, so you can look at them later without running anything again.</p>
+          <p>Start R in the <code>multiome-r</code> environment as in Chapter 6 (<code>conda activate multiome-r</code>, then <code>R</code>). All of this chapter's R code is also in one file, <a href="../pipeline/08-side-analyses/side_analyses.R" download>side_analyses.R</a>. Load the packages, the genome sequence and the object from Chapter 7:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session, <code>multiome-r</code> environment</span></figcaption>
+            <pre><code>library(Seurat)
+library(Signac)
+library(ggplot2)
+library(patchwork)
+
+project_dir &lt;- file.path(Sys.getenv("HOME"), "multiome")
+sample &lt;- "sample1"
+side_dir &lt;- file.path(project_dir, "results", "side-analyses")
+dir.create(side_dir, recursive = TRUE, showWarnings = FALSE)
+genome &lt;- Rsamtools::FaFile(file.path(project_dir, "reference", "<span class="swap">GRCg7b</span>", "fasta", "genome.fa"))
+obj &lt;- readRDS(file.path(project_dir, "results", "annotation", paste0(sample, "_annotated.rds")))
+obj &lt;- subset(obj, cells = colnames(obj)[obj$celltype != "unassigned"])
+Idents(obj) &lt;- "celltype"
+table(Idents(obj), obj$individual)</code></pre>
+          </figure>
+          <p><code>genome</code> points to the genome FASTA inside the Cell Ranger ARC reference you built in Chapter 1, where Cell Ranger ARC also wrote its index, <code>genome.fa.fai</code>; the motif and GC-content steps read DNA sequences from it through Rsamtools, which Signac installs. The red <span class="swap">GRCg7b</span> is that reference's folder name, as in Chapter 4. Cells you left <code>unassigned</code> in Chapter 7 are dropped, because every comparison here is between named groups. The table counts cells per cell type and individual; you will need it in <a href="#genes">8.3</a>.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If your library holds a single individual</summary>
+            <p>There is no <code>individual</code> column: print the cells per cell type with <code>table(Idents(obj))</code> instead. Sections <a href="#genes">8.3</a> and <a href="#communication">8.9</a> say what else changes.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="peaks">
+          <h2 id="peaks"><span class="secnum">8.2</span>Call peaks for each cell type</h2>
+          <p>Cell Ranger ARC called its peaks in Chapter 3 on all cells at once. A region open only in a rare cell type gives a weak signal among thousands of other cells and can be missed. This section calls peaks again, once per cell type, with MACS2, the peak caller installed in the R environment in Chapter 1, and merges them into one set. It reads the fragments file from Chapter 3, whose path the object keeps, and <code>chrom_sizes.tsv</code> from Chapter 1.</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>DefaultAssay(obj) &lt;- "ATAC"
+chrom_sizes &lt;- read.delim(file.path(project_dir, "reference", "chrom_sizes.tsv"), header = FALSE)
+peaks &lt;- CallPeaks(
+  obj,
+  group.by = "celltype",
+  effective.genome.size = sum(chrom_sizes$V2),
+  additional.args = "-q 0.05"
+)
+peaks
+summary(GenomicRanges::width(peaks))</code></pre>
+          </figure>
+          <p><code>CallPeaks</code> writes one fragments file per cell type to a temporary folder, runs MACS2 on each and merges overlapping peaks; it finds MACS2 by itself because the environment is active. Two settings matter:</p>
+          <ul>
+            <li><code>effective.genome.size</code>: MACS2 needs the size of the genome that fragments can come from, to judge how far above chance a pile of fragments is. Signac's default is the human value, 2.7 billion bases; I used the total length of my genome's sequences, the sum of the second column of <code>chrom_sizes.tsv</code>.</li>
+            <li><code>-q 0.05</code>: the q-value cutoff, the false discovery rate below which a region counts as a peak. It is also MACS2's default; I set it explicitly.</li>
+          </ul>
+          <p><code>peaks</code> prints how many peaks were found, each with a column, <code>peak_called_in</code>, naming the cell types it was called in. <code>summary</code> prints their widths in bases: merging overlapping peaks from different cell types makes some of them wide, and I checked how many were wider than 2 kb. Now count each cell's fragments in the new peaks and store them as a new assay:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>peak_counts &lt;- FeatureMatrix(fragments = Fragments(obj[["ATAC"]]), features = peaks, cells = colnames(obj))
+obj[["peaks"]] &lt;- CreateChromatinAssay(
+  counts = peak_counts,
+  genome = seqinfo(obj[["ATAC"]]),
+  fragments = Fragments(obj[["ATAC"]]),
+  annotation = Annotation(obj[["ATAC"]])
+)
+obj &lt;- RunTFIDF(obj, assay = "peaks")
+obj</code></pre>
+          </figure>
+          <p><code>FeatureMatrix</code> reads the whole fragments file again, so it takes a while. The counts become a second chromatin assay, <code>peaks</code>, next to Cell Ranger ARC's <code>ATAC</code>, with the same genome, fragments and gene annotation. Seurat adds <code>nCount_peaks</code>, each cell's fragments in the new peaks, by itself, and <code>RunTFIDF</code> normalises the new counts as in Chapter 7. Printing <code>obj</code> lists its assays: <code>peaks</code> should now be among them.</p>
+        </section>
+
+        <section aria-labelledby="genes">
+          <h2 id="genes"><span class="secnum">8.3</span>Genes that differ between cell types</h2>
+          <p>This section uses the RNA of the annotated object, in two ways. The first is quick and tests every cell, as Chapter 7 did for clusters: it answers which genes mark each cell type, and later sections use its table. Its p-values are too optimistic for a comparison, though. Cells from the same individual are not independent of each other, and testing thousands of them as if they were makes small differences look certain. The second way, <strong>pseudobulk</strong>, is the one to trust when you compare two groups.</p>
+
+          <h3>Markers of each cell type</h3>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>DefaultAssay(obj) &lt;- "RNA"
+celltype_markers &lt;- FindAllMarkers(obj, only.pos = TRUE, min.pct = 0.1, logfc.threshold = 0.1)
+celltype_markers &lt;- celltype_markers[celltype_markers$p_val_adj &lt; 0.05, ]
+write.csv(celltype_markers, file.path(side_dir, paste0(sample, "_celltype_markers.csv")), row.names = FALSE)
+table(celltype_markers$cluster)</code></pre>
+          </figure>
+          <p>With the cell types as identities, <code>FindAllMarkers</code> compares each cell type with all the others. These are the settings I used: genes found in at least 10% of the cells of one of the two groups (<code>min.pct</code>), a <strong>log2 fold change</strong> of at least 0.1 (the base-2 logarithm of how many times higher the gene is; 1 means twice as high), and an adjusted p-value below 0.05. In the table, the column <code>cluster</code> holds the cell type. It is saved as <code>sample1_celltype_markers.csv</code>, and the last line counts markers per cell type.</p>
+
+          <h3>Pseudobulk: two cell types compared across individuals</h3>
+          <p>A <strong>pseudobulk</strong> sample adds up the counts of all cells of one cell type from one individual, as if they had been sequenced together in bulk (Figure 8.1). The individuals in your pooled library, which souporcell told apart in Chapter 4, become <strong>biological replicates</strong>: independent units, each giving one sample per cell type. Tools built for bulk RNA, such as DESeq2, then judge each gene against the variation between individuals, which is the variation that matters.</p>
+          <figure class="fig" id="fig-8-1">
+            <img src="../assets/img/fig-8-1-pseudobulk.svg" width="720" height="330" alt="Cells of cell types A and B from three individuals are grouped by individual and cell type. The counts of each group are added up into one column, giving six pseudobulk samples, three of cell type A and three of cell type B, one pair per individual. DESeq2 then compares cell type A with cell type B, using the three individuals as replicates.">
+            <figcaption><span class="fig-num">Figure 8.1</span>How pseudobulk samples are made. Notice that each individual gives one column per cell type, however many cells it has: the test counts individuals, not cells, as replicates, which keeps its p-values honest.</figcaption>
+          </figure>
+          <p>Name the two cell types to compare in <code>compare</code>; the red names are two of mine. Fold changes will read as the first cell type against the second:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>library(DESeq2)
+compare &lt;- c(<span class="swap">"RPE", "Lens"</span>)
+meta &lt;- obj[[]][obj$celltype %in% compare, ]
+pb_group &lt;- factor(paste(meta$individual, meta$celltype, sep = "|"))
+pb_counts &lt;- LayerData(obj, assay = "RNA", layer = "counts")[, rownames(meta)] %*% t(Matrix::fac2sparse(pb_group))
+pb_info &lt;- data.frame(
+  row.names = levels(pb_group),
+  individual = factor(sub("\\|.*", "", levels(pb_group))),
+  celltype = factor(sub(".*\\|", "", levels(pb_group)), levels = rev(compare)),
+  n_cells = as.vector(table(pb_group))
+)
+pb_info</code></pre>
+          </figure>
+          <p>Each cell gets a group, its individual and cell type; <code>fac2sparse</code> turns the groups into a table with one column per pseudobulk sample, and multiplying the raw counts by it adds up each sample's cells. <code>pb_info</code> prints each pseudobulk sample with its individual, its cell type and how many cells went into it. Now the test:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>keep_samples &lt;- pb_info$n_cells &gt;= 20
+pb_counts &lt;- as.matrix(pb_counts[, keep_samples])
+pb_info &lt;- droplevels(pb_info[keep_samples, ])
+keep_genes &lt;- rowSums(pb_counts &gt;= 10) &gt;= 3
+dds &lt;- DESeqDataSetFromMatrix(countData = pb_counts[keep_genes, ], colData = pb_info, design = ~ individual + celltype)
+dds &lt;- DESeq(dds)
+res &lt;- results(dds, contrast = c("celltype", compare[1], compare[2]), alpha = 0.05)
+summary(res)
+de &lt;- as.data.frame(lfcShrink(dds, contrast = c("celltype", compare[1], compare[2]), res = res, type = "ashr"))
+de$gene &lt;- rownames(de)
+de$significant &lt;- !is.na(de$padj) &amp; de$padj &lt; 0.05 &amp; abs(de$log2FoldChange) &gt;= 0.5
+de &lt;- de[order(de$padj), ]
+write.csv(de, file.path(side_dir, paste0(sample, "_pseudobulk_deseq2.csv")), row.names = FALSE)
+head(de[de$significant, c("gene", "baseMean", "log2FoldChange", "padj")], 20)</code></pre>
+          </figure>
+          <p>What each step does:</p>
+          <ul>
+            <li>Pseudobulk samples made from fewer than 20 cells are dropped, because their sums are too noisy, and so are genes without at least 10 counts in at least 3 samples. Both thresholds are mine.</li>
+            <li>The <strong>design</strong> <code>~ individual + celltype</code> tells DESeq2 that samples from the same individual belong together, so the two cell types are compared within each individual, and differences between individuals, such as their sex, are not mistaken for cell-type differences.</li>
+            <li><code>results</code> tests every gene; <code>summary</code> prints how many are higher and lower at an <strong>adjusted p-value</strong> of 0.05, a p-value corrected for testing thousands of genes at once.</li>
+            <li><code>lfcShrink</code> shrinks the fold changes with ashr. Genes with few counts get large but unreliable fold changes; shrinking pulls those towards zero and leaves well-measured genes almost unchanged, so the list can be ranked by size of effect. I used ashr for this.</li>
+          </ul>
+          <p>I report a gene as different when its adjusted p-value is below 0.05 and its shrunken log2 fold change is at least 0.5 either way, which is the <code>significant</code> column; that threshold is a rule for reporting, not part of the test. The full table is saved, and the last line prints the 20 strongest genes. A <strong>volcano plot</strong> shows them all at once (Figure 8.2):</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>ggsave(file.path(side_dir, paste0(sample, "_pseudobulk_volcano.png")),
+  ggplot(de, aes(x = log2FoldChange, y = -log10(padj), colour = significant)) +
+    geom_point(size = 0.6) +
+    scale_colour_manual(values = c(`FALSE` = "grey70", `TRUE` = "firebrick")) +
+    ggrepel::geom_text_repel(data = head(de[de$significant, ], 20), aes(label = gene), colour = "black", size = 3) +
+    labs(x = paste("log2 fold change,", compare[1], "vs", compare[2]), y = "-log10 adjusted p-value"),
+  width = 8, height = 7)</code></pre>
+          </figure>
+          <figure class="fig" id="fig-8-2">
+            <img src="../assets/img/fig-8-2-volcano.svg" width="720" height="360" alt="A volcano plot of simulated genes: log2 fold change on the horizontal axis, minus log10 adjusted p-value on the vertical. Most genes sit low near zero in grey. Red genes past the dashed lines at plus and minus 0.5 and above the significance line spread up to the left, labelled geneD and geneE, higher in cell type B, and up to the right, labelled geneA, geneB and geneC, higher in cell type A.">
+            <figcaption><span class="fig-num">Figure 8.2</span>A mock volcano plot. Look at the red genes in the two upper corners: far to the side means a large difference, high up means a reliable one. A gene high up but near the middle differs reliably but only a little.</figcaption>
+          </figure>
+          <p>Next, check how the pseudobulk samples relate to each other:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>vsd &lt;- vst(dds, blind = FALSE)
+pca_before &lt;- plotPCA(vsd, intgroup = c("celltype", "individual")) + ggtitle("Pseudobulk samples")
+assay(vsd) &lt;- limma::removeBatchEffect(assay(vsd), batch = vsd$individual, design = model.matrix(~ celltype, data = as.data.frame(colData(vsd))))
+pca_after &lt;- plotPCA(vsd, intgroup = c("celltype", "individual")) + ggtitle("Differences between individuals removed")
+ggsave(file.path(side_dir, paste0(sample, "_pseudobulk_pca.png")), pca_before + pca_after, width = 14, height = 5)</code></pre>
+          </figure>
+          <p><code>vst</code> puts the pseudobulk counts on a scale fit for plotting, and <code>plotPCA</code> draws the samples on their first two principal components, coloured by cell type and individual. In the first plot the samples may group by individual as much as by cell type. limma's <code>removeBatchEffect</code> takes the differences between individuals out of the values while keeping the cell types apart, and the second plot shows what is left: the two cell types should now separate clearly. I used it for plots only: the test keeps <code>individual</code> in its design and never sees corrected values. Copy the plots to your own computer as in Chapter 6, from <code>results/side-analyses</code>:</p>
+          <figure class="code" data-lang="bash">
+            <figcaption><span class="code-lang">Bash</span><span>terminal on your own computer</span></figcaption>
+            <pre><code>scp "you@your-server:~/multiome/results/side-analyses/sample1_*.png" .</code></pre>
+          </figure>
+          <p>Last, a second opinion from edgeR, which models the same counts in its own way. Its quasi-likelihood test is what I used in my other pseudobulk comparisons:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>library(edgeR)
+design &lt;- model.matrix(~ individual + celltype, data = pb_info)
+y &lt;- DGEList(counts = pb_counts)
+y &lt;- y[filterByExpr(y, design = design), , keep.lib.sizes = FALSE]
+y &lt;- calcNormFactors(y)
+fit &lt;- glmQLFit(y, design)
+edger_de &lt;- topTags(glmQLFTest(fit, coef = ncol(design)), n = Inf)$table
+edger_de$gene &lt;- rownames(edger_de)
+write.csv(edger_de, file.path(side_dir, paste0(sample, "_pseudobulk_edger.csv")), row.names = FALSE)
+edger_genes &lt;- edger_de$gene[edger_de$FDR &lt; 0.05 &amp; abs(edger_de$logFC) &gt;= 0.5]
+c(deseq2 = sum(de$significant), edger = length(edger_genes), both = length(intersect(de$gene[de$significant], edger_genes)))</code></pre>
+          </figure>
+          <p><code>filterByExpr</code> keeps the genes with enough counts for the design, <code>calcNormFactors</code> corrects for differences in sequencing depth between samples, and <code>glmQLFTest</code> tests the last column of the design, the cell type. The last line counts the genes each tool calls different, with the same rule, and how many both agree on. Genes found by both are the most robust; a large disagreement means the result rests on few samples or few counts.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If your library holds a single individual</summary>
+            <p>With one individual, each cell type gives a single pseudobulk sample, and DESeq2 and edgeR have no replicates to estimate the variation between individuals from. Use the marker table from the first block instead, and read its p-values as a ranking rather than as proof. For a real comparison you need replicates: more individuals or more samples.</p>
+          </details>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you have several samples or conditions</summary>
+            <p>Pseudobulk is also how to compare conditions, such as a treatment against a control, within one cell type. Build the groups from the sample as well as the individual, keep one cell type, and put the condition in the design in place of the cell type; in pooled libraries, each individual in each sample is one replicate. This is how I compared my conditions, cell type by cell type, with DESeq2.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="chromatin">
+          <h2 id="chromatin"><span class="secnum">8.4</span>Chromatin that differs between cell types</h2>
+          <p>The question for the chromatin is which peaks are more open in each cell type. These <strong>differentially accessible regions</strong> (<strong>DARs</strong>) are candidates for the regulatory regions that make each cell type what it is. This section tests the <code>peaks</code> assay from <a href="#peaks">8.2</a>:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>DefaultAssay(obj) &lt;- "peaks"
+dars &lt;- FindAllMarkers(obj, test.use = "LR", latent.vars = "nCount_peaks", only.pos = TRUE, min.pct = 0.1, logfc.threshold = 0.1)
+dars &lt;- dars[dars$p_val_adj &lt; 0.05, ]
+closest &lt;- ClosestFeature(obj, regions = dars$gene)
+dars$closest_gene &lt;- closest$gene_name[match(dars$gene, closest$query_region)]
+dars$distance &lt;- closest$distance[match(dars$gene, closest$query_region)]
+write.csv(dars, file.path(side_dir, paste0(sample, "_celltype_dars.csv")), row.names = FALSE)
+table(dars$cluster)
+head(dars[, c("cluster", "gene", "avg_log2FC", "p_val_adj", "closest_gene", "distance")])</code></pre>
+          </figure>
+          <p>For chromatin, Signac's documentation offers a logistic regression test (<code>test.use = "LR"</code>), which I used, with each cell's fragment count as a <strong>latent variable</strong>: a variable the test takes into account without testing it, so that deeply sequenced cells, which show more open peaks only because more of their fragments were read, do not drive the result. I used the same thresholds as for genes. In the table, <code>gene</code> holds the peak's position, as chromosome-start-end. The test runs on every peak in every cell type and is one of the slowest steps in this chapter.</p>
+          <p><code>ClosestFeature</code> then finds the gene nearest each DAR, and how far away it is; a distance of 0 means the peak lies inside the gene. The table is saved as <code>sample1_celltype_dars.csv</code>, and the counts per cell type are printed. The nearest gene is only a guess at which gene a region controls: regulatory regions can act on genes further away, which is what the next section tests.</p>
+        </section>
+
+        <section aria-labelledby="links">
+          <h2 id="links"><span class="secnum">8.5</span>Link peaks to genes</h2>
+          <p>An <strong>enhancer</strong> is a region of DNA that raises the expression of a gene, sometimes from tens or hundreds of kilobases away. Multiome data can point to them, because it measures chromatin and RNA in the same cells: if a peak is open in the cells that express a gene and closed in those that do not, the two may be connected. Signac's <code>LinkPeaks</code> computes, for each gene, the correlation across cells between its expression and the accessibility of every peak around it, and compares it with background peaks of similar GC content and accessibility, so that a correlation any such peak would show does not count. <code>RegionStats</code> first computes the GC content of every peak from the genome sequence. This section uses the <code>peaks</code> assay from <a href="#peaks">8.2</a> and the marker table from <a href="#genes">8.3</a>:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>obj &lt;- RegionStats(obj, genome = genome, assay = "peaks")
+link_genes &lt;- unique(unlist(lapply(split(celltype_markers, celltype_markers$cluster), function(d) head(d$gene[order(-d$avg_log2FC)], 20))))
+length(link_genes)
+obj &lt;- LinkPeaks(
+  obj,
+  peak.assay = "peaks",
+  expression.assay = "RNA",
+  genes.use = link_genes,
+  distance = 1e6,
+  pvalue_cutoff = 0.01,
+  score_cutoff = 0.05
+)
+links &lt;- as.data.frame(Links(obj[["peaks"]]))
+write.csv(links, file.path(side_dir, paste0(sample, "_peak_gene_links.csv")), row.names = FALSE)
+nrow(links)
+head(links[order(-links$score), c("gene", "peak", "score", "pvalue")])</code></pre>
+          </figure>
+          <p>Linking every gene takes very long, so <code>link_genes</code> holds the 20 strongest markers of each cell type from <a href="#genes">8.3</a>; <code>length</code> prints how many genes that is. The other settings are mine: peaks up to 1 Mb on either side of a gene (Signac's default is 500 kb), a p-value below 0.01 (the default is 0.05), and a correlation score of at least 0.05 (the default). The links table has one row per link, with its <code>score</code>, the correlation, and its p-value; the last lines count the links and print the strongest. To see them on the genome, plot the gene with the most links:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>top_gene &lt;- names(sort(table(links$gene), decreasing = TRUE))[1]
+top_gene
+ggsave(file.path(side_dir, paste0(sample, "_links_", top_gene, ".png")),
+  CoveragePlot(obj, region = top_gene, features = top_gene, assay = "peaks", expression.assay = "RNA", extend.upstream = 1e5, extend.downstream = 1e5),
+  width = 12, height = 9)</code></pre>
+          </figure>
+          <p>This is Chapter 7's coverage plot, one track per cell type, with the new peaks and the links drawn as arcs between each peak and the gene (Figure 8.3). The window reaches 100 kb on either side of the gene, as I plotted mine; links further away are in the table but not in the plot. To draw another gene, set <code>top_gene</code> to its name and run the <code>ggsave</code> line again.</p>
+          <figure class="fig" id="fig-8-3">
+            <img src="../assets/img/fig-8-3-links.svg" width="720" height="330" alt="Chromatin signal around simulated geneA for cell types A, B and C, one track per cell type. Below the tracks are the peaks, the gene, and arcs from linked peaks to the gene's start. Two linked peaks, one far upstream, are open mainly in cell type A, which also expresses geneA; a peak open in every cell type has no arc.">
+            <figcaption><span class="fig-num">Figure 8.3</span>Mock peak-gene links. Look for arcs that end on peaks open mainly in the cell types that express the gene, here cell type A: those are candidate enhancers. A peak open in every cell type cannot follow the gene's expression, so it gets no link.</figcaption>
+          </figure>
+        </section>
+
+        <section aria-labelledby="motifs">
+          <h2 id="motifs"><span class="secnum">8.6</span>Motif activity with chromVAR</h2>
+          <p>A <strong>transcription factor</strong> (TF) is a protein that binds DNA at a short, typical sequence, its <strong>motif</strong>, and turns nearby genes on or off. Where a TF is active, the regions that hold its motif tend to be open. <strong>chromVAR</strong> measures this in every cell: for each motif, it compares the cell's fragments in the peaks that hold the motif with those in background peaks of similar GC content and accessibility, and returns a <strong>deviation z-score</strong>. Above 0, the motif's peaks are more open in that cell than expected; below 0, less. This section uses Cell Ranger ARC's peaks, the <code>ATAC</code> assay, and the genome FASTA:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>library(JASPAR2024)
+library(TFBSTools)
+pfm &lt;- getMatrixSet(db(JASPAR2024()), opts = list(collection = "CORE", tax_group = "<span class="swap">vertebrates</span>", all_versions = FALSE))
+length(pfm)
+DefaultAssay(obj) &lt;- "ATAC"
+obj &lt;- AddMotifs(obj, genome = genome, pfm = pfm)
+obj &lt;- RunChromVAR(obj, genome = genome)</code></pre>
+          </figure>
+          <p><code>getMatrixSet</code> takes the motifs from JASPAR 2024: its CORE collection of curated motifs, for <span class="swap">vertebrates</span>, with only the latest version of each (<code>all_versions = FALSE</code>), as I used. The JASPAR2024 package downloads the database the first time you use it, so the server needs internet access then. TF binding preferences are well conserved among vertebrates, which is why vertebrate motifs serve for chicken; for another group of organisms, change the red value, for example to <code>"insects"</code> or <code>"plants"</code>. <code>length</code> prints how many motifs you have.</p>
+          <p><code>AddMotifs</code> finds the motifs in every peak, reading the sequences from the genome FASTA, and <code>RunChromVAR</code> computes the z-scores into a new assay, <code>chromvar</code>, with one row per motif. I ran it on Cell Ranger ARC's peaks; the peaks from <a href="#peaks">8.2</a> would work too. Now find the motifs that are most active in each cell type:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>DefaultAssay(obj) &lt;- "chromvar"
+motif_activity &lt;- FindAllMarkers(obj, only.pos = TRUE, mean.fxn = rowMeans, fc.name = "avg_diff", logfc.threshold = 0, min.pct = 0)
+motif_activity &lt;- motif_activity[motif_activity$p_val_adj &lt; 0.05, ]
+motif_activity$motif_name &lt;- ConvertMotifID(obj, assay = "ATAC", id = motif_activity$gene)
+write.csv(motif_activity, file.path(side_dir, paste0(sample, "_motif_activity.csv")), row.names = FALSE)
+top_motifs &lt;- unique(unlist(lapply(split(motif_activity, motif_activity$cluster), function(d) head(d$gene[order(-d$avg_diff)], 1))))
+data.frame(motif = top_motifs, name = ConvertMotifID(obj, assay = "ATAC", id = top_motifs))
+ggsave(file.path(side_dir, paste0(sample, "_motif_activity_umap.png")),
+  FeaturePlot(obj, features = head(top_motifs, 6), reduction = "umap_wnn", min.cutoff = "q10", max.cutoff = "q90", ncol = 3),
+  width = 15, height = 9)
+ggsave(file.path(side_dir, paste0(sample, "_motif_logos.png")), MotifPlot(obj, motifs = head(top_motifs, 6), assay = "ATAC"), width = 12, height = 6)</code></pre>
+          </figure>
+          <p>Each cell type is compared with the rest, as for genes. Z-scores are not counts, so a fold change means nothing for them: <code>mean.fxn = rowMeans</code> and <code>fc.name = "avg_diff"</code> report the difference in mean z-score instead, as Signac's documentation does, and both thresholds are 0. Motifs are stored under their JASPAR IDs, which start with <code>MA</code>; <code>ConvertMotifID</code> adds their names, which are mostly the names of the TFs that bind them. The table printed shows the most active motif of each cell type. The plots show up to six of them on the WNN map (Figure 8.4) and their <strong>sequence logos</strong>, which draw each position of the motif with the letters the TF prefers there, larger when the preference is stronger.</p>
+          <figure class="fig" id="fig-8-4">
+            <img src="../assets/img/fig-8-4-motif-activity.svg" width="720" height="330" alt="Two copies of the same simulated UMAP with three groups of cells, coloured by chromVAR deviation z-score from blue, below 0, through grey to red, above 0. Left, the TF1 motif is red in cell type A and blue elsewhere. Right, the TF2 motif is red in cell type C.">
+            <figcaption><span class="fig-num">Figure 8.4</span>Mock motif activity on the WNN map. Look for motifs that are red in one cell type and blue or grey in the others, like TF1 in cell type A: the regions holding that motif are open there and closed elsewhere.</figcaption>
+          </figure>
+          <p>Related TFs share very similar motifs, so a motif's activity does not tell you which member of the family binds it. Check which TFs with that motif are expressed in the same cell type: a TF whose motif is active and whose own gene is expressed is a strong candidate. SCENIC+ (Chapter 12) makes that combination systematically.</p>
+        </section>
+
+        <section aria-labelledby="trajectories">
+          <h2 id="trajectories"><span class="secnum">8.7</span>Trajectories</h2>
+          <p>Clusters cut cells into groups, but development is continuous: cells change gradually from one state to the next. Trajectory methods order cells along that change and give each one a <strong>pseudotime</strong>, its position along the path, starting from 0. Pseudotime is not clock time: it orders cells by how far they have changed, not by when. It only makes sense among cells that turn into one another, a <strong>lineage</strong>, so this section takes one lineage out of the object and works on it alone. It uses the annotated object and the cell-cycle scores from Chapter 7.</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>lineage_types &lt;- c(<span class="swap">"RPE"</span>)
+traj &lt;- subset(obj, cells = colnames(obj)[obj$celltype %in% lineage_types])
+DefaultAssay(traj) &lt;- "RNA"
+traj$CC.Difference &lt;- traj$S.Score - traj$G2M.Score
+traj &lt;- FindVariableFeatures(traj)
+traj &lt;- ScaleData(traj, vars.to.regress = "CC.Difference")
+traj &lt;- RunPCA(traj, npcs = 30)
+traj &lt;- RunUMAP(traj, dims = 1:20)
+traj &lt;- FindNeighbors(traj, dims = 1:20)
+traj &lt;- FindClusters(traj, resolution = 0.2)
+ggsave(file.path(side_dir, paste0(sample, "_trajectory_clusters.png")),
+  DimPlot(traj, label = TRUE) + DimPlot(traj, group.by = "Phase") + DimPlot(traj, group.by = "celltype"),
+  width = 18, height = 5)</code></pre>
+          </figure>
+          <p>Put the cell types of your lineage in <code>lineage_types</code>; I studied my RPE on its own. The lineage gets its own variable genes, principal components, UMAP and clusters, so that the differences within it, rather than those between it and other cell types, shape the map. <code>ScaleData</code> removes the difference between each cell's S and G2/M scores, <code>CC.Difference</code>, which Seurat suggests for developing tissue: cycling cells still stand apart from non-cycling ones, but the phase each dividing cell happens to be in no longer drives the components. I computed 30 components, used the first 20 for the UMAP and clusters, and a resolution of 0.2, which gives a few large states rather than many small ones. The plots show the lineage's clusters, their phases and their cell types.</p>
+          <p>Now decide where the trajectory starts. Pseudotime has no direction until you give it one: look for the cluster that carries markers of the earliest state of your lineage, such as progenitor genes. Set it as <code>start_cluster</code>; the red <code>"0"</code> is a placeholder. <code>n_cores</code> is how many cores the slow steps below may use; 8 is a starting point, so set it to what your server can spare:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>start_cluster &lt;- <span class="swap">"0"</span>
+n_cores &lt;- <span class="swap">8</span></code></pre>
+          </figure>
+
+          <h3>monocle3</h3>
+          <p>monocle3 learns a <strong>principal graph</strong>, a tree of lines through the UMAP that follows where the cells lie, and measures each cell's pseudotime as its distance along the graph from a starting point, the root:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>library(monocle3)
+library(SeuratWrappers)
+cds &lt;- as.cell_data_set(traj)
+cds &lt;- estimate_size_factors(cds)
+cds &lt;- cluster_cells(cds, reduction_method = "UMAP")
+cds &lt;- learn_graph(cds, use_partition = TRUE, close_loop = FALSE)
+start_cells &lt;- colnames(traj)[Idents(traj) == start_cluster]
+closest_vertex &lt;- cds@principal_graph_aux[["UMAP"]]$pr_graph_cell_proj_closest_vertex
+root_node &lt;- igraph::V(principal_graph(cds)[["UMAP"]])$name[as.numeric(names(which.max(table(closest_vertex[start_cells, ]))))]
+cds &lt;- order_cells(cds, root_pr_nodes = root_node)
+monocle3_pt &lt;- pseudotime(cds)[colnames(traj)]
+monocle3_pt[!is.finite(monocle3_pt)] &lt;- NA
+traj$monocle3_pseudotime &lt;- monocle3_pt
+ggsave(file.path(side_dir, paste0(sample, "_monocle3_pseudotime.png")),
+  plot_cells(cds, color_cells_by = "pseudotime", cell_size = 1) + DimPlot(traj, label = TRUE),
+  width = 12, height = 5)
+graph_genes &lt;- graph_test(cds, neighbor_graph = "principal_graph", cores = n_cores)
+graph_genes &lt;- graph_genes[!is.na(graph_genes$q_value) &amp; graph_genes$q_value &lt; 0.05, ]
+graph_genes &lt;- graph_genes[order(-graph_genes$morans_I), ]
+write.csv(graph_genes, file.path(side_dir, paste0(sample, "_monocle3_genes.csv")))
+head(graph_genes[, c("morans_I", "q_value")], 10)</code></pre>
+          </figure>
+          <p><code>as.cell_data_set</code>, from SeuratWrappers, converts the Seurat object into monocle3's format with its UMAP. <code>cluster_cells</code> also splits the map into <strong>partitions</strong>, separate pieces that the graph will not connect, and <code>close_loop = FALSE</code> stops the graph from closing into circles, as I set it. The root is the point of the graph closest to most cells of your start cluster, found the way monocle3's documentation does it. Cells in a partition the root cannot reach get no pseudotime and appear grey in the first plot, which shows the pseudotime next to the clusters.</p>
+          <p><code>graph_test</code> then finds genes whose expression changes along the graph. It scores each gene with <strong>Moran's I</strong>, which measures how similar a gene's expression is in cells that sit close together on the graph: near 1 when it changes smoothly along it, near 0 when it is scattered. The genes are saved with their q-values, and the last line prints the ten with the highest score.</p>
+
+          <h3>slingshot and tradeSeq</h3>
+          <p>slingshot works differently: it connects the centres of the clusters into a tree starting at <code>start_cluster</code>, then fits smooth curves through the cells, here in the first 10 principal components, as I used. Where the tree branches, it makes one lineage per branch, each with its own pseudotime:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>library(slingshot)
+library(tradeSeq)
+sds &lt;- slingshot(Embeddings(traj, "pca")[, 1:10], clusterLabels = as.character(Idents(traj)), start.clus = start_cluster)
+slingLineages(sds)
+slingshot_pt &lt;- slingPseudotime(sds)
+for (lineage in colnames(slingshot_pt)) traj[[paste0("slingshot_", lineage)]] &lt;- slingshot_pt[, lineage]
+ggsave(file.path(side_dir, paste0(sample, "_slingshot_pseudotime.png")),
+  FeaturePlot(traj, features = paste0("slingshot_", colnames(slingshot_pt))) &amp; scale_colour_viridis_c(na.value = "grey85"),
+  width = 6 * ncol(slingshot_pt), height = 5)
+c(monocle3_vs_slingshot = cor(monocle3_pt, slingshot_pt[, 1], method = "spearman", use = "complete.obs"))</code></pre>
+          </figure>
+          <p><code>slingLineages</code> prints each lineage as its path of clusters, and the plot shows each lineage's pseudotime on the UMAP, with cells off the lineage in grey (Figure 8.5). The last line compares monocle3's pseudotime with that of slingshot's first lineage by Spearman correlation, which looks only at the order of the cells. When two methods built on different ideas put the cells in the same order, with a value close to 1, that order is more believable.</p>
+          <figure class="fig" id="fig-8-5">
+            <img src="../assets/img/fig-8-5-trajectory.svg" width="720" height="330" alt="A simulated UMAP of one lineage. Cells form a path that starts at the start cluster, marked with a black ring, and splits into two branches. A curve runs through each branch. Cells are coloured by pseudotime, from dark purple at the start to yellow at the ends of both branches, labelled lineage 1 and lineage 2.">
+            <figcaption><span class="fig-num">Figure 8.5</span>A mock trajectory. Look for pseudotime rising smoothly from the start cluster along each branch. Colours that jump back and forth along a branch, or a start in the middle of the map, mean the start cluster or the lineage's cell types need another look.</figcaption>
+          </figure>
+          <p>tradeSeq then tests genes along slingshot's lineages. For each gene it fits a smooth curve of expression along pseudotime, a <strong>generalized additive model</strong> built from pieces joined at points called <strong>knots</strong>; 6 knots, its default, is what I used. Fitting one model per gene is slow, so <code>trajectory_genes</code> keeps the lineage's variable genes that are detected in at least 5% of its cells, as I did:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>counts &lt;- LayerData(traj, assay = "RNA", layer = "counts")
+trajectory_genes &lt;- intersect(VariableFeatures(traj), rownames(counts)[Matrix::rowMeans(counts &gt; 0) &gt;= 0.05])
+length(trajectory_genes)
+set.seed(1)
+sce &lt;- fitGAM(counts = counts, sds = sds, genes = trajectory_genes, nknots = 6, parallel = TRUE, BPPARAM = BiocParallel::MulticoreParam(n_cores))
+association &lt;- associationTest(sce)
+association$padj &lt;- p.adjust(association$pvalue, method = "BH")
+association &lt;- association[order(association$padj, -association$waldStat), ]
+write.csv(association, file.path(side_dir, paste0(sample, "_tradeseq_association.csv")))
+start_end &lt;- startVsEndTest(sce)
+start_end$padj &lt;- p.adjust(start_end$pvalue, method = "BH")
+write.csv(start_end[order(start_end$padj), ], file.path(side_dir, paste0(sample, "_tradeseq_start_vs_end.csv")))
+head(association[, c("waldStat", "meanLogFC", "padj")], 10)
+ggsave(file.path(side_dir, paste0(sample, "_tradeseq_smoothers.png")),
+  wrap_plots(lapply(head(rownames(association), 4), function(g) plotSmoothers(sce, counts, gene = g) + ggtitle(g))),
+  width = 12, height = 8)</code></pre>
+          </figure>
+          <p><code>fitGAM</code> uses all genes to correct for sequencing depth but fits curves only for <code>trajectory_genes</code>. <code>associationTest</code> asks whether a gene changes at all along the lineages, and <code>startVsEndTest</code> whether it differs between the start and the end; both get adjusted p-values and are saved. The last plot shows the four strongest genes, each cell as a dot and each lineage's fitted curve as a line: a good trajectory gene rises or falls along pseudotime, not only at one end.</p>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If you have samples from several time points</summary>
+            <p>Let the earliest time point set the start. In monocle3, take <code>start_cells</code> from the cells of your earliest sample, for example <code>colnames(traj)[traj$orig.ident == "your_earliest_sample"]</code>, and pick as <code>start_cluster</code> for slingshot the cluster where those cells sit. Then check the result against real time: the Spearman correlation between pseudotime and each cell's time point should be clearly positive. This is how I set and checked my own trajectories.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="velocity">
+          <h2 id="velocity"><span class="secnum">8.8</span>Spliced and unspliced RNA</h2>
+          <p>When a gene is switched on, new RNA appears unspliced, with its introns still in, before spliced RNA builds up; when it is switched off, the unspliced RNA disappears first. So the balance between a gene's unspliced and spliced RNA tells whether it is going up or down in a cell. <strong>RNA velocity</strong> methods use this to predict each cell's next state. This section reads the counts velocyto made in Chapter 3, <code>sample1.loom</code>, into R, checks them, and draws the plots that RNA velocity is built on. It also uses Cell Ranger ARC's matrix for gene names and the marker table from <a href="#genes">8.3</a>.</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>library(hdf5r)
+loom &lt;- H5File$new(file.path(project_dir, "results", "velocyto", paste0(sample, ".loom")), mode = "r")
+loom_cells &lt;- sub("x$", "-1", sub("^.*:", "", loom[["col_attrs/CellID"]][]))
+loom_genes &lt;- loom[["row_attrs/Accession"]][]
+read_layer &lt;- function(layer) {
+  m &lt;- Matrix::Matrix(t(loom[[paste0("layers/", layer)]][, ]), sparse = TRUE)
+  dimnames(m) &lt;- list(loom_genes, loom_cells)
+  m[, colnames(obj)]
+}
+spliced &lt;- read_layer("spliced")
+unspliced &lt;- read_layer("unspliced")
+ambiguous &lt;- read_layer("ambiguous")
+loom$close_all()
+dim(spliced)</code></pre>
+          </figure>
+          <p>A loom file is an HDF5 file, the same storage format as Cell Ranger's <code>.h5</code> files, so hdf5r, which Seurat already uses for those, can read it. Each layer is stored as genes by cells, and hdf5r returns it the other way round, cells by genes, which is why <code>read_layer</code> turns it with <code>t()</code>. Cell names lose velocyto's sample prefix and get back their <code>-1</code> ending, as Chapter 3 explained, so they match the object's, and only the object's cells are kept. <code>dim</code> prints the number of genes and cells; the cells should be exactly those of your object.</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>arc_h5 &lt;- file.path(project_dir, "results", "cellranger-arc", sample, "outs", "filtered_feature_bc_matrix.h5")
+gene_names &lt;- setNames(rownames(Read10X_h5(arc_h5)$`Gene Expression`), rownames(Read10X_h5(arc_h5, use.names = FALSE)$`Gene Expression`))
+rownames(spliced) &lt;- rownames(unspliced) &lt;- rownames(ambiguous) &lt;- unname(gene_names[loom_genes])
+
+obj$unspliced_fraction &lt;- Matrix::colSums(unspliced) / (Matrix::colSums(spliced) + Matrix::colSums(unspliced))
+c(spearman_with_cellranger = cor(Matrix::colSums(spliced) + Matrix::colSums(unspliced) + Matrix::colSums(ambiguous), obj$nCount_RNA, method = "spearman"))
+tapply(obj$unspliced_fraction, obj$celltype, median)
+ggsave(file.path(side_dir, paste0(sample, "_unspliced_fraction.png")), VlnPlot(obj, features = "unspliced_fraction", pt.size = 0) + NoLegend(), width = 10, height = 5)</code></pre>
+          </figure>
+          <p>velocyto names genes by their Ensembl IDs. Cell Ranger ARC's matrix holds each ID together with the gene name the object uses, the same pairing Chapter 6 used, so the IDs are replaced with those names. Each cell then gets its <strong>unspliced fraction</strong>: its unspliced molecules as a share of its spliced and unspliced ones together. Two checks:</p>
+          <ul>
+            <li>The Spearman correlation between velocyto's total per cell and Cell Ranger ARC's <code>nCount_RNA</code> should be strongly positive, because both count molecules from the same BAM file for the same cells. A weak one means the cells were matched wrongly.</li>
+            <li><code>tapply</code> prints the median unspliced fraction of each cell type, and the violin plot shows its spread. In nuclei it is high, because much of their RNA is not yet spliced, and it can differ between cell types.</li>
+          </ul>
+          <p>Now the plot that RNA velocity is built on. A <strong>phase portrait</strong> plots, for one gene, every cell's unspliced RNA against its spliced RNA (Figure 8.6). This block draws one for the strongest marker of each of up to six cell types, with each layer scaled to the cell's total of that layer:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>phase_genes &lt;- intersect(unique(unlist(lapply(split(celltype_markers, celltype_markers$cluster), function(d) head(d$gene[order(-d$avg_log2FC)], 1)))), rownames(spliced))
+phase_genes &lt;- head(phase_genes, 6)
+spliced_total &lt;- Matrix::colSums(spliced)
+unspliced_total &lt;- Matrix::colSums(unspliced)
+phase &lt;- do.call(rbind, lapply(phase_genes, function(g) data.frame(
+  gene = g,
+  spliced = spliced[g, ] / spliced_total * 1e4,
+  unspliced = unspliced[g, ] / unspliced_total * 1e4,
+  celltype = obj$celltype
+)))
+ggsave(file.path(side_dir, paste0(sample, "_phase_portraits.png")),
+  ggplot(phase, aes(x = spliced, y = unspliced, colour = celltype)) +
+    geom_point(size = 0.4, alpha = 0.6) +
+    facet_wrap(~ gene, scales = "free") +
+    labs(x = "spliced, per 10,000 spliced", y = "unspliced, per 10,000 unspliced"),
+  width = 14, height = 8)</code></pre>
+          </figure>
+          <figure class="fig" id="fig-8-6">
+            <img src="../assets/img/fig-8-6-phase-portrait.svg" width="720" height="340" alt="A phase portrait of simulated geneA: spliced RNA on the horizontal axis, unspliced on the vertical. Cells of cell type A lie low on both axes, near zero. Cells of cell type B lie along a dashed steady-state line at high levels. Cells of cell type C lie above the line, with more unspliced RNA than the line predicts, and are labelled switching on.">
+            <figcaption><span class="fig-num">Figure 8.6</span>A mock phase portrait. Look at where each cell type lies relative to the dashed line, where unspliced and spliced RNA are in balance: above it, the gene is being switched on (cell type C); below it, switched off; on it, steady. A gene with all cells on one straight line carries no information about direction.</figcaption>
+          </figure>
+          <p>Velocity tools, such as scVelo in Python, fit that line for every gene and turn each cell's distance from it into an arrow on the map. Those tools are outside this guide; the counts and portraits here are what they start from, and already show which genes are changing in which cell types.</p>
+        </section>
+
+        <section aria-labelledby="communication">
+          <h2 id="communication"><span class="secnum">8.9</span>Cell-cell communication with CellChat</h2>
+          <p>Cells signal to one another when a <strong>ligand</strong>, a molecule that one cell releases or displays on its surface, binds a <strong>receptor</strong> on another cell. <strong>CellChat</strong> looks up known ligand-receptor pairs in its database, CellChatDB, and predicts communication from one cell type to another where the first expresses the ligand and the second the receptor. It scores each prediction with a communication probability and tests it by shuffling the cell labels. This section uses the RNA of the annotated object:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>library(CellChat)
+obj$samples &lt;- factor(obj$individual)
+cellchat &lt;- createCellChat(obj, group.by = "celltype", assay = "RNA")
+cellchat@DB &lt;- subsetDB(<span class="swap">CellChatDB.human</span>)
+cellchat &lt;- subsetData(cellchat)
+cellchat &lt;- identifyOverExpressedGenes(cellchat, min.cells = 10)
+cellchat &lt;- identifyOverExpressedInteractions(cellchat)
+cellchat &lt;- computeCommunProb(cellchat, type = "triMean")
+cellchat &lt;- filterCommunication(cellchat, min.cells = 10, min.samples = 2)
+cellchat &lt;- computeCommunProbPathway(cellchat)
+cellchat &lt;- aggregateNet(cellchat)
+communication &lt;- subsetCommunication(cellchat)
+write.csv(communication, file.path(side_dir, paste0(sample, "_cellchat_interactions.csv")), row.names = FALSE)
+nrow(communication)
+head(communication[order(-communication$prob), c("source", "target", "ligand", "receptor", "pathway_name", "prob")], 10)</code></pre>
+          </figure>
+          <p>What each choice means:</p>
+          <ul>
+            <li>CellChatDB exists for human and mouse only. Many chicken genes carry the same symbols as their human counterparts, so I used the <span class="swap">human</span> database: CellChat finds the pairs whose gene names match yours and misses the others. For mouse data, use <code>CellChatDB.mouse</code>.</li>
+            <li><code>subsetDB</code> keeps protein signalling: secreted signals, interactions with the extracellular matrix and direct cell-cell contact, CellChat's default selection.</li>
+            <li>CellChat calls its replicates <code>samples</code>; the first line makes your individuals its samples. <code>createCellChat</code> reads the log-normalised RNA.</li>
+            <li><code>type = "triMean"</code>, CellChat's default, averages expression per cell type in a way that ignores genes expressed in only a small share of its cells, which gives fewer but stronger interactions. <code>min.cells = 10</code> leaves out cell types with fewer than 10 cells, and <code>min.samples = 2</code> keeps only interactions found in at least two individuals.</li>
+          </ul>
+          <p>The table of significant interactions is saved, and the last line prints the ten most probable, each with its sender (<code>source</code>), receiver (<code>target</code>), ligand, receptor and pathway. Now draw the network:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>group_size &lt;- as.numeric(table(cellchat@idents))
+png(file.path(side_dir, paste0(sample, "_cellchat_circles.png")), width = 2400, height = 1200, res = 200)
+par(mfrow = c(1, 2), xpd = TRUE)
+netVisual_circle(cellchat@net$count, vertex.weight = group_size, weight.scale = TRUE, label.edge = FALSE, title.name = "Number of interactions")
+netVisual_circle(cellchat@net$weight, vertex.weight = group_size, weight.scale = TRUE, label.edge = FALSE, title.name = "Interaction strength")
+dev.off()
+cellchat &lt;- netAnalysis_computeCentrality(cellchat, slot.name = "netP")
+png(file.path(side_dir, paste0(sample, "_cellchat_roles.png")), width = 3000, height = 1800, res = 200)
+ComplexHeatmap::draw(netAnalysis_signalingRole_heatmap(cellchat, pattern = "outgoing") + netAnalysis_signalingRole_heatmap(cellchat, pattern = "incoming"))
+dev.off()
+saveRDS(cellchat, file.path(side_dir, paste0(sample, "_cellchat.rds")))</code></pre>
+          </figure>
+          <p>The circle plots draw every cell type as a circle, sized by its number of cells, with arrows from senders to receivers, thicker for more interactions (left) or stronger ones (right) (Figure 8.7). CellChat's plots are base R graphics, so they are drawn into a <code>png</code> file opened first and closed with <code>dev.off</code>. The heat maps show, for each signalling pathway, how strongly each cell type sends it (outgoing) and receives it (incoming). The CellChat object is saved for further plots from CellChat's own tutorials.</p>
+          <figure class="fig" id="fig-8-7">
+            <img src="../assets/img/fig-8-7-cellchat.svg" width="720" height="330" alt="A simulated CellChat circle plot with cell types A, B and C as circles of different sizes. A thick arrow runs from cell type A to cell type B, a thinner one from B to C, a thin one from A to C, and a thin loop from C back to itself. Side notes explain circle size and arrow width.">
+            <figcaption><span class="fig-num">Figure 8.7</span>A mock CellChat circle plot. Look for the thickest arrows, the cell types that send or receive most. Read them as predictions: a ligand and its receptor being expressed makes signalling possible, not certain.</figcaption>
+          </figure>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If your library holds a single individual</summary>
+            <p>Leave out the line that sets <code>obj$samples</code>, and remove <code>min.samples = 2</code> from <code>filterCommunication</code>. CellChat then treats all cells as one sample and says so in a warning; with <code>min.samples = 2</code> and one sample, it would stop with an error.</p>
+          </details>
+        </section>
+
+        <section aria-labelledby="overlaps">
+          <h2 id="overlaps"><span class="secnum">8.10</span>How the gene lists overlap</h2>
+          <p>An <strong>UpSet plot</strong> shows how several sets overlap where a Venn diagram becomes unreadable, beyond three or four sets. Each column is one intersection: the dots below it mark which sets it combines, and the bar above counts its members (Figure 8.8). Here the sets are the marker genes of each cell type from <a href="#genes">8.3</a>: a marker found in one cell type only is specific to it, and one shared by several is not. Each bar is split by whether the gene is the closest gene of at least one DAR from <a href="#chromatin">8.4</a>, so open chromatin evidence sits beside the expression evidence:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>library(ComplexUpset)
+marker_genes &lt;- split(celltype_markers$gene, celltype_markers$cluster)
+all_genes &lt;- unique(unlist(marker_genes))
+upset_data &lt;- as.data.frame(lapply(marker_genes, function(g) all_genes %in% g), check.names = FALSE)
+upset_data$chromatin &lt;- ifelse(all_genes %in% dars$closest_gene, "DAR nearby", "no DAR nearby")
+ggsave(file.path(side_dir, paste0(sample, "_marker_upset.png")),
+  upset(upset_data, intersect = names(marker_genes), name = "cell types", min_size = 5, width_ratio = 0.2,
+    base_annotations = list("Marker genes" = intersection_size(mapping = aes(fill = chromatin)))),
+  width = 12, height = 7)</code></pre>
+          </figure>
+          <p><code>upset_data</code> has one row per marker gene and one TRUE or FALSE column per cell type. <code>min_size = 5</code> hides intersections of fewer than 5 genes, and the bars on the left show how many markers each cell type has in all.</p>
+          <figure class="fig" id="fig-8-8">
+            <img src="../assets/img/fig-8-8-upset.svg" width="720" height="350" alt="A simulated UpSet plot of marker genes for cell types A, B and C. Bars of intersection size above a dot matrix: the tallest bars are the genes specific to cell type A, B or C, with smaller bars for genes shared by A and B, by B and C, and by all three. Each bar is split into genes with a DAR nearby, darker, and without, lighter.">
+            <figcaption><span class="fig-num">Figure 8.8</span>A mock UpSet plot of marker genes. Look for tall single-dot columns, the markers specific to one cell type, and how much of each bar is dark, the markers with open chromatin evidence nearby. Many genes shared by two cell types may mean those types are related, or that their labels need another look.</figcaption>
+          </figure>
+          <p>Last, save the object with everything this chapter added: the <code>peaks</code> assay with its links, the motifs, and the <code>chromvar</code> assay:</p>
+          <figure class="code" data-lang="r">
+            <figcaption><span class="code-lang">R</span><span>R session</span></figcaption>
+            <pre><code>saveRDS(obj, file.path(side_dir, paste0(sample, "_side.rds")))</code></pre>
+          </figure>
+          <details class="edge-case">
+            <summary><span class="edge-tag">Edge case</span>If <code>upset</code> stops with an error about <code>legend.text.align</code></summary>
+            <p>ComplexUpset builds its plot themes when it is installed, so a copy built against a ggplot2 older than 3.5.0 breaks with newer ones, as its maintainers' <a href="https://github.com/krassowski/complex-upset/issues/195">issue tracker</a> describes. Reinstalling it from source builds the themes against your ggplot2. Quit R, run this, then start R again and rerun the block:</p>
+            <figure class="code" data-lang="bash">
+              <figcaption><span class="code-lang">Bash</span><span>terminal, <code>multiome-r</code> environment</span></figcaption>
+              <pre><code>Rscript -e 'install.packages("ComplexUpset", repos = "https://cloud.r-project.org", type = "source")'</code></pre>
+            </figure>
+          </details>
+        </section>
+
+        <section aria-labelledby="checkpoint">
+          <h2 id="checkpoint"><span class="secnum">8.11</span>Checkpoint</h2>
+          <p>A healthy run of this chapter shows:</p>
+          <ul>
+            <li>a <code>peaks</code> assay next to <code>ATAC</code>, with peaks called in every cell type;</li>
+            <li>markers for every cell type, pseudobulk samples of at least 20 cells for both compared cell types in most individuals, and DESeq2 and edgeR agreeing on most of their genes;</li>
+            <li>DARs, peak-gene links and active motifs that include genes and TFs you know from your cell types;</li>
+            <li>pseudotime that rises from the start cluster along the lineage, with monocle3 and slingshot clearly positively correlated;</li>
+            <li>velocyto totals strongly correlated with Cell Ranger ARC's counts;</li>
+            <li><code>sample1_side.rds</code>, the tables and the plots in <code>results/side-analyses</code>.</li>
+          </ul>
+          <p>Signs that something went wrong, and what to do:</p>
+          <ul>
+            <li><strong>DESeq2 or edgeR stop with an error about the design not being of full rank:</strong> after the 20-cell filter, the model cannot separate individual from cell type, for example because every individual kept only one of the two cell types. Look at <code>pb_info</code>; you need both cell types in at least two individuals.</li>
+            <li><strong><code>CallPeaks</code> cannot find MACS2:</strong> R was started outside the <code>multiome-r</code> environment. Quit R, run <code>conda activate multiome-r</code>, and start again.</li>
+            <li><strong>No peak-gene links:</strong> with few cells, correlations are weak. Check that <code>link_genes</code> holds genes, and try more of them, or a looser <code>pvalue_cutoff</code>, noting that you changed it.</li>
+            <li><strong>Pseudotime runs the wrong way, or slingshot's path jumps between unrelated clusters:</strong> the start cluster or the lineage's cell types are not right. Choose them again from the markers.</li>
+            <li><strong><code>read_layer</code> stops with "subscript out of bounds":</strong> some of the object's cells are not in the loom file, which happens when velocyto ran on another sample or barcode list. Run velocyto again as in Chapter 3.</li>
+            <li><strong>CellChat finds very few interactions:</strong> many of your genes may carry names other than the human symbols. Count how many signalling genes CellChat found over-expressed with <code>length(cellchat@var.features$features)</code>, and read the results with that in mind.</li>
+          </ul>
+          <div class="io">
+            <div>
+              <p class="io-title">You now have</p>
+              <ul>
+                <li><code>sample1_side.rds</code>, the annotated object with peaks per cell type, peak-gene links, motifs and chromVAR scores</li>
+                <li>Marker, pseudobulk, DAR, link, motif, trajectory and CellChat tables, and their plots, in <code>results/side-analyses</code></li>
+              </ul>
+            </div>
+            <div>
+              <p class="io-title">Next</p>
+              <ul>
+                <li>Chapter 9 hands the cells and their labels to Python for the regulatory networks. It starts from <code>sample1_annotated.rds</code> of Chapter 7 and uses nothing from this chapter.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="further-reading">
+          <h2 id="further-reading"><span class="secnum">8.12</span>Further reading</h2>
+          <ul class="reading">
+            <li>Signac: <a href="https://stuartlab.org/signac/articles/peak_calling">calling peaks</a>, <a href="https://stuartlab.org/signac/articles/pbmc_multiomic">joint RNA and ATAC analysis</a>, which links peaks to genes, and <a href="https://github.com/stuart-lab/signac/blob/1.16.0/vignettes/motif_vignette.Rmd">motif analysis</a> for Signac 1.16.0, which runs chromVAR</li>
+            <li>Seurat: <a href="https://satijalab.org/seurat/articles/de_vignette">differential expression testing</a>, including pseudobulk</li>
+            <li>Squair and others, 2021, Nature Communications: <a href="https://doi.org/10.1038/s41467-021-25960-2">Confronting false discoveries in single-cell differential expression</a>, on why pseudobulk is needed</li>
+            <li>DESeq2: <a href="https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html">analysing count data</a>, with fold-change shrinkage and PCA; edgeR: <a href="https://bioconductor.org/packages/release/bioc/html/edgeR.html">package page and user's guide</a></li>
+            <li>Schep and others, 2017, Nature Methods: <a href="https://doi.org/10.1038/nmeth.4401">chromVAR</a>; JASPAR: <a href="https://jaspar.elixir.no/">the motif database</a></li>
+            <li>monocle3: <a href="https://cole-trapnell-lab.github.io/monocle3/docs/trajectories/">constructing single-cell trajectories</a>; slingshot: <a href="https://bioconductor.org/packages/release/bioc/vignettes/slingshot/inst/doc/vignette.html">vignette</a>; tradeSeq: <a href="https://statomics.github.io/tradeSeq/articles/tradeSeq.html">vignette</a></li>
+            <li>La Manno and others, 2018, Nature: <a href="https://doi.org/10.1038/s41586-018-0414-6">RNA velocity of single cells</a>; scVelo: <a href="https://scvelo.readthedocs.io/">documentation</a></li>
+            <li>CellChat: <a href="https://github.com/jinworks/CellChat">tutorials</a>, and Jin and others, 2021, Nature Communications: <a href="https://doi.org/10.1038/s41467-021-21246-9">Inference and analysis of cell-cell communication using CellChat</a></li>
+            <li>ComplexUpset: <a href="https://krassowski.github.io/complex-upset/">documentation</a></li>
+          </ul>
+        </section>
+
+        <nav class="pager" aria-label="Chapters">
+          <a class="prev" href="../chapters/07-clustering-and-annotation.html" data-chapter="7">
+            <span class="label">Previous</span>
+            <span class="title">Chapter 7 · Clustering and annotation</span>
+          </a>
+          <span class="next planned" data-chapter="9">
+            <span class="label">Next · planned</span>
+            <span class="title">Chapter 9 · Handing off to Python</span>
+          </span>
+        </nav>
+      </article>
+
+      <footer class="site-footer">
+        <p>Stacy Kelly Bendezu Sayas · <a href="https://www.eyeregenerationlab.com/">KDRT's lab</a></p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
